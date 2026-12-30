@@ -1,0 +1,22 @@
+# Old versions
+old/
+
+# Personal files: they stay on the computer
+mes mangas/
+mon pack jojo/
+mon site jojo.html
+*.webforge
+*.web4ge
+
+# Secrets: never on GitHub
+.env
+.env.*
+*.pem
+*.key
+
+# System
+.DS_Store
+Thumbs.db
+desktop.ini
+__pycache__/
+node_modules/

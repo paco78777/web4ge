@@ -1,0 +1,30 @@
+/* The chat of Web4ge: a round button on the right, the messages, the box to write and to add files */
+.airound_{position:fixed;z-index:880;right:24px;bottom:24px;width:58px;height:58px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#15181a;color:#fff;box-shadow:0 10px 28px rgb(0 0 0/.28);cursor:pointer;transition:scale .15s,background .15s}
+.airound_:hover{background:#e8602c;scale:1.05}.airound_:active{scale:.96}.airound_[hidden]{display:none}.airound_:focus-visible{outline:3px solid #FFD8B5;outline-offset:3px}
+.airound_ svg{width:28px;height:28px;stroke-width:1.700}
+.ai_ svg,.airound_ svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.ai_{position:fixed;z-index:900;right:16px;bottom:16px;top:72px;width:396px;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:22px;box-shadow:0 18px 50px rgb(0 0 0/.16);overflow:hidden;animation:aiup_ .22s ease-out}
+@keyframes aiup_{from{opacity:0;translate:0 14px}}.ai_[hidden]{display:none}
+.aishut_{position:absolute;z-index:2;top:10px;inset-inline-end:10px;width:34px;height:34px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:var(--paper);color:var(--soft);cursor:pointer}.aishut_:hover{background:var(--over,#eceeed);color:var(--ink)}.aishut_ svg{width:18px;height:18px;stroke-width:1.800}
+.aisay_{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:18px;padding:22px 18px 12px;font-size:15px;line-height:1.5;scrollbar-width:thin}
+.aisay_>:first-child{margin-top:auto}
+.aimsg_ p{margin:0;white-space:pre-line;overflow-wrap:anywhere}.aimsg_.me_{align-self:flex-end;max-width:86%;padding:10px 15px;border-radius:18px;background:#FFE7D1;color:#15181a}.aimsg_.it_{align-self:stretch;padding-inline-end:20px}.aimsg_.me_ .aifiles_{padding:4px 0 8px}
+.ainow_{margin-top:4px!important;font-size:14px;color:var(--soft);background:linear-gradient(90deg,var(--soft) 35%,var(--ink) 50%,var(--soft) 65%) 0/220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:aishine_ 1.8s linear infinite}@keyframes aishine_{from{background-position:110% 0}to{background-position:-110% 0}}
+.ailink_{margin-top:8px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.aibox_{margin:0 12px 12px;padding:12px 12px 10px;border:1px solid var(--edge);border-radius:20px;background:var(--paper);box-shadow:0 2px 10px rgb(0 0 0/.05);transition:border-color .15s}.aibox_:focus-within{border-color:var(--ink)}
+.aibox_ textarea{display:block;width:100%;min-height:26px;max-height:180px;margin:0;padding:2px 4px;border:0;outline:0;resize:none;background:none;color:inherit;font:inherit;font-size:16px;line-height:1.45}.aibox_ textarea::placeholder{color:var(--soft)}
+.airow_{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.aiplus_,.aigo_{width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;cursor:pointer}.aiplus_{border:1px solid var(--edge);background:none;color:var(--ink)}.aiplus_:hover{background:var(--over,#eceeed)}.aigo_{border:0;background:#e8602c;color:#fff}.aigo_:hover{background:#cf4f1f}.aigo_:disabled{background:var(--edge);color:var(--soft);cursor:default}.aiplus_ svg,.aigo_ svg{width:20px;height:20px;stroke-width:2}
+.aifiles_{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:10px}.aifiles_[hidden]{display:none}
+.aichip_{position:relative;display:flex;align-items:center;gap:8px;max-width:100%;height:56px;padding:0 12px;border:1px solid var(--edge);border-radius:12px;background:var(--paper);color:var(--ink);font-size:13px}.aichip_.pic_{width:64px;height:64px;padding:0}.aichip_ img{width:100%;height:100%;object-fit:cover;border-radius:11px}.aichip_ b{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}.aichip_ i svg{display:block;width:22px;height:22px;stroke-width:1.500}
+.aichip_ button{position:absolute;top:-7px;inset-inline-end:-7px;width:22px;height:22px;padding:0;display:grid;place-items:center;border:1px solid var(--edge);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer}.aichip_ button svg{width:11px;height:11px;stroke-width:2.500}
+.aidrop_{position:absolute;inset:8px;z-index:3;display:none;place-items:center;border:2px dashed #e8602c;border-radius:16px;background:color-mix(in srgb,var(--paper) 92%,transparent);font-size:16px;pointer-events:none}.drop_ .aidrop_{display:grid}
+@media (min-width:1101px){.chat_ .desk{margin-right:412px}}
+.only .ai_,.only .airound_,body:has(#show:not([hidden])) :is(.ai_,.airound_),body:has(.panel_) :is(.ai_,.airound_){visibility:hidden}
+@media (max-width:699px){.ai_{inset:auto 8px 8px;top:64px;width:auto}.airound_{right:16px;bottom:84px}}
+/* The design that is being built */
+.aibusy_{pointer-events:none}.aidraw_{position:absolute;left:0;top:0;width:1440px;min-height:300px;overflow:hidden;z-index:870}
+.aihand_{position:absolute;left:0;top:0;z-index:990;width:46px;height:46px;transition:translate .28s cubic-bezier(.3,.8,.3,1);filter:drop-shadow(0 3px 6px rgb(0 0 0/.35))}.aihand_ svg{width:100%;height:100%;fill:#e8602c;stroke:#fff;stroke-width:1.500;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.ai_,.ainow_,.aihand_{animation:none;transition:none}}
+.aiframe_{position:fixed!important;left:0;top:0;width:1440px;height:900px;border:0;opacity:0;pointer-events:none;z-index:-1}
+.aioff_{position:fixed;left:-3000px;top:0;width:1440px;visibility:visible;pointer-events:none;z-index:-1}

@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runway</title>
+<style>
+@font-face{font-family:Bodoni;src:url(fonts/bodoni-moda-latin.woff2);font-weight:400 900;font-display:swap}
+@font-face{font-family:Jost;src:url(fonts/jost-latin.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Messiri;src:url(fonts/el-messiri-arabic.woff2);font-weight:400 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Readex;src:url(../../fonts/readex-pro-arabic-wght-normal.woff2);font-weight:160 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+*{box-sizing:border-box;margin:0}
+html{scrollbar-width:none}html.still{overflow:hidden}body{overflow-x:clip}
+.hero{position:relative;height:100svh;min-height:420px;overflow:clip}
+body{background:#B7D3D3;color:#15181A;font:400 17px/1.4 Jost,Readex,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid #15181A;outline-offset:3px}
+
+/* Titles in Bodoni, like the cover of a magazine; everything else in Jost */
+:is(.word,h1,h2,h3.big,#name,output){font-family:Bodoni,Messiri,Didot,serif!important;font-weight:400!important}
+/* The small titles take the sturdier drawing of the letters, or their thin lines vanish */
+:is(#name,.top h2,h3.big,output){font-variation-settings:"opsz" 11}
+:is(h1,.deal h2,.told h2){font-variation-settings:"opsz" 24}
+
+/* The room: one flat colour, a lighter floor */
+.floor{position:absolute;inset:58% 0 0;background:linear-gradient(rgb(255 255 255/0),rgb(255 255 255/.5) 55%,rgb(255 255 255/.32))}
+.word{position:absolute;left:0;right:0;top:44%;direction:ltr;text-align:center;font-weight:600;font-size:calc(var(--fit)*1vw);line-height:1;letter-spacing:-.045em;white-space:nowrap;opacity:0;translate:0 -50%;will-change:transform,opacity;pointer-events:none;user-select:none}
+[lang=ar] .word{letter-spacing:0;direction:rtl}
+
+/* The models. Everything that moves is a transform or an opacity, set by the script */
+.walk{position:absolute;inset:0;touch-action:pan-y;cursor:grab;user-select:none}
+.walk:active{cursor:grabbing}
+.model{position:absolute;left:50%;bottom:calc(var(--foot) - var(--tall)*.037);height:calc(var(--tall)*var(--size));aspect-ratio:var(--ratio);margin-left:calc(var(--tall)*var(--size)*var(--ratio)*var(--mid)*-1);transform-origin:calc(var(--mid)*100%) 96.300%;will-change:transform,opacity;opacity:0}
+.model img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;will-change:opacity;-webkit-user-drag:none}
+.model i{position:absolute;bottom:1.300%;left:calc(var(--from)*100% - 7%);width:calc((var(--to) - var(--from))*100% + 14%);height:6%;background:radial-gradient(closest-side,rgb(20 24 30/.42),rgb(20 24 30/.16) 55%,transparent)}
+.stage{position:absolute;inset:0;overflow:hidden;contain:strict;--tall:min(86svh,100svh - 134px,150vw);--foot:max(9.500svh,82px)}
+
+header{position:fixed;z-index:200;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(18px,2.600vw,44px);pointer-events:none;background:rgb(255 255 255/0)}
+.below header{background:#fff;pointer-events:auto}
+#name{font-size:clamp(24px,2vw,32px);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bag{position:relative;width:48px;height:48px;margin-inline-end:-10px;display:grid;place-items:center;pointer-events:auto}
+.bag svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:20;stroke-linecap:round;stroke-linejoin:round;transition:translate .3s ease}
+.bag:hover svg{translate:0 -2px}
+.bag b{position:absolute;top:3px;inset-inline-end:1px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#15181A;color:#fff;font-size:11.500px;font-weight:600;line-height:19px;text-align:center;font-variant-numeric:tabular-nums}
+.bag b:empty{display:none}
+footer{position:absolute;z-index:200;inset:auto 0 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:20px;padding:0 clamp(18px,2.600vw,44px) 20px;pointer-events:none}
+footer>*{pointer-events:auto}
+h1{font-size:clamp(25px,2.400vw,40px);line-height:1.08;letter-spacing:-.025em;max-width:11em;pointer-events:none}
+[lang=ar] :is(h1,#name){letter-spacing:0;line-height:1.3}
+nav{grid-column:2;display:flex;align-items:center;gap:6px}
+.arrow{width:44px;height:44px;display:grid;place-items:center}
+.arrow svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.500;stroke-linecap:round;stroke-linejoin:round}
+[dir=rtl] .arrow svg{transform:scaleX(-1)}
+#looks{display:flex;gap:4px;padding:3px;overflow-x:auto;scrollbar-width:none}
+#looks button{flex:none;width:34px;height:54px;display:grid;place-items:center;border-radius:3px;opacity:.62;transition:opacity .3s ease,box-shadow .3s ease}
+#looks button:hover{opacity:1}
+#looks [aria-current]{opacity:1;box-shadow:0 0 0 1.500px #15181A}
+#looks img{height:46px;max-width:32px;object-fit:contain}
+#down{justify-self:end}
+#down svg{transform:none}
+:is(footer,header){transition:opacity .35s ease,background-color .3s ease}
+.opened :is(footer,header){opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
+
+/* A dot on each piece of the model */
+.dot{position:absolute;z-index:150;left:0;top:0;width:44px;height:44px;margin:-22px;display:grid;place-items:center;opacity:0;visibility:hidden}
+.dot::before{content:"";width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgb(255 255 255/.38),0 1px 5px rgb(0 0 0/.3);transition:scale .3s ease}
+.dot:hover::before,.dot.on::before{scale:1.35}
+
+/* What the model wears, and the bag */
+.panel{position:fixed;z-index:300;inset-block:0;inset-inline-end:0;width:min(540px,44vw);display:flex;flex-direction:column;background:#fff;translate:101% 0;visibility:hidden;transition:translate .75s cubic-bezier(.4,0,.1,1),visibility 0s .75s}
+[dir=rtl] .panel{translate:-101% 0}
+.opened .panel{translate:0 0;visibility:visible;transition-delay:0s}
+.top{flex:none;display:flex;align-items:center;gap:14px;padding:8px 10px 8px 24px}
+[dir=rtl] .top{padding:8px 24px 8px 10px}
+.top h2{flex:1;outline:none;font-size:25px;letter-spacing:-.02em}
+[lang=ar] .top h2{letter-spacing:0}
+.top .bag{margin:0}
+#shut{width:44px;height:44px;display:grid;place-items:center}
+#shut svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.200;stroke-linecap:round}
+.list{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:0;list-style:none;overscroll-behavior:contain;display:flex;flex-direction:column}
+/* Each piece takes half of the panel: the photo to the edge, the words next to it */
+.piece{flex:1 0 236px;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #fff}
+.frame{position:relative;background:color-mix(in srgb,var(--room) 24%,#fff)}
+.photo{position:absolute;inset:6% 7%;transition:opacity .4s ease}
+.focus .piece:not(.on) .photo{opacity:.45}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .35s ease}
+.photo img+img{opacity:0}
+.photo[aria-pressed=true] img:first-child{opacity:0}.photo[aria-pressed=true] img+img{opacity:1}
+.turn{align-self:start;margin-top:2px;padding:8px 0;font-size:14px;color:#565D64;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.turn:hover{color:#15181A}
+.about{display:flex;flex-direction:column;min-width:0;padding:20px 24px 24px}
+.piece h3{font-size:19px;font-weight:400;line-height:1.22;text-wrap:balance}
+[lang=ar] .piece h3{letter-spacing:0}
+.piece h3 button{text-align:start;font-weight:inherit;letter-spacing:inherit}
+.price{margin-top:5px;font-size:15px;color:#565D64}
+.sizes{display:flex;justify-content:space-between;margin:auto -7px 8px}
+.sizes button{position:relative;min-width:30px;height:44px;padding:0 7px;font-size:15px;color:#565D64;transition:color .2s ease}
+.sizes button::after{content:"";position:absolute;inset:auto 7px 8px;height:1.500px;background:#15181A;scale:0 1;transition:scale .3s cubic-bezier(.4,0,.1,1)}
+.sizes :is(:hover,[aria-pressed=true]){color:#15181A}
+.sizes [aria-pressed=true]::after{scale:1 1}
+.add{align-self:start;justify-self:start;min-height:44px;font-size:17px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px;transition:text-underline-offset .3s ease,color .3s ease}
+.add:hover{text-underline-offset:4px}
+.add.wait{color:#565D64}
+.soon{padding:20px 24px}
+/* The bag */
+.line{display:grid;grid-template-columns:72px 1fr auto;gap:4px 18px;align-items:center;margin:0 24px;padding:14px 0}
+.line+.line{border-top:1px solid #E6E8EA}
+.line strong{font-weight:400}
+.line img{width:72px;height:90px;object-fit:contain}
+.line small{display:block;font-size:14px;color:#565D64}
+.many{display:inline-flex;align-items:center;gap:4px;margin-top:4px}
+.many button{width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px #C6CBD0}
+.many span{min-width:24px;text-align:center}
+.total{display:flex;justify-content:space-between;padding-bottom:16px;font-size:19px}
+.pay{flex:none;padding:18px 24px 24px;border-top:1px solid #E6E8EA}
+.veil{position:fixed;inset:0;z-index:490;background:rgb(21 24 26/.34);opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
+.bagged .veil{opacity:1;visibility:visible;transition-delay:0s}
+.drawer{position:fixed;z-index:500;inset-block:0;inset-inline-end:0;width:min(440px,100vw);display:flex;flex-direction:column;background:#fff;translate:101% 0;visibility:hidden;transition:translate .7s cubic-bezier(.3,.8,.2,1),visibility 0s .7s}
+[dir=rtl] .drawer{translate:-101% 0}
+.bagged .drawer{translate:0 0!important;visibility:visible;transition-delay:0s}
+.fresh>*{animation:come .7s cubic-bezier(.2,.8,.2,1) calc(.16s + var(--i,0)*.07s) both}
+@keyframes come{from{opacity:0;transform:translateX(calc(var(--way,1)*46px))}}
+[dir=rtl] .fresh{--way:-1}
+
+/* The clothes, under the runway: the face of the model, then the pieces */
+#clothes{position:relative;background:#fff}
+#clothes h2{padding:clamp(56px,9vw,132px) clamp(18px,2.600vw,44px) clamp(24px,3vw,44px);font-size:clamp(46px,8vw,132px);line-height:1;letter-spacing:-.04em}
+[lang=ar] #clothes h2{letter-spacing:0;line-height:1.25}
+.outfit{display:grid;grid-template-columns:1.15fr 1fr 1fr}
+.outfit:nth-of-type(even) .face{order:3}
+.face{aspect-ratio:4/5;overflow:hidden;background:var(--room)}
+.face img{display:block;width:100%;height:100%;object-fit:cover;transform-origin:50% 40%}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  .face img{animation:closer linear both;animation-timeline:view()}
+  @keyframes closer{from{transform:scale(1)}to{transform:scale(1.22)}}
+}}
+.item{position:relative;display:flex;flex-direction:column;min-width:0;text-align:start;background:color-mix(in srgb,var(--room) 24%,#fff)}
+.item+.item{background:color-mix(in srgb,var(--room) 42%,#fff)}
+.item span{position:relative;flex:1;min-height:0;margin:9% 11% 2%}
+.item img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.item:hover img{transform:scale(1.05)}
+.item strong{padding:0 22px;font-size:18px;font-weight:400;line-height:1.25}
+[lang=ar] .item strong{letter-spacing:0}
+.item em{padding:3px 22px 20px;font-style:normal;font-size:15px;color:#4A5157}
+.item:focus-visible{outline-offset:-4px}
+
+/* The page of one piece: the piece floats in the colour of its look, the order is next to it */
+.buy{position:fixed;inset:0;z-index:400;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:58fr 42fr;align-items:start;background:#fff;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s}
+.buying .buy{opacity:1;visibility:visible;transition-delay:0s}
+.scene{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--room);container-type:inline-size}
+/* The photos, side by side: swipe, drag, or use the dots */
+.strip{position:absolute;inset:0;touch-action:pan-y;cursor:grab;user-select:none;transition:transform .65s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.strip.held{cursor:grabbing;transition:none}
+.strip>div{position:absolute;inset-block:0;width:100%;overflow:hidden}
+.view{position:absolute;inset:9% 10%;width:80%;height:82%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 22px 22px rgb(20 24 30/.18))}
+.worn{inset:0 auto auto 0;width:auto;height:auto;max-width:none;object-fit:fill;filter:none}
+.views{position:absolute;inset:auto 0 6px;display:flex;justify-content:center}
+.views button{width:30px;height:36px;display:grid;place-items:center}
+.views button::after{content:"";width:7px;height:7px;border-radius:50%;background:#15181A;opacity:.28;transition:opacity .3s ease,scale .3s ease}
+.views [aria-pressed=true]::after{opacity:1;scale:1.2}
+#leave{position:absolute;z-index:2;top:16px;inset-inline-start:clamp(10px,2vw,34px)}
+.deal{min-height:100svh;padding:14px clamp(20px,4vw,72px) 64px}
+.deal .bag{margin-inline-start:auto}
+.deal h2{margin-top:clamp(8px,5svh,56px);outline:none;font-size:clamp(34px,3.900vw,64px);line-height:1.04;letter-spacing:-.03em;text-wrap:balance}
+[lang=ar] .deal h2{letter-spacing:0;line-height:1.3}
+.deal .cost{margin:12px 0 clamp(20px,4svh,40px);font-size:20px}
+.deal .sizes{margin:0 -7px 10px}
+.deal .sizes button{min-width:44px;font-size:18px}
+.miss{min-height:22px;font-size:14px;color:#B3261E}
+/* Height and weight give the size */
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin-bottom:18px}
+.fit label{display:block;font-size:15px;color:#565D64}
+.fit output{display:block;font-size:34px;line-height:1.15;letter-spacing:-.02em;color:#15181A;font-variant-numeric:lining-nums tabular-nums}
+.fit input{display:block;width:100%;height:32px;margin:0;appearance:none;background:none;cursor:pointer}
+.fit input::-webkit-slider-runnable-track{height:1px;background:#15181A}
+.fit input::-webkit-slider-thumb{appearance:none;width:17px;height:17px;margin-top:-8px;border-radius:50%;background:#15181A;box-shadow:0 0 0 5px #fff;transition:scale .2s ease}
+.fit input:active::-webkit-slider-thumb{scale:1.25}
+.fit input::-moz-range-track{height:1px;background:#15181A}
+.fit input::-moz-range-thumb{width:17px;height:17px;border:0;border-radius:50%;background:#15181A}
+.fit p{grid-column:1/-1;font-size:15px;color:#565D64}
+.fit b{font-weight:500;color:#15181A}
+h3.big{margin:28px 0 4px;font-size:27px;letter-spacing:-.02em}
+[lang=ar] h3.big{letter-spacing:0}
+.mate{display:flex;align-items:center;gap:18px;width:100%;text-align:start}
+.mate img{width:92px;height:115px;object-fit:contain;padding:8px;background:color-mix(in srgb,var(--room) 24%,#fff)}
+.mate strong{display:block;font-weight:400}
+.mate:hover strong{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.order label{display:block;padding-top:14px;font-size:14px;color:#565D64}
+.order :is(input,select){display:block;width:100%;height:42px;padding:0;font:inherit;font-size:17px;color:#15181A;background:none;border:0;border-bottom:1px solid #B9BFC4;border-radius:0;outline:0;transition:border-color .25s ease}
+.order :is(input,select):focus{border-color:#15181A;box-shadow:0 1px 0 #15181A}
+.order [aria-invalid]{border-color:#B3261E}
+.order small{display:none;padding-top:5px;font-size:13px;color:#B3261E}
+.order [aria-invalid]+small{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.order .add{display:block;margin:20px auto 0;font-size:24px}
+.order .add.plain{margin-top:4px;font-size:18px}
+.order select:disabled{color:#8A9197;opacity:1;cursor:not-allowed}
+.order p{padding-top:10px;font-size:14px;color:#565D64;text-align:center}
+/* Thank you: what was bought on its colour, a tick that draws itself, the number we will call */
+.final{position:fixed;inset:0;z-index:600;overflow:hidden auto;scrollbar-width:none;display:grid;grid-template-columns:58fr 42fr;background:#fff;opacity:0;visibility:hidden;transition:opacity .5s cubic-bezier(.4,0,.2,1),visibility 0s .5s}
+.thanked .final{opacity:1;visibility:visible;transition-delay:0s}
+.bought{position:relative;min-height:0;display:flex;justify-content:center;align-items:center;background:var(--room);padding:6% 5%;overflow:hidden}
+.bought img{flex:0 1 auto;min-width:0;width:100%;height:min(76svh,100%);object-fit:contain;filter:drop-shadow(0 22px 22px rgb(20 24 30/.18))}
+.bought img+img{margin-inline-start:-6%}
+.side{display:grid;place-items:center;background:#fff}
+.told{width:min(500px,80%);padding:40px 0}
+/* After the page of a piece: its photo stays where it is, only the order turns into the thank you */
+@media (min-width:761px){.final.over{background:none}.final.over .bought{visibility:hidden}}
+.scene :is(.views,#leave){transition:opacity .35s ease}
+.thanked .scene :is(.views,#leave){opacity:0}
+.tick{display:block;width:104px;height:78px;margin-bottom:30px;fill:none;stroke:#15181A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.tick path{stroke-dasharray:1;animation:draw .8s cubic-bezier(.6,0,.15,1) .3s both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.told p{font-size:18px;color:#4A5157}
+.told h2{margin:4px 0 8px;outline:none;font-size:clamp(46px,5.600vw,92px);line-height:1.05;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:lining-nums}
+.told ul{list-style:none;padding:0;margin-top:34px}
+.ship{display:flex;justify-content:space-between;padding-bottom:6px;color:#565D64}
+.order .sums{padding-top:24px}
+.order .total{padding-bottom:0}
+.told .ship{padding:13px 0 4px}
+.haul .told .ship{margin-top:26px;border-top:1px solid #E1E4E6}
+.told li{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1px solid #E1E4E6}
+.told small{display:block;font-size:15px;color:#565D64}
+.told .add{margin-top:16px}
+
+/* The end of the page */
+.end{background:#DDCFC2;padding:clamp(60px,8vw,120px) clamp(18px,2.600vw,44px) 20px}
+#sign{font-family:Bodoni,Messiri,Didot,serif;font-size:calc(var(--fit)*1vw);line-height:1.05;letter-spacing:-.04em;white-space:nowrap}
+[lang=ar] #sign{letter-spacing:0;line-height:1.4}
+.end .cols{display:grid;grid-template-columns:repeat(2,minmax(0,16em));gap:28px clamp(28px,6vw,100px);margin:clamp(34px,5vw,70px) 0 clamp(44px,6vw,90px)}
+.end ul{list-style:none;padding:0}
+.end li{padding:3px 0}
+.end .cols button{padding:3px 0;margin:-3px 0;text-align:start;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;transition:text-underline-offset .3s ease}
+.end .cols button:hover{text-underline-offset:3px}
+.base{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px;padding-top:18px;border-top:1px solid rgb(21 24 26/.3);font-size:15px}
+.forge{display:inline-flex;align-items:center;gap:9px;direction:ltr}
+.forge svg{width:23px;height:23px;fill:currentColor}
+/* The order slides over the bag like a sheet: nothing under it changes size */
+.drawer{overflow:clip}
+.drawer .top,.sheet{background:#fff}
+.drawer .top{position:relative;z-index:2;gap:0}
+.drawer :is(.list,.pay){transition:transform .65s cubic-bezier(.3,.75,.15,1),opacity .45s ease}
+.ordering .drawer :is(.list,.pay){transform:translateX(-22%);opacity:0}
+[dir=rtl] .ordering .drawer :is(.list,.pay){transform:translateX(22%)}
+.sheet{position:absolute;z-index:1;inset:60px 0 0;overflow-y:auto;scrollbar-width:none;padding:0 24px 24px;transform:translateX(100%);visibility:hidden;transition:transform .65s cubic-bezier(.3,.75,.15,1),visibility 0s .65s}
+[dir=rtl] .sheet{transform:translateX(-100%)}
+.ordering .sheet{transform:none!important;visibility:visible;transition-delay:0s}
+#undo{width:0;overflow:hidden;opacity:0;visibility:hidden;margin-inline-start:-8px;transition:width .5s cubic-bezier(.3,.75,.15,1),opacity .35s ease,visibility 0s .5s}
+.ordering #undo{width:36px;opacity:1;visibility:visible;transition-delay:0s}
+/* Thank you for a bag: each piece once, on white, two in a row */
+.final.haul .bought{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:clamp(20px,4svh,44px) 28px;min-height:100svh;padding:44px clamp(20px,4vw,64px);background:none;overflow:visible}
+.final.haul .side{position:sticky;top:0;height:100svh}
+.haul figure{margin:0;text-align:center}
+.haul figure:only-child{grid-column:1/-1}
+.haul .bought img{display:block;width:100%;height:clamp(170px,31svh,340px);margin:0 0 12px;filter:none}
+.haul figure:only-child img{height:56svh}
+.haul figcaption{font-size:16px;line-height:1.35}
+.haul figcaption small{display:block;font-size:14px;color:#565D64}
+[hidden]{display:none!important}
+.say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media (max-width:760px){
+  .stage{--tall:min(64svh,150vw);--foot:max(20svh,118px)}
+  .word{top:40%}
+  .floor{inset:52% 0 0}
+  footer{grid-template-columns:1fr;gap:10px;padding-bottom:12px}
+  h1{display:none}
+  #down{display:none}
+  .panel{inset:auto 0 0;width:auto;height:57svh;translate:0 101%!important}
+  .opened .panel{translate:0 0!important}
+  .piece{flex-basis:196px;grid-template-columns:2fr 3fr}
+  .top{padding-block:2px}.about{padding:10px 18px 12px}
+  .piece h3{font-size:16px}.price{margin-top:2px}.sizes{margin-bottom:2px}.add{min-height:44px}.turn{margin:0;padding:5px 0;font-size:13px}
+  nav{grid-column:1;justify-content:center;min-width:0}
+  #looks{min-width:0}
+  #looks button{width:30px;height:50px}#looks img{height:42px;max-width:28px}
+  .arrow{flex:none;width:40px}
+}
+@media (max-width:760px){
+  .outfit{grid-template-columns:1fr 1fr}
+  .outfit .face{grid-column:1/-1;order:0!important;aspect-ratio:1}
+  .face img{object-position:50% 0}
+  .item{aspect-ratio:3/4.300}.item strong{padding:0 14px;font-size:15px}.item em{padding:2px 14px 14px;font-size:14px}
+  .buy{grid-template-columns:1fr}
+  .scene{position:relative;height:62svh}
+  .deal{min-height:0;padding-top:0}
+  .deal .bag{position:absolute;top:10px;inset-inline-end:10px;margin:0}
+  .deal h2{margin-top:22px}
+  .fit{gap:0 20px}
+  .final{grid-template-columns:1fr;grid-template-rows:42svh auto}
+  .final.haul{grid-template-rows:auto auto}
+  .final.haul .side{position:static;height:auto}
+  .final.haul .bought{order:2;min-height:0;align-content:start;gap:26px 16px;padding:6px 20px 44px}
+  .haul .bought img{height:190px}
+  .told{justify-self:stretch;width:100%;padding:26px 20px 34px}
+  .end{padding:52px 20px 18px}
+  .end .cols{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:420px){#looks button{width:26px}#looks{gap:2px}#looks img{max-width:25px}}
+@media (max-height:520px){h1{display:none}}
+</style>
+</head>
+<body>
+<header><strong id="name"></strong><button class="bag" data-bag></button></header>
+<div class="hero" id="hero">
+<div class="stage" id="stage">
+  <div class="floor"></div>
+  <div id="words" aria-hidden="true"></div>
+  <div class="walk" id="walk"></div>
+</div>
+<footer>
+  <h1 id="title"></h1>
+  <nav>
+    <button class="arrow" id="before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg><span class="say"></span></button>
+    <div id="looks"></div>
+    <button class="arrow" id="after"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg><span class="say"></span></button>
+  </nav>
+  <button class="arrow" id="down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg><span class="say"></span></button>
+</footer>
+</div>
+<section id="clothes"><h2 id="all"></h2></section>
+<section class="end" id="end" role="contentinfo">
+  <p id="sign"></p>
+  <div class="cols">
+    <ul><li><button id="toLooks"></button></li><li><button id="toClothes"></button></li><li><button id="toBag"></button></li></ul>
+    <ul id="facts"></ul>
+  </div>
+  <div class="base"><span id="rights"></span><span class="forge"><svg viewBox="50 56 390 390" aria-hidden="true"><path d="M310.2 439.1C316.5 436.1 322.7 425.7 327.4 410.1C327.8 408.9 328.3 407.3 328.5 406.5C329.0 405.1 329.5 403.1 330.5 399.8C331.1 397.5 331.8 395.3 332.5 393.0C333.1 391.0 334.8 385.3 334.9 384.6C335.0 384.4 335.2 383.4 335.5 382.6C336.6 378.9 340.7 364.3 341.0 363.3C341.1 362.8 341.6 361.1 342.0 359.5C342.4 357.9 343.0 356.0 343.2 355.2C343.4 354.5 343.8 353.1 344.0 352.1C345.7 346.1 347.4 339.8 347.9 337.8C348.1 337.0 348.5 335.2 348.9 333.9C349.3 332.5 349.7 330.8 349.9 330.0C350.2 328.6 351.4 324.0 352.8 318.4C353.2 316.7 353.7 314.6 353.9 313.6C354.1 312.7 354.4 311.3 354.6 310.6C354.8 309.9 355.1 308.9 355.2 308.2C355.4 307.6 355.6 306.6 355.7 306.0C355.9 305.4 356.2 303.9 356.5 302.8C356.8 301.6 357.2 299.7 357.5 298.5C358.3 294.8 358.9 292.2 359.5 289.6C359.8 288.2 360.3 286.3 360.5 285.2C360.8 284.2 361.3 282.2 361.6 280.9C362.4 277.7 364.4 269.9 365.0 267.6C365.3 266.7 365.7 265.2 365.9 264.4C366.1 263.6 366.4 262.4 366.6 261.9C366.8 261.3 367.2 260.0 367.5 258.9C368.2 256.3 368.9 253.7 369.5 251.9C369.8 251.1 370.2 249.5 370.5 248.5C370.8 247.5 371.2 246.2 371.4 245.6C371.6 245.1 372.0 243.6 372.4 242.4C374.3 236.1 376.2 230.0 378.4 223.2C379.2 221.0 379.9 218.8 380.0 218.4C380.1 218.0 381.0 215.5 381.9 212.9C382.8 210.3 384.0 206.9 384.5 205.4C387.5 196.7 391.0 188.0 397.0 174.1C398.6 170.4 400.9 165.1 402.6 160.9C406.7 151.2 408.8 147.7 413.1 143.4C416.0 140.4 416.8 139.8 423.0 135.9C433.2 129.3 435.2 124.1 434.0 107.4C433.7 104.0 433.5 102.9 432.4 99.5C430.4 93.2 421.5 81.7 415.6 77.8C413.6 76.4 402.0 70.6 400.0 69.9C370.1 59.3 347.4 62.6 340.9 78.4C337.4 87.0 339.9 94.6 350.3 107.1C357.7 115.9 360.0 120.6 362.4 130.9C363.9 137.3 363.0 147.7 359.5 166.8C358.8 170.6 357.2 177.6 356.5 180.5C354.7 187.2 353.9 190.2 353.0 193.1C352.7 194.1 352.3 195.4 352.1 196.0C352.0 196.6 351.3 198.6 350.6 200.4C349.0 205.1 348.6 206.0 348.0 207.5C347.7 208.3 347.3 209.3 347.1 209.9C346.8 210.7 345.0 214.6 342.1 221.0C338.6 228.6 334.0 226.3 329.5 214.6C328.8 212.7 328.0 211.4 323.5 204.3C319.7 198.5 312.6 184.2 309.3 175.9C308.1 172.9 306.3 167.5 305.9 165.6C305.7 164.8 305.3 163.3 305.0 162.4C304.5 160.8 303.7 157.8 302.9 154.6C302.7 153.9 302.2 152.3 301.9 151.0C298.0 137.1 301.3 127.5 312.9 118.7C323.5 110.7 325.6 97.1 317.9 87.1C305.6 71.3 279.4 61.0 251.1 61.0C209.7 61.1 178.2 82.5 186.9 104.8C189.3 110.9 194.9 117.4 205.5 126.1C228.1 144.8 231.5 155.0 224.2 181.6C223.6 183.7 223.4 184.4 222.0 188.1C216.7 202.9 205.7 211.8 195.7 209.3C180.8 205.6 168.9 187.8 165.6 164.2C164.9 159.8 164.9 140.8 165.6 133.1C167.6 109.2 167.2 100.7 163.9 91.6C158.9 78.0 140.1 67.3 119.1 66.0C114.8 65.7 105.3 65.9 103.0 66.3C102.3 66.4 100.3 66.7 98.8 67.0C96.2 67.4 94.5 67.8 89.6 69.1C76.7 72.6 63.1 82.5 58.4 92.0C53.8 101.1 54.2 113.9 59.4 124.9C61.6 129.7 64.0 132.8 72.7 142.4C84.6 155.3 92.9 170.6 96.5 186.0C97.5 190.5 99.5 203.5 100.1 210.4C100.2 211.2 100.4 213.1 100.6 214.5C100.9 215.9 101.2 218.6 101.5 220.4C102.4 226.1 103.3 232.1 103.5 233.4C103.7 234.2 103.9 235.8 104.1 237.1C105.3 245.1 107.3 255.4 108.4 259.9C108.6 260.7 109.0 262.1 109.1 262.9C109.3 263.7 109.7 265.4 110.1 266.8C110.4 268.1 111.0 270.2 111.4 271.6C112.0 274.0 112.4 275.4 113.5 279.4C121.8 307.5 131.6 322.1 145.5 327.1C155.2 330.7 168.3 329.8 177.2 325.1C180.2 323.6 188.6 315.1 192.9 309.4C194.1 307.7 195.9 304.8 201.2 295.6C210.9 279.1 212.5 276.2 215.2 271.0C216.6 268.2 219.0 263.6 220.4 260.8C226.1 249.6 229.4 244.7 233.7 240.9C240.6 234.7 244.3 234.8 248.6 241.3C251.1 245.2 251.7 246.1 253.1 248.9C255.7 254.1 256.3 256.4 258.5 269.5C258.8 271.2 259.2 273.6 259.5 274.8C259.9 276.8 260.7 283.1 261.2 289.5C261.6 293.5 262.5 301.3 262.6 302.0C262.7 302.4 262.9 304.1 263.1 306.0C263.6 310.8 264.0 313.4 264.4 316.9C264.6 318.5 264.9 321.3 265.0 323.0C265.1 324.7 265.4 328.7 265.6 331.9C265.8 335.0 266.2 339.9 266.5 342.8C266.8 345.6 267.1 348.7 267.1 349.6C267.2 350.6 267.4 352.0 267.5 352.8C267.6 353.5 267.9 355.2 268.0 356.5C268.2 358.7 268.4 360.1 269.4 366.1C270.4 372.8 271.1 376.3 271.6 379.0C273.1 386.0 273.2 386.5 274.5 391.5C276.2 398.1 278.6 405.8 280.5 410.8C281.1 412.2 281.8 413.9 282.0 414.6C289.2 432.4 301.6 443.2 310.2 439.1Z"/></svg>Powered by Web4ge 2027</span></div>
+</section>
+<p class="say" id="now" role="status"></p>
+<aside class="panel" id="panel" role="dialog" aria-labelledby="what">
+  <div class="top"><h2 id="what" tabindex="-1"></h2><button class="bag" data-bag></button><button id="shut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg><span class="say"></span></button></div>
+  <ul class="list" id="list"></ul>
+</aside>
+<div class="buy" id="buy" role="dialog" aria-labelledby="piece"></div>
+<div class="final" id="final" role="dialog" aria-labelledby="done"></div>
+<div class="veil" id="veil"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-labelledby="mine">
+  <div class="top"><button class="arrow" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="say"></span></button><h2 id="mine" tabindex="-1"></h2><button class="arrow" id="away"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg><span class="say"></span></button></div>
+  <ul class="list" id="lines"></ul>
+  <div class="pay" id="pay"></div>
+  <div class="sheet" id="sheet"></div>
+</aside>
+
+<link rel="stylesheet" href="../../thanks.css">
+<script src="../../thanks.js"></script>
+<script src="places.js"></script>
+<script>
+// An example store that is a runway. ?name= is the shop's name, ?lang= its language
+const q = new URLSearchParams(location.search), lang = ["fr", "ar"].includes(q.get("lang")) ? q.get("lang") : "en", L = { en: 0, fr: 1, ar: 2 }[lang];
+const TEXT = {
+  en: { shop: "Your shop", title: "The new season, on foot.", before: "Previous look", after: "Next look", look: "Look", see: "Shop this look", wears: "In this look", bag: "Bag", close: "Close", size: "Choose a size", add: "Add to bag", added: "Added", front: "See the front", back: "See the back", empty: "Your bag is empty.", total: "Total", soon: "The pieces of this look are coming soon.", sizeOf: "Size", all: "The clothes", down: "See the clothes", leave: "Back", worn: "On the model", f: "Front", b: "Back", mate: "Worn with", now: "Order now", order: "Order", who: "Name", phone: "Phone number", address: "Address", gov: "Governorate", city: "City", pick: "Choose", need: "Please fill this in.", digits: "Enter the 8 digits of a Tunisian number.", ship: "Delivery", free: "Free", cash: "You pay on delivery.", first: "Choose a governorate first", tall: "Your height", weigh: "Your weight", cm: "cm", kg: "kg", move: "Move the sliders to find your size.", rec: "Your size:", got: (n) => `Thank you ${n}. We will call you on`, call: "to confirm your order. You pay on delivery.", looks: "The looks", facts: ["Pay on delivery", "Every order confirmed by phone"], rights: "All rights reserved", more: "Keep shopping", less: "Remove one", plus: "Add one" },
+  fr: { shop: "Votre boutique", title: "La nouvelle saison, à pied.", before: "Look précédent", after: "Look suivant", look: "Look", see: "Voir ce look", wears: "Dans ce look", bag: "Panier", close: "Fermer", size: "Choisissez une taille", add: "Ajouter au panier", added: "Ajouté", front: "Voir le devant", back: "Voir le dos", empty: "Votre panier est vide.", total: "Total", soon: "Les pièces de ce look arrivent bientôt.", sizeOf: "Taille", all: "Les vêtements", down: "Voir les vêtements", leave: "Retour", worn: "Porté", f: "Devant", b: "Dos", mate: "Porté avec", now: "Commander maintenant", order: "Commander", who: "Nom", phone: "Numéro de téléphone", address: "Adresse", gov: "Gouvernorat", city: "Ville", pick: "Choisir", need: "Veuillez remplir ce champ.", digits: "Entrez les 8 chiffres d’un numéro tunisien.", ship: "Livraison", free: "Offerte", cash: "Vous payez à la livraison.", first: "Gouvernorat d’abord", tall: "Votre taille", weigh: "Votre poids", cm: "cm", kg: "kg", move: "Bougez les curseurs pour trouver votre taille.", rec: "Taille conseillée :", got: (n) => `Merci ${n}. Nous vous appellerons au`, call: "pour confirmer votre commande. Vous payez à la livraison.", looks: "Les looks", facts: ["Paiement à la livraison", "Chaque commande est confirmée par téléphone"], rights: "Tous droits réservés", more: "Continuer mes achats", less: "En retirer un", plus: "En ajouter un" },
+  ar: { shop: "متجرك", title: "الموسم الجديد يمشي أمامك", before: "الإطلالة السابقة", after: "الإطلالة التالية", look: "إطلالة", see: "تسوّق هذه الإطلالة", wears: "في هذه الإطلالة", bag: "السلة", close: "إغلاق", size: "اختر المقاس", add: "أضف إلى السلة", added: "تمت الإضافة", front: "شاهد الأمام", back: "شاهد الخلف", empty: "سلتك فارغة.", total: "المجموع", soon: "قطع هذه الإطلالة قريبًا.", sizeOf: "المقاس", all: "الملابس", down: "شاهد الملابس", leave: "رجوع", worn: "على العارض", f: "الأمام", b: "الخلف", mate: "يُلبس مع", now: "اطلب الآن", order: "اطلب", who: "الاسم", phone: "رقم الهاتف", address: "العنوان", gov: "الولاية", city: "المدينة", pick: "اختر", need: "يرجى ملء هذه الخانة.", digits: "أدخل 8 أرقام لرقم تونسي.", ship: "التوصيل", free: "مجاني", cash: "الدفع عند التسليم.", first: "اختر الولاية أولًا", tall: "طولك", weigh: "وزنك", cm: "سم", kg: "كغ", move: "حرّك المؤشرين لمعرفة مقاسك.", rec: "المقاس المناسب:", got: (n) => `شكرًا \u2068${n}\u2069. سنتصل بك على الرقم`, call: "لتأكيد طلبك. الدفع عند التسليم.", looks: "الإطلالات", facts: ["الدفع عند التسليم", "نؤكد كل طلب بالهاتف"], rights: "جميع الحقوق محفوظة", more: "مواصلة التسوق", less: "إزالة واحدة", plus: "إضافة واحدة" },
+}[lang];
+
+// ---------- The pieces: name in English, French, Arabic, price, sizes. PRICES ARE EXAMPLES, change them here ----------
+// The photos are pieces/<id>.webp and pieces/<id>-back.webp
+const SIZES = ["S", "M", "L", "XL", "2XL"];
+const PIECES = {
+  hood: { name: ["Striped hooded knit", "Maille rayée à capuche", "كنزة مخططة بقلنسوة"], price: 89, sizes: SIZES },
+  jeans: { name: ["Cargo jeans", "Jean cargo", "جينز كارغو"], price: 129, sizes: SIZES },
+  polo: { name: ["Knit polo and checked shirt", "Polo en maille et chemise vichy", "بولو محبوك مع قميص كاروهات"], price: 119, sizes: SIZES },
+  flame: { name: ["Embroidered jeans", "Jean brodé", "جينز مطرّز"], price: 149, sizes: SIZES },
+  jacket: { name: ["Checked wool jacket", "Veste à carreaux", "سترة كاروهات"], price: 159, sizes: SIZES },
+  skirt: { name: ["Tiered skirt", "Jupe à volants", "تنورة بطبقات"], price: 109, sizes: SIZES, oneSide: true },
+  tank: { name: ["Ribbed tank top", "Débardeur côtelé", "قميص مضلّع بلا أكمام"], price: 35, sizes: SIZES },
+  cargo: { name: ["Cargo pants", "Pantalon cargo", "بنطال كارغو"], price: 119, sizes: SIZES },
+  cat: { name: ["Cat t-shirt", "T-shirt chat", "تيشيرت القطة"], price: 49, sizes: SIZES },
+  shorts: { name: ["Starred denim shorts", "Bermuda en jean à étoiles", "شورت جينز بنجوم"], price: 99, sizes: SIZES },
+  romance: { name: ["Romantic Girl top", "Top Romantic Girl", "توب Romantic Girl"], price: 55, sizes: SIZES },
+  pleats: { name: ["Belted pleated skirt", "Jupe plissée à ceinture", "تنورة بليسيه بحزام"], price: 79, sizes: SIZES },
+  zip: { name: ["Zip-up hoodie", "Sweat zippé à capuche", "هودي بسحّاب"], price: 109, sizes: SIZES },
+  indigo: { name: ["Turn-up indigo jeans", "Jean brut à revers", "جينز نيلي بثنية"], price: 129, sizes: SIZES },
+  wool: { name: ["Zipped wool-look jacket", "Blouson zippé effet laine", "جاكيت بسحّاب بملمس الصوف"], price: 169, sizes: SIZES },
+  faded: { name: ["Faded wide jeans", "Jean large délavé", "جينز واسع باهت"], price: 129, sizes: SIZES },
+};
+// Delivery: its price, and the amount from which it is free
+const SHIP = 7, FREE = 200;
+const money = (n) => (lang === "ar" ? `${n} د.ت` : `${n} DT`);
+
+// ---------- The looks, in walking order ----------
+// room: the colour of the page. ink: the big word. word: its name in English, French, Arabic.
+// wears: the pieces, with their place on the picture (left, top, right, bottom, from 0 to 1; a sixth number moves its dot sideways).
+// size: the height of the model next to the others. shape: width, height, middle, where the feet start and end (from the pictures)
+const LOOKS = [
+  { photo: 1, room: "#B4D3D3", ink: "#93BCBD", word: ["teal", "canard", "بترولي"], size: 0.97, shape: [451, 1302, 0.495, 0.109, 0.887], wears: [["hood", 0.12, 0.152, 0.752, 0.551], ["jeans", 0.175, 0.4, 0.896, 0.916]] },
+  { photo: 4, room: "#B9C9EF", ink: "#95ACE2", word: ["gingham", "vichy", "كاروهات"], size: 1, shape: [541, 1294, 0.49, 0.094, 0.736], wears: [["polo", 0.124, 0.151, 0.906, 0.502], ["flame", 0.089, 0.456, 0.808, 0.947]] },
+  { photo: 2, room: "#F0D0CC", ink: "#E2B0AC", word: ["rose", "rose", "وردي"], size: 0.79, shape: [880, 1240, 0.458, 0.372, 0.658], wears: [["jacket", 0.281, 0.158, 0.823, 0.573], ["skirt", 0.055, 0.255, 0.591, 0.861]] },
+  { photo: 5, room: "#E0CFAA", ink: "#CDB684", word: ["khaki", "kaki", "كاكي"], size: 1, shape: [526, 1311, 0.558, 0.093, 0.897], wears: [["tank", 0.426, 0.162, 0.829, 0.404], ["cargo", 0.194, 0.423, 0.911, 0.958]] },
+  { photo: 3, room: "#F2B9B5", ink: "#E6938F", word: ["cherry", "cerise", "كرزي"], size: 0.96, shape: [511, 1295, 0.54, 0.292, 0.691], wears: [["cat", 0.268, 0.159, 0.855, 0.418], ["shorts", 0.157, 0.414, 0.906, 0.742]] },
+  { photo: 6, room: "#F6E6AE", ink: "#E9D083", word: ["butter", "beurre", "زبدي"], size: 0.95, shape: [401, 1294, 0.487, 0.237, 0.576], wears: [["romance", 0.143, 0.167, 0.85, 0.402], ["pleats", 0.122, 0.389, 0.878, 0.531]] },
+  { photo: 7, room: "#CACDDA", ink: "#AEB3C8", word: ["grey", "gris", "رمادي"], size: 1.02, shape: [497, 1333, 0.511, 0.288, 0.899], wears: [["zip", 0.095, 0.169, 0.885, 0.464], ["indigo", 0.23, 0.461, 0.865, 0.942]] },
+  { photo: 8, room: "#DDCFC2", ink: "#C8B4A2", word: ["oat", "avoine", "شوفاني"], size: 1, shape: [624, 1287, 0.567, 0.135, 0.788], wears: [["wool", 0.266, 0.142, 0.917, 0.494, 0.77], ["faded", 0.21, 0.411, 0.84, 0.939]] },
+];
+const N = LOOKS.length, $ = (id) => document.getElementById(id);
+const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+document.documentElement.lang = lang;
+document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+document.title = $("name").textContent = (q.get("name") || "").trim().slice(0, 30) || TEXT.shop;
+$("title").textContent = TEXT.title;
+$("before").lastChild.textContent = TEXT.before;
+$("after").lastChild.textContent = TEXT.after;
+$("down").lastChild.textContent = TEXT.down;
+$("all").textContent = TEXT.all;
+$("mine").textContent = TEXT.bag;
+$("away").lastChild.textContent = TEXT.close;
+$("shut").lastChild.textContent = TEXT.close;
+
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+LOOKS.forEach((look, i) => {
+  const [w, h, mid, from, to] = look.shape, word = look.word[L];
+  look.rgb = rgb(look.room);
+  // Three pictures one on the other: sharp, a little soft, very soft. No live blur, so it stays smooth
+  const layer = (end) => make("img", { src: `models/${look.photo}${end}.webp`, alt: "", decoding: "async", draggable: false });
+  look.layers = [layer("-far"), layer("-mid"), layer("")];
+  look.model = make("div", { className: "model" }, make("i"), ...look.layers);
+  look.model.style.cssText = `--ratio:${w / h};--mid:${mid};--from:${from};--to:${to};--size:${look.size}`;
+  $("walk").append(look.model);
+  look.big = make("div", { className: "word", textContent: word });
+  look.big.style.cssText = `--fit:${Math.min(40, 178 / Math.max(word.length, 3.5)).toFixed(1)};color:${look.ink}`;
+  $("words").append(look.big);
+  look.button = make("button", { ariaLabel: `${TEXT.look} ${i + 1}, ${word}` }, make("img", { src: `models/${look.photo}-small.webp`, alt: "" }));
+  look.button.addEventListener("click", () => (i === shown ? see() : go(i))); // a second click opens the look
+  $("looks").append(look.button);
+  look.dots = look.wears.map(([id]) => {
+    const dot = make("button", { className: "dot", ariaLabel: PIECES[id].name[L], tabIndex: -1 });
+    dot.addEventListener("click", () => look_at(focus === id ? null : id));
+    $("stage").append(dot);
+    return dot;
+  });
+});
+
+// ---------- The walk ----------
+// "at" is where the runway stands: 0 is the first look, 1.5 is halfway between the second and the third
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, side = lang === "ar" ? -1 : 1;
+const ready = calm || q.has("still"); // ?still: already in place, without the entrance
+let at = ready ? 0 : -1.6, speed = 0, to = 0, last = 0, moving = false, shown = -1, enter = ready ? 1 : 0;
+const clamp = (v) => Math.min(Math.max(v, 0), 1);
+const away = (i) => { const d = (((i - at) % N) + N) % N; return d > N / 2 ? d - N : d; }; // how far a look is from the middle
+const TURN = 34 * Math.PI / 180;
+// The camera: "open" goes from 0 (the runway) to 1 (one look). zoom, x and y bring a piece closer
+const spring = (value) => ({ value, speed: 0, to: value });
+const cam = { open: spring(0), zoom: spring(1), x: spring(0), y: spring(0) };
+let opened = false, focus = null; // focus: the piece we look at closely
+let wide = 0, high = 0;
+const small = () => innerWidth <= 760;
+function measure() {
+  wide = innerWidth * (small() ? 0.74 : 0.42);
+  high = innerHeight;
+  LOOKS.forEach((l) => { l.box = { left: l.model.offsetLeft, top: l.model.offsetTop, w: l.model.offsetWidth, h: l.model.offsetHeight }; });
+}
+// The room left next to the panel (on a phone: above it)
+function room() {
+  if (small()) return { w: innerWidth, h: innerHeight * 0.43, shift: 0 };
+  const panel = Math.min(540, innerWidth * 0.44);
+  return { w: innerWidth - panel, h: innerHeight, shift: -panel / 2 * side };
+}
+const spot = (look, k) => { const [, l, t, r, b, u = (l + r) / 2] = look.wears[k]; return { u, v: t + (b - t) * (k ? 0.3 : 0.5) }; };
+// Where the camera must go
+function aim() {
+  const look = LOOKS[((Math.round(to) % N) + N) % N], free = room(), m = look.box;
+  let zoom = 1, x = 0, y = 0;
+  if (opened) {
+    const cx = innerWidth / 2 + free.shift, cy = free.h / 2, k = look.wears.findIndex(([id]) => id === focus);
+    let u = look.shape[2], v = 0.5;
+    zoom = small() ? Math.min(1, free.h * 0.94 / m.h) : 1;
+    if (k >= 0) {
+      const [, l, t, r, b] = look.wears[k];
+      u = (l + r) / 2; v = (t + b) / 2;
+      zoom = Math.max(zoom, Math.min(free.h * 0.84 / ((b - t) * m.h), free.w * 0.8 / ((r - l) * m.w), 2.2));
+    }
+    x = cx - (m.left + m.w * look.shape[2] + (u - look.shape[2]) * m.w * zoom);
+    if (k >= 0 || small()) y = cy - (m.top + m.h * 0.963 + (v - 0.963) * m.h * zoom);
+  }
+  cam.open.to = opened ? 1 : 0; cam.zoom.to = zoom; cam.x.to = x; cam.y.to = y;
+}
+// Once nothing moves, the browser draws the model again at its real size, so the zoom is sharp
+function sharpen(yes) {
+  const look = LOOKS[((Math.round(at) % N) + N) % N], value = yes && opened ? "auto" : "";
+  look.model.style.willChange = value;
+  look.layers.forEach((l) => { l.style.willChange = value; });
+}
+
+function paint() {
+  let r = 0, g = 0, b = 0;
+  const open = clamp(cam.open.value), middle = ((Math.round(at) % N) + N) % N;
+  LOOKS.forEach((look, i) => {
+    const d = away(i), far = Math.abs(d), back = 1 - Math.cos(Math.min(far, 4) * TURN);
+    // They stand on a circle: the further, the smaller and the higher on the floor
+    const scale = 1 / (1 + 0.62 * back), x = Math.sin(d * TURN) * wide * side, y = -(1 - scale) * high * 0.13;
+    const me = i === middle, seen = clamp(2.9 - far) * enter * (me ? 1 : clamp(1 - open * 1.6));
+    const mx = x + (me ? cam.x.value : Math.sign(d) * open * wide * 0.35 * side), my = y + (me ? cam.y.value : 0), ms = scale * (me ? cam.zoom.value : 1);
+    look.model.style.transform = `translate3d(${mx.toFixed(2)}px,${my.toFixed(2)}px,0) scale(${ms.toFixed(4)})`;
+    look.dots.forEach((dot, k) => {
+      const show = me ? clamp(open * 3 - 2) : 0;
+      dot.style.opacity = show;
+      dot.style.visibility = show ? "visible" : "hidden";
+      if (!show) return;
+      const p = spot(look, k), m = look.box;
+      dot.style.transform = `translate3d(${(m.left + m.w * look.shape[2] + (p.u - look.shape[2]) * m.w * ms + mx).toFixed(1)}px,${(m.top + m.h * 0.963 + (p.v - 0.963) * m.h * ms + my).toFixed(1)}px,0)`;
+    });
+    look.model.style.opacity = seen.toFixed(3);
+    look.model.style.visibility = seen ? "visible" : "hidden";
+    look.model.style.zIndex = 100 - Math.round(far * 20);
+    look.layers[2].style.opacity = clamp(1.15 - far).toFixed(3);
+    look.layers[1].style.opacity = (far < 1.1 ? clamp(far * 7) : clamp(2.1 - far)).toFixed(3);
+    look.layers[0].style.opacity = clamp((far - 1) * 7).toFixed(3);
+    look.big.style.opacity = clamp(1 - far * 1.7).toFixed(3);
+    look.big.style.transform = `translate3d(${(d * side * innerWidth * 0.16 + room().shift * open).toFixed(1)}px,0,0)`;
+    const part = clamp(1 - far); // the colour of the room is shared by the two nearest looks
+    r += look.rgb[0] * part; g += look.rgb[1] * part; b += look.rgb[2] * part;
+  });
+  document.body.style.backgroundColor = `rgb(${r.toFixed(1)} ${g.toFixed(1)} ${b.toFixed(1)})`;
+  const now = ((Math.round(at) % N) + N) % N;
+  if (now !== shown) {
+    shown = now;
+    LOOKS.forEach((l, i) => (i === now ? l.button.setAttribute("aria-current", "true") : l.button.removeAttribute("aria-current")));
+    const box = $("looks"), me = LOOKS[now].button;
+    if (box.scrollWidth > box.clientWidth) box.scrollLeft += me.getBoundingClientRect().left + me.offsetWidth / 2 - box.getBoundingClientRect().left - box.clientWidth / 2;
+  }
+}
+// A soft spring: it starts gently, and slows down like someone who arrives at the end of the runway
+function step(time) {
+  const dt = Math.min((time - last) / 1000, 0.034);
+  last = time;
+  if (!drag) {
+    const pull = 30, brake = 2 * Math.sqrt(pull);
+    speed += ((to - at) * pull - speed * brake) * dt;
+    at += speed * dt;
+  }
+  let calmCam = true;
+  for (const s of Object.values(cam)) {
+    s.speed += ((s.to - s.value) * 42 - s.speed * 2 * Math.sqrt(42)) * dt;
+    s.value += s.speed * dt;
+    if (Math.abs(s.to - s.value) < 0.0006 * (s === cam.x || s === cam.y ? 300 : 1) && Math.abs(s.speed) < 0.02 * (s === cam.x || s === cam.y ? 100 : 1)) { s.value = s.to; s.speed = 0; }
+    else calmCam = false;
+  }
+  enter = Math.min(enter + dt / 0.7, 1);
+  if (!drag && calmCam && enter === 1 && Math.abs(to - at) < 0.0008 && Math.abs(speed) < 0.004) { at = to; speed = 0; moving = false; paint(); sharpen(true); return; }
+  paint();
+  requestAnimationFrame(step);
+}
+function walk() {
+  if (calm) {
+    at = to;
+    for (const s of Object.values(cam)) s.value = s.to;
+    paint();
+    return sharpen(true);
+  }
+  if (moving) return;
+  sharpen(false);
+  moving = true;
+  last = performance.now();
+  requestAnimationFrame(step);
+}
+function next(by) {
+  if (opened) return;
+  to = Math.round(to) + by;
+  tell();
+  walk();
+}
+function go(i) { // by the shortest way
+  let d = (((i - to) % N) + N) % N;
+  if (d > N / 2) d -= N;
+  if (d) next(d);
+}
+const tell = () => { const i = ((Math.round(to) % N) + N) % N; $("now").textContent = `${TEXT.look} ${i + 1}, ${LOOKS[i].word[L]}`; };
+
+$("before").addEventListener("click", () => next(-1));
+$("after").addEventListener("click", () => next(1));
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") return is("bagged") && !is("thanked") ? closeBag() : is("buying") || is("thanked") ? leave() : opened ? shut() : null;
+  if (is("buying") && !is("bagged") && /^Arrow(Left|Right)$/.test(e.key) && !/INPUT|SELECT/.test(e.target.tagName)) return turnPhoto(e.key === "ArrowRight" ? side : -side);
+  if (opened || covered() || scrollY > innerHeight / 2) return;
+  if (e.key === "ArrowRight") next(side);
+  if (e.key === "ArrowLeft") next(-side);
+});
+let turned = 0;
+addEventListener("wheel", (e) => {
+  if (opened) return;
+  if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || covered() || scrollY > innerHeight / 2) return; // up and down scrolls the page
+  const way = e.deltaX * side;
+  if (Math.abs(way) < 4 || e.timeStamp - turned < 420) return;
+  turned = e.timeStamp;
+  next(Math.sign(way));
+}, { passive: true });
+
+// Drag with the mouse or a finger. A click on a model on the side brings it to the middle
+let drag = null;
+$("walk").addEventListener("pointerdown", (e) => {
+  if (e.button) return;
+  if (opened) return focus ? look_at(null) : shut();
+  drag = { x: e.clientX, at, seen: e.clientX, time: e.timeStamp, fast: 0, far: 0 };
+  speed = 0;
+  $("walk").setPointerCapture(e.pointerId);
+  walk();
+});
+$("walk").addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const unit = wide * Math.sin(TURN), dt = Math.max(e.timeStamp - drag.time, 1);
+  drag.fast = 0.7 * drag.fast + 0.3 * ((drag.seen - e.clientX) / unit * side) / dt * 1000;
+  drag.seen = e.clientX; drag.time = e.timeStamp;
+  drag.far = Math.max(drag.far, Math.abs(e.clientX - drag.x));
+  at = drag.at + (drag.x - e.clientX) / unit * side;
+  if (calm) paint();
+});
+function drop(e) {
+  if (!drag) return;
+  const { far, fast, x } = drag;
+  drag = null;
+  if (far < 6 && e.type === "pointerup") {
+    const hit = LOOKS.map((l, i) => ({ i, d: Math.abs(away(i)), box: l.model.getBoundingClientRect() }))
+      .filter((m) => m.d < 2.5 && x > m.box.left + m.box.width * 0.12 && x < m.box.right - m.box.width * 0.12).sort((a, b) => a.d - b.d)[0];
+    if (hit) { if (hit.d < 0.4) see(); else go(hit.i); }
+  } else {
+    speed = Math.min(Math.max(fast, -6), 6);
+    to = Math.round(at + speed * 0.18);
+    tell();
+  }
+  walk();
+}
+$("walk").addEventListener("pointerup", drop);
+$("walk").addEventListener("pointercancel", drop);
+
+addEventListener("resize", () => { measure(); aim(); for (const s of Object.values(cam)) s.value = s.to; paint(); });
+// ---------- What the model wears ----------
+let bag = [], from = null;
+const BASKET = `<svg viewBox="76 68 360 360" aria-hidden="true"><path d="M118 189h276v173a47 47 0 0 1-47 47H165a47 47 0 0 1-47-47zM190 226v-62a66 66 0 0 1 132 0v62"/></svg><b></b><span class="say"></span>`;
+const is = (name) => document.body.classList.contains(name), covered = () => is("bagged") || is("buying") || is("thanked");
+try { bag = JSON.parse(sessionStorage.getItem("runwayBag")) || []; } catch {}
+bag = bag.filter((b) => PIECES[b.id]?.sizes.includes(b.size));
+const count = () => bag.reduce((n, b) => n + b.count, 0);
+function showBag() {
+  document.querySelectorAll("[data-bag]").forEach((b) => {
+    if (!b.firstChild) { b.innerHTML = BASKET; b.addEventListener("click", openBag); }
+    const n = b.querySelector("b"), old = n.textContent;
+    n.textContent = count() || "";
+    b.lastChild.textContent = `${TEXT.bag} (${count()})`;
+    if (!calm && old !== n.textContent && n.textContent) n.animate([{ scale: 0.4 }, { scale: 1.25, offset: 0.6 }, { scale: 1 }], { duration: 420, easing: "ease-out" });
+  });
+  try { sessionStorage.setItem("runwayBag", JSON.stringify(bag)); } catch {}
+}
+function look_at(id) {
+  if (focus === id) return;
+  focus = id;
+  $("list").classList.toggle("focus", Boolean(id));
+  $("list").querySelectorAll(".piece").forEach((p) => p.classList.toggle("on", p.dataset.id === id));
+  LOOKS.forEach((l) => l.dots.forEach((dot, k) => dot.classList.toggle("on", l.wears[k][0] === id)));
+  aim();
+  walk();
+}
+// Delivery and total of an order, one under the other
+function sums(lines) {
+  const goods = lines.reduce((n, b) => n + b.count * PIECES[b.id].price, 0), ship = goods >= FREE ? 0 : SHIP;
+  const row = (name, a, b) => make("div", { className: name }, make("span", { textContent: a }), make("span", { textContent: b }));
+  return [row("ship", TEXT.ship, ship ? money(ship) : TEXT.free), row("total", TEXT.total, money(goods + ship))];
+}
+// The sizes and the button that adds the piece to the bag
+// plain: the button always says "Add to bag", and "miss" tells when the size is missing
+function chooser(id, picked = () => {}, added = () => {}, plain = false) {
+  const piece = PIECES[id];
+  let size = null, back;
+  const miss = make("p", { className: "miss", role: "status" });
+  const add = make("button", { className: plain ? "add plain" : "add wait", textContent: plain ? TEXT.add : TEXT.size });
+  const sizes = make("div", { className: "sizes", role: "group", ariaLabel: TEXT.sizeOf }, ...piece.sizes.map((s) => {
+    const b = make("button", { textContent: s, ariaPressed: "false" });
+    b.addEventListener("click", () => {
+      size = s;
+      miss.textContent = "";
+      picked();
+      sizes.querySelectorAll("button").forEach((o) => o.setAttribute("aria-pressed", o === b));
+      add.classList.remove("wait");
+      add.textContent = TEXT.add;
+    });
+    return b;
+  }));
+  add.addEventListener("click", () => {
+    if (!has()) return;
+    const same = bag.find((b) => b.id === id && b.size === size);
+    if (same) same.count++; else bag.push({ id, size, count: 1 });
+    showBag();
+    add.textContent = TEXT.added;
+    $("now").textContent = `${piece.name[L]}, ${TEXT.added}`;
+    clearTimeout(back);
+    back = setTimeout(() => { add.textContent = TEXT.add; }, 1400);
+    added();
+  });
+  function has() {
+    if (size) return true;
+    miss.textContent = TEXT.size;
+    if (plain) sizes.scrollIntoView({ block: "center", behavior: calm ? "instant" : "smooth" });
+    sizes.firstChild.focus({ preventScroll: true });
+    return false;
+  }
+  return { sizes, add, miss, has, size: () => size, pick: (s) => sizes.children[piece.sizes.indexOf(s)]?.click() };
+}
+// Height (cm) and weight (kg) of each size, from and to. The nearest one is suggested
+const FIT = { S: [160, 170, 50, 65], M: [165, 178, 60, 75], L: [173, 185, 70, 85], XL: [180, 190, 80, 100], "2XL": [185, 198, 95, 115] };
+const body = { tall: 172, weigh: 68, set: false };
+const best = () => { const far = ([a, b, c, d]) => Math.abs(body.tall - (a + b) / 2) / (b - a) + Math.abs(body.weigh - (c + d) / 2) / (d - c); return Object.keys(FIT).reduce((x, y) => (far(FIT[y]) < far(FIT[x]) ? y : x)); };
+function finder(pick) {
+  const says = make("p", { role: "status", textContent: TEXT.move });
+  const tell = () => { const s = best(); says.replaceChildren(`${TEXT.rec} `, make("b", { textContent: s })); pick(s); };
+  const slider = (key, label, unit, min, max) => {
+    const out = make("output", { textContent: `${body[key]} ${unit}` }), input = make("input", { type: "range", min, max, value: body[key] });
+    input.addEventListener("input", () => { body[key] = Number(input.value); body.set = true; out.textContent = `${input.value} ${unit}`; tell(); });
+    return make("label", {}, label, out, input);
+  };
+  const box = make("div", { className: "fit" }, slider("tall", TEXT.tall, TEXT.cm, 150, 205), slider("weigh", TEXT.weigh, TEXT.kg, 40, 130), says);
+  if (body.set) tell();
+  return box;
+}
+function drawLook() {
+  const look = LOOKS[((Math.round(to) % N) + N) % N];
+  $("what").textContent = TEXT.wears;
+  $("panel").style.setProperty("--room", look.room);
+  $("list").replaceChildren(...look.wears.map(([id]) => {
+    const piece = PIECES[id], name = piece.name[L];
+    let size = null;
+    const img = (end) => make("img", { src: `pieces/${id}${end}.webp`, alt: end ? "" : name, width: 640, height: 800 });
+    const photo = make("button", { className: "photo", ariaLabel: name }, img(""), ...(piece.oneSide ? [] : [img("-back")]));
+    const turn = make("button", { className: "turn", textContent: TEXT.back, hidden: Boolean(piece.oneSide) });
+    turn.addEventListener("click", () => {
+      const back = photo.getAttribute("aria-pressed") !== "true";
+      photo.setAttribute("aria-pressed", back);
+      turn.textContent = back ? TEXT.front : TEXT.back;
+    });
+    photo.addEventListener("click", () => buy(id, photo));
+    const title = make("button", { textContent: name });
+    title.addEventListener("click", () => buy(id, photo));
+    const { sizes, add } = chooser(id, () => look_at(id));
+    const row = make("li", { className: "piece" }, make("div", { className: "frame" }, photo), make("div", { className: "about" }, make("h3", {}, title), make("p", { className: "price", textContent: money(piece.price) }), turn, sizes, add));
+    row.dataset.id = id;
+    // With a mouse, going over a piece is enough to look at it closely
+    if (hover) row.addEventListener("mouseenter", () => { clearTimeout(wait); wait = setTimeout(() => look_at(id), 160); });
+    return row;
+  }), ...(look.wears.length ? [] : [make("li", { className: "soon", textContent: TEXT.soon })]));
+}
+const hover = matchMedia("(hover: hover)").matches;
+let wait;
+$("list").addEventListener("mouseleave", () => { clearTimeout(wait); if (hover) wait = setTimeout(() => look_at(null), 260); });
+// What is under an open page cannot be reached or scrolled
+function layers() {
+  const b = is("bagged"), f = is("thanked"), p = is("buying") || f;
+  for (const e of [$("hero"), $("clothes"), $("end"), document.querySelector("header")]) e.inert = b || p;
+  $("panel").inert = b || p || !opened;
+  $("buy").inert = b || f || !p;
+  $("final").inert = !f;
+  $("drawer").inert = !b || f;
+  document.documentElement.classList.toggle("still", b || p || opened);
+}
+let bagFrom = null;
+function openBag(e) {
+  bagFrom = e?.currentTarget || document.activeElement;
+  sheet(false);
+  drawBag();
+  $("lines").scrollTop = 0;
+  $("lines").classList.add("fresh");
+  document.body.classList.add("bagged");
+  layers();
+  $("mine").focus({ preventScroll: true });
+}
+function closeBag() {
+  document.body.classList.remove("bagged");
+  layers();
+  bagFrom?.focus({ preventScroll: true });
+}
+$("away").addEventListener("click", closeBag);
+$("veil").addEventListener("click", closeBag);
+function sheet(open) {
+  document.body.classList.toggle("ordering", open);
+  $("mine").textContent = open ? TEXT.now : TEXT.bag;
+  $("lines").inert = $("pay").inert = open;
+  $("sheet").inert = !open;
+}
+$("undo").lastChild.textContent = TEXT.leave;
+$("undo").addEventListener("click", () => { sheet(false); $("mine").focus({ preventScroll: true }); });
+function drawBag() {
+  $("lines").classList.remove("fresh");
+  $("lines").replaceChildren(...bag.map((b, i) => {
+    const piece = PIECES[b.id];
+    const step = (by, label, sign) => {
+      const e = make("button", { ariaLabel: label, textContent: sign });
+      e.addEventListener("click", () => { b.count += by; bag = bag.filter((o) => o.count > 0); showBag(); drawBag(); });
+      return e;
+    };
+    const line = make("li", { className: "line" }, make("img", { src: `pieces/${b.id}.webp`, alt: "" }),
+      make("div", {}, make("strong", { textContent: piece.name[L] }), make("small", { textContent: `${TEXT.sizeOf} ${b.size}` }), make("div", { className: "many" }, step(-1, TEXT.less, "−"), make("span", { textContent: b.count }), step(1, TEXT.plus, "+"))),
+      make("span", { textContent: money(piece.price * b.count) }));
+    line.style.setProperty("--i", i);
+    return line;
+  }), ...(bag.length ? [] : [make("li", { className: "soon", textContent: TEXT.empty })]));
+  $("pay").hidden = !bag.length;
+  const order = make("button", { className: "add", textContent: TEXT.order });
+  order.addEventListener("click", () => {
+    $("sheet").replaceChildren(orderForm((who) => { const lines = bag; bag = []; showBag(); thankYou(lines, who, true); }, bag));
+    $("sheet").scrollTop = 0;
+    sheet(true);
+    setTimeout(() => { if (is("ordering")) $("sheet").querySelector("input").focus({ preventScroll: true }); }, calm ? 0 : 600);
+  });
+  $("pay").replaceChildren(...sums(bag), order);
+}
+
+// ---------- The order. THIS IS AN EXAMPLE: nothing is sent anywhere yet ----------
+const ARABIC = [["Tunis", "تونس"], ["Ariana", "أريانة"], ["Ben Arous", "بن عروس"], ["Manouba", "منوبة"], ["Nabeul", "نابل"], ["Zaghouan", "زغوان"], ["Bizerte", "بنزرت"], ["Béja", "باجة"], ["Jendouba", "جندوبة"], ["Le Kef", "الكاف"], ["Siliana", "سليانة"], ["Sousse", "سوسة"], ["Monastir", "المنستير"], ["Mahdia", "المهدية"], ["Sfax", "صفاقس"], ["Kairouan", "القيروان"], ["Kasserine", "القصرين"], ["Sidi Bouzid", "سيدي بوزيد"], ["Gafsa", "قفصة"], ["Tozeur", "توزر"], ["Kébili", "قبلي"], ["Gabès", "قابس"], ["Médenine", "مدنين"], ["Tataouine", "تطاوين"]];
+// The towns are in places.js. can: a last check before the order (the size is chosen). done: receives who ordered
+function orderForm(done, lines, can = () => true) {
+  const field = (label, input, wrong = TEXT.need) => make("label", {}, label, input, make("small", { textContent: wrong }));
+  const name = make("input", { autocomplete: "name" }), phone = make("input", { type: "tel", inputMode: "tel", autocomplete: "tel-national", dir: "ltr" });
+  const address = make("input", { autocomplete: "street-address" });
+  const city = make("select", { disabled: true });
+  const gov = make("select", {}, make("option", { value: "", textContent: TEXT.pick }), ...ARABIC.map(([a, b]) => make("option", { value: a, textContent: lang === "ar" ? b : a })));
+  const towns = () => {
+    const list = TOWNS.find(([g]) => g === gov.value)?.[1] || [];
+    city.disabled = !list.length;
+    city.replaceChildren(make("option", { value: "", textContent: list.length ? TEXT.pick : TEXT.first }), ...list.map((t) => make("option", { value: t, textContent: t })));
+  };
+  gov.addEventListener("input", towns);
+  towns();
+  if (lang === "ar") phone.style.textAlign = "right";
+  const fine = (e) => (e === phone ? /^(\+?216)?\d{8}$/.test(e.value.replace(/[\s.-]/g, "")) : Boolean(e.value.trim()));
+  const all = [name, phone, address, gov, city];
+  const mark = (e) => { if (fine(e)) e.removeAttribute("aria-invalid"); else e.setAttribute("aria-invalid", "true"); };
+  all.forEach((e) => e.addEventListener("input", () => { if (e.hasAttribute("aria-invalid")) mark(e); }));
+  const form = make("form", { className: "order", noValidate: true }, field(TEXT.who, name), field(TEXT.phone, phone, TEXT.digits), field(TEXT.address, address),
+    make("div", { className: "two" }, field(TEXT.gov, gov), field(TEXT.city, city)), make("div", { className: "sums" }, ...sums(lines)), make("button", { className: "add", textContent: TEXT.order }), make("p", { textContent: TEXT.cash }));
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    all.forEach(mark);
+    const wrong = all.find((f) => !fine(f));
+    if (!can()) return;
+    if (wrong) return wrong.focus();
+    done({ name: name.value.trim(), phone: phone.value.replace(/[\s.-]/g, "").replace(/^\+?216/, "").replace(/(\d{2})(\d{3})(\d{3})/, "$1 $2 $3"), address: address.value.trim(), gov: gov.value, city: city.value });
+  });
+  return form;
+}
+
+// ---------- Thank you (#merci) ----------
+function thankYou(lines, who, many = false) {
+  try { sessionStorage.setItem("runwayOrder", JSON.stringify({ lines, who, many })); } catch {}
+  lastOrder = { lines, who, many };
+  if (is("buying")) location.replace("#merci");
+  else { inside = true; location.hash = "merci"; }
+  route(); // at once, without waiting for the browser
+}
+let lastOrder = null;
+try { lastOrder = JSON.parse(sessionStorage.getItem("runwayOrder")); } catch {}
+function drawFinal({ lines, who, many }) {
+  // The same page as in the editor (thanks.js, thanks.css): the word across the back, the pieces on the runway, the invitation
+  const page = $("final"), look = LOOKS.find((l) => l.wears.some(([w]) => w === lines[0].id)), tiny = small(), more = make("button", { className: "tx_more", textContent: TEXT.more }), n = who.name.trim().split(/\s+/)[0], hi = { fr: "Merci", ar: "شكرًا" }[document.documentElement.lang] || "Thank you";
+  more.addEventListener("click", leave);
+  const box = make("div", { className: "tx_in" }), hold = make("div", { className: tiny ? "tiny" : "" }, box), fit = () => { const w = tiny ? 390 : 1440, z = page.clientWidth / w; hold.style.cssText = `width:${w}px;transform-origin:0 0;transform:scale(${z})`; box.style.height = tiny ? "" : `${Math.max(520, page.clientHeight / z)}px`; };
+  box.style.cssText = `--room:${look.room};--f1:Bodoni,Messiri,Didot,serif;--f2:Jost,Readex,sans-serif;--ink:#15181a;--s:1`; page.className = "final"; page.style.display = "block"; page.style.background = look.room; page.style.setProperty("--room", look.room); page.replaceChildren(hold); fit(); onresize = () => { if (is("thanked")) fit(); };
+  thanksPicture(box, "stage", { word: hi.split(" ")[0], hi: make("h2", { className: "tx_hi", id: "done", tabIndex: -1, textContent: `${hi}, ${n}.` }), call: make("p", { className: "tx_call" }, `${{ fr: "Nous vous appellerons au", ar: "سنتصل بك على" }[document.documentElement.lang] || "We will call you on"} `, make("bdi", { dir: "ltr", textContent: who.phone })), after: make("p", { textContent: TEXT.call }), count: lines.length,
+    lines: lines.map((b) => ({ photo: make("img", { src: `pieces/${b.id}.webp`, alt: "" }), name: make("b", { textContent: PIECES[b.id].name[L] }), small: make("small", { textContent: `${TEXT.sizeOf} ${b.size}${b.count > 1 ? ` × ${b.count}` : ""}` }), price: make("span", { textContent: money(PIECES[b.id].price * b.count) }) })), sums: sums(lines), more });
+  page.scrollTop = 0;
+}
+
+// ---------- The page of one piece (#p-hood, #p-jeans...) ----------
+let flyFrom = null, inside = false, buyFrom = null;
+function buy(id, photo) {
+  flyFrom = photo.querySelector(photo.getAttribute("aria-pressed") === "true" ? "img+img" : "img");
+  buyFrom = document.activeElement;
+  inside = true;
+  location.hash = `p-${id}`;
+}
+function leave() {
+  if (inside) return history.back();
+  history.replaceState(null, "", location.href.split("#")[0]);
+  route();
+}
+function drawBuy(id) {
+  const piece = PIECES[id], look = LOOKS.find((l) => l.wears.some(([w]) => w === id)), box = look.wears.find(([w]) => w === id), page = $("buy");
+  page.style.cssText = `--room:${look.room}`;
+  const shots = [[TEXT.f, `pieces/${id}.webp`], ...(piece.oneSide ? [] : [[TEXT.b, `pieces/${id}-back.webp`]]), [TEXT.worn, `models/${look.photo}.webp`]];
+  const images = shots.map(([label, src], i) => make("img", { src, alt: `${piece.name[L]}, ${label}`, className: `view${i === shots.length - 1 ? " worn" : ""}`, draggable: false }));
+  const strip = make("div", { className: "strip" }, ...images.map((m, i) => { const d = make("div", {}, m); d.style.left = `${i * 100 * side}%`; return d; }));
+  const buttons = shots.map(([label], i) => { const b = make("button", { ariaLabel: label, ariaPressed: String(!i) }); b.addEventListener("click", () => turn(i)); return b; });
+  let photo = 0, hold = null, wheeled = 0;
+  const turn = (i) => {
+    photo = Math.min(Math.max(i, 0), shots.length - 1);
+    strip.style.transform = `translateX(${-photo * 100 * side}%)`;
+    buttons.forEach((b, k) => b.setAttribute("aria-pressed", k === photo));
+  };
+  strip.addEventListener("pointerdown", (e) => {
+    if (e.button) return;
+    hold = { x: e.clientX, time: e.timeStamp, go: 0 };
+    strip.setPointerCapture(e.pointerId);
+    strip.classList.add("held");
+  });
+  strip.addEventListener("pointermove", (e) => {
+    if (!hold) return;
+    hold.go = (e.clientX - hold.x) * side; // more than 0: towards the previous photo
+    const end = (photo === 0 && hold.go > 0) || (photo === shots.length - 1 && hold.go < 0);
+    strip.style.transform = `translateX(calc(${-photo * 100 * side}% + ${hold.go * (end ? 0.25 : 1) * side}px))`;
+  });
+  const release = (e) => {
+    if (!hold) return;
+    const { go, time } = hold, quick = Math.abs(go) > 24 && Math.abs(go) / (e.timeStamp - time) > 0.35;
+    hold = null;
+    strip.classList.remove("held");
+    turn(quick || Math.abs(go) > strip.clientWidth * 0.22 ? photo - Math.sign(go) : photo);
+  };
+  strip.addEventListener("pointerup", release);
+  strip.addEventListener("pointercancel", release);
+  strip.addEventListener("wheel", (e) => { // two fingers on a touchpad
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    if (Math.abs(e.deltaX) < 6 || e.timeStamp - wheeled < 500) return;
+    wheeled = e.timeStamp;
+    turn(photo + Math.sign(e.deltaX) * side);
+  }, { passive: false });
+  turnPhoto = (by) => turn(photo + by);
+  const back = make("button", { className: "arrow", id: "leave", ariaLabel: TEXT.leave, innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>' });
+  back.addEventListener("click", leave);
+  const scene = make("div", { className: "scene" }, strip, back, make("div", { className: "views" }, ...buttons));
+  const { sizes, add, miss, has, size, pick } = chooser(id, undefined, () => setTimeout(openBag, 260), true);
+  const name = make("h2", { id: "piece", tabIndex: -1, textContent: piece.name[L] }), basket = make("button", { className: "bag" });
+  basket.dataset.bag = "";
+  const form = orderForm((who) => thankYou([{ id, size: size(), count: 1 }], who), [{ id, count: 1 }], has);
+  add.type = "button";
+  form.lastChild.before(add); // under "Order"
+  const mates = look.wears.filter(([w]) => w !== id).map(([w]) => {
+    const m = make("button", { className: "mate" }, make("img", { src: `pieces/${w}.webp`, alt: "" }), make("span", {}, make("strong", { textContent: PIECES[w].name[L] }), money(PIECES[w].price)));
+    m.addEventListener("click", () => { flyFrom = m.firstChild; location.replace(`#p-${w}`); });
+    return m;
+  });
+  page.replaceChildren(scene, make("div", { className: "deal" }, basket, name, make("p", { className: "cost", textContent: money(piece.price) }), finder(pick), sizes, miss,
+    make("h3", { className: "big", textContent: TEXT.now }), form, make("h3", { className: "big", textContent: TEXT.mate }), ...mates));
+  showBag();
+  // The model, close to the piece it wears
+  placeWorn = () => {
+    const [w, h] = look.shape, [, l, t, r, b] = box, W = scene.clientWidth, H = scene.clientHeight, tall = Math.min(H * 0.76 / (b - t), W * 0.8 / ((r - l) * w / h)), img = images.at(-1);
+    img.style.cssText = `height:${tall}px;width:${tall * w / h}px;left:${W / 2 - (l + r) / 2 * tall * w / h}px;top:${H * 0.48 - (t + b) / 2 * tall}px`;
+  };
+  return { big: images[0], name };
+}
+let placeWorn = () => {}, turnPhoto = () => {};
+function route() {
+  const thanks = location.hash === "#merci" && lastOrder?.lines?.every((b) => PIECES[b.id]);
+  if (!thanks) document.body.classList.remove("thanked");
+  else if (is("thanked")) return;
+  else {
+    drawFinal(lastOrder);
+    document.body.classList.add("thanked");
+    layers();
+    $("done").focus({ preventScroll: true });
+    // The bag leaves only once it is completely covered; the page of the piece stays under
+    return setTimeout(() => { document.body.classList.remove("bagged"); layers(); }, calm ? 0 : 600);
+  }
+  const id = location.hash.startsWith("#p-") && location.hash.slice(3), was = is("buying");
+  if (!Object.hasOwn(PIECES, id || "")) {
+    inside = false;
+    if (!was) return layers();
+    document.body.classList.remove("buying");
+    if (is("bagged")) closeBag();
+    layers();
+    return buyFrom?.focus({ preventScroll: true });
+  }
+  const start = flyFrom?.getBoundingClientRect(), { big, name } = drawBuy(id);
+  flyFrom = null;
+  $("buy").scrollTop = 0;
+  document.body.classList.add("buying");
+  layers();
+  placeWorn();
+  name.focus({ preventScroll: true });
+  if (calm || !start?.width) return;
+  // The piece flies from where it was clicked
+  const end = big.getBoundingClientRect(), k = Math.min(start.width / 4, start.height / 5) / Math.min(end.width / 4, end.height / 5);
+  big.animate([{ transform: `translate(${start.x + start.width / 2 - end.x - end.width / 2}px,${start.y + start.height / 2 - end.y - end.height / 2}px) scale(${k})` }, { transform: "none" }], { duration: 850, easing: "cubic-bezier(.3,.7,.1,1)" });
+  [...document.querySelector(".deal").children].slice(1, 7).forEach((e, i) => e.animate([{ opacity: 0, transform: "translateY(26px)" }, { opacity: 1, transform: "none" }], { duration: 650, delay: 180 + i * 55, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }));
+}
+addEventListener("hashchange", route);
+addEventListener("resize", () => placeWorn());
+
+// ---------- The clothes under the runway ----------
+$("clothes").append(...LOOKS.map((look) => {
+  const row = make("article", { className: "outfit" }, make("div", { className: "face" }, make("img", { src: `models/${look.photo}-face.webp`, alt: "", loading: "lazy", width: 880, height: 1100 })),
+    ...look.wears.map(([id]) => {
+      const b = make("button", { className: "item" }, make("span", {}, make("img", { src: `pieces/${id}.webp`, alt: "", loading: "lazy" })), make("strong", { textContent: PIECES[id].name[L] }), make("em", { textContent: money(PIECES[id].price) }));
+      b.addEventListener("click", () => buy(id, b));
+      return b;
+    }));
+  row.style.setProperty("--room", look.room);
+  return row;
+}));
+const shop = $("name").textContent, scrollToTop = (y) => scrollTo({ top: y, behavior: calm ? "instant" : "smooth" });
+$("sign").textContent = shop;
+$("sign").style.setProperty("--fit", Math.min(15, 175 / shop.length).toFixed(1));
+$("rights").textContent = `© ${shop}. ${TEXT.rights}`;
+$("toLooks").textContent = TEXT.looks;
+$("toClothes").textContent = TEXT.all;
+$("toBag").textContent = TEXT.bag;
+$("facts").append(...TEXT.facts.map((f) => make("li", { textContent: f })));
+$("toLooks").addEventListener("click", () => scrollToTop(0));
+$("toClothes").addEventListener("click", () => scrollToTop($("clothes").offsetTop));
+$("toBag").addEventListener("click", openBag);
+$("down").addEventListener("click", () => $("clothes").scrollIntoView({ behavior: calm ? "instant" : "smooth" }));
+addEventListener("scroll", () => document.body.classList.toggle("below", scrollY > innerHeight - 76), { passive: true });
+function see() {
+  if (Math.abs(to - Math.round(to)) > 0.01) return;
+  from = document.activeElement;
+  drawLook();
+  if (scrollY) scrollTo({ top: 0, behavior: calm ? "instant" : "smooth" });
+  $("list").scrollTop = 0;
+  if (opened) return;
+  opened = true;
+  document.body.classList.add("opened");
+  layers();
+  aim();
+  walk();
+  $("what").focus({ preventScroll: true });
+}
+function shut() {
+  clearTimeout(wait);
+  opened = false;
+  focus = null;
+  document.body.classList.remove("opened");
+  layers();
+  LOOKS.forEach((l) => l.dots.forEach((dot) => dot.classList.remove("on")));
+  $("list").classList.remove("focus");
+  aim();
+  walk();
+  setTimeout(() => { if (!opened) (from && from !== document.body ? from : LOOKS[shown].button).focus({ preventScroll: true }); }, 60);
+}
+$("shut").addEventListener("click", shut);
+showBag();
+
+measure();
+paint();
+layers();
+route();
+// The walk starts once every model is ready
+Promise.all(LOOKS.flatMap((l) => l.layers).map((i) => i.decode().catch(() => {}))).then(walk).then(() => setTimeout(() => LOOKS.forEach((l) => l.wears.forEach(([id]) => { new Image().src = `pieces/${id}.webp`; if (!PIECES[id].oneSide) new Image().src = `pieces/${id}-back.webp`; })), 1200));
+</script>
+<script src="../../tour.js"></script>
+</body>
+</html>

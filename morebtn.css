@@ -1,0 +1,46 @@
+/* ---------- 50 more looks for the arrows, play, surprise, pull, back to the top and the countdown. --c the colour, --ci what is written on it ---------- */
+.show .tool_[class*=" k_"] button:hover{color:#15181a}
+.tool_:is(.k_a1,.k_a6,.k_a7,.k_a8,.k_a12,.k_e1,.k_e5,.k_e6,.k_p4,.k_d3,.k_t3,.k_t6) button{border:0;background:none;color:var(--c)}.show .tool_:is(.k_a1,.k_a6,.k_a7,.k_a8,.k_a12,.k_e1,.k_e5,.k_e6,.k_p4,.k_d3,.k_t3,.k_t6) button:hover{background:none;color:var(--c);opacity:.55}
+.tool_:is(.k_a3,.k_a5,.k_e2,.k_p1,.k_p3,.k_d1,.k_t1,.k_t2) button{background:var(--c);color:var(--ci)}
+.tool_:is(.k_a4,.k_a5,.k_e2,.k_p1,.k_p2,.k_d2,.k_t1,.k_t7) button{flex:none;width:auto;aspect-ratio:1;border-radius:50%}
+.tool_:is(.k_a6,.k_e5,.k_t6) svg{fill:currentColor;stroke-width:1}
+.k_a1 svg{width:44px!important;height:44px!important;stroke-width:1.200}
+.tool_.k_a2{gap:0}.k_a2 button+button{border-inline-start:0}.tool_.k_a3{gap:4px}
+.k_a6 svg{width:30px!important;height:30px!important}
+.tool_:is(.k_a7,.k_a15,.k_e6) button{font-size:15px;font-weight:600;white-space:nowrap}.k_a7 span,.k_p4 button,.k_d3 button{padding-bottom:3px;border-bottom:1.500px solid currentColor!important}.k_p4 button,.k_d3 button{height:auto!important;width:auto!important;margin:auto}.tool_:is(.k_p4,.k_d3){display:grid;place-items:center}
+.k_a8 svg{width:62px!important}.k_a8 svg path{stroke-width:1.200}
+.tool_.k_a9{flex-direction:column;gap:0}.k_a9 button{width:100%;height:auto!important}.k_a9 button+button{border-top:0}
+.tool_.k_a10{gap:0;border:1.500px solid var(--c);border-radius:99px;background:#fff;overflow:hidden}.k_a10 button{border:0!important}.k_a10 button+button{border-inline-start:1.500px solid var(--c)!important}
+.k_a11 button+button{background:var(--c)!important;color:var(--ci)}.show .k_a11 button:hover{background:#FFD8B5!important;color:#15181a!important}
+.k_a12 svg{width:34px!important;height:34px!important}
+.k_a13 button,.k_p8 button{height:calc(100% - 5px)!important;box-shadow:5px 5px 0 var(--c)}.tool_.k_a13{gap:14px;align-items:flex-start;padding-right:5px;box-sizing:border-box}.k_p8 button{width:calc(100% - 5px)!important}
+.k_a14 button,.k_d5 button{border-style:dashed!important}
+.k_e1 svg{width:52px!important;height:52px!important;stroke-width:1.100}.k_e1 button,.k_e5 button{aspect-ratio:auto!important}.k_e5 svg{width:38px!important;height:38px!important}
+.k_e3 button{aspect-ratio:auto!important;width:62px;border:0!important;background:rgb(255 255 255/.72)!important}.show .k_e3 button:hover{background:#FFD8B5!important}
+.k_e4 button{aspect-ratio:1/2!important;border-radius:0 99px 99px 0!important;border-left-width:0!important}.k_e4 button+button{border-radius:99px 0 0 99px!important;border-left-width:1.500px!important;border-right-width:0!important}
+.k_e6 button{aspect-ratio:auto!important;padding:0 8px!important}
+.tool_:is(.k_p1,.k_p2,.k_p5,.k_d2) button{padding:0}.k_p1 svg,.k_p7 svg{fill:currentColor}
+.k_p6 button,.k_d4 button{border-radius:99px!important}
+.k_p7 button{justify-content:flex-start!important;gap:0!important;padding:0!important}.k_p7 svg{box-sizing:border-box;width:47px!important;height:100%!important;padding:14px;background:var(--c);color:var(--ci)}.k_p7 span{flex:1;text-align:center}
+.k_d4 button{background:var(--c2)!important;border:0!important}.show .k_d4 button:hover{background:#FFD8B5!important}.k_d5 svg,.k_d2 svg{transition:rotate .6s ease}.show :is(.k_d5,.k_d2) button:hover svg{rotate:180deg}
+.k_h1 svg{width:150px!important}.k_h1 circle,.k_h2 circle{transform-box:view-box}.k_h2 svg{width:100%!important;height:20px!important}.show .k_h2 circle{animation-name:t_far!important;animation-duration:3s!important}@keyframes t_far{0%,100%{transform:translateX(-84px)}50%{transform:translateX(84px)}}
+.tool_.k_h3{display:flex;align-items:center;justify-content:center;gap:10px;border:1.500px solid var(--c);border-radius:99px;background:#fff;color:#15181a;font-size:15px;font-weight:600}.k_h3 svg{width:24px!important;height:24px!important}
+.k_h4 svg{width:52px!important;height:80px!important}.show .k_h4 circle{animation-name:t_low!important;animation-duration:2.200s!important}@keyframes t_low{0%{transform:translateY(-4px);opacity:0}30%{opacity:1}100%{transform:translateY(20px);opacity:0}}
+.tool_.k_h5{display:flex;align-items:center;justify-content:center;gap:14px;font-size:15px}.k_h5 svg{flex:none;width:60px!important;height:20px!important}
+.k_t3 svg{width:46px!important;height:40px!important;stroke-width:1.300}.k_t5 button{flex-direction:column}.k_t5 span{writing-mode:vertical-rl}.k_t6 svg{width:36px!important;height:36px!important}
+.k_c1 span{border:0!important}.k_c1 span+span{border-inline-start:1.500px solid var(--c)!important}.k_c2 span{border:0!important;background:var(--c);color:var(--ci)}
+.tool_.k_c3{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.k_c3 span{display:flex!important;align-items:baseline;gap:5px!important;border:0!important}.k_c3 b{font-size:1.500em!important}
+.tool_.k_c4{justify-items:center}.k_c4 span{height:100%;aspect-ratio:1;border-radius:50%}.k_c4 b{font-size:1.700em!important}
+@media (prefers-reduced-motion:reduce){.show :is(.k_h2,.k_h4) circle{animation:none!important}}
+/* ---------- Slides ---------- */
+.it.album.glide_{overflow:visible}.glide_>.gwin_{position:absolute;inset:0;overflow:hidden}.gwin_>.strip{transition:none;will-change:transform}.glide_ .strip>div{border-radius:var(--rad);inset:auto}.glide_:focus-visible{outline:2px solid var(--c1,#15181a);outline-offset:3px}
+.gtrk_{position:absolute;z-index:2;color:var(--c);font:500 16px/1.2 var(--f2);user-select:none;-webkit-user-select:none}#art .gtrk_{pointer-events:none!important}
+.gtrk_.gup_{flex-direction:column!important}.gtrk_.gup_ button{height:auto;width:100%;aspect-ratio:1}.gtrk_.gup_ svg{rotate:90deg}
+.ntiles_.gdir_{grid-template-columns:repeat(2,minmax(0,1fr))}.gnav_{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;border:1px solid var(--ink);font-size:14px;text-align:center}.gnav_ .icon{width:38px;height:36px;border-radius:0}.gnav_ .icon:hover{background:#FFD8B5;color:#15181a}.gnav_ .icon:first-child{border-inline-end:1px solid var(--ink)}.gnav_ .icon:last-child{border-inline-start:1px solid var(--ink)}
+.gsets_{border:1px solid var(--ink)}.gsets_>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:0 12px;font-size:14px;font-weight:600;cursor:pointer;list-style:none}.gsets_>summary::-webkit-details-marker{display:none}.gsets_>summary:hover{background:#FFD8B5;color:#15181a}.gsets_ small{margin-inline-start:auto;font-weight:400;font-size:13px}.gsets_[open]>summary{border-bottom:1px solid var(--ink)}.gsets_>summary svg{width:16px;height:16px;transition:rotate .2s ease}.gsets_[open]>summary svg{rotate:180deg}.gsets_>div:not(.toolbox_){display:grid;gap:12px;padding:12px}.gsets_>.toolbox_{max-height:380px;overflow:auto;padding:8px 12px 12px}
+.sldbar_{display:grid;gap:10px;min-width:0}.gadd_ .ntiles_{padding:4px 14px 14px}
+.morebt_{margin:14px 14px 0;padding-top:14px;border-top:1px solid var(--ink);font-size:14px}
+#pop .sldbar_ .ntile_{display:grid;grid-template-rows:44px minmax(24px,auto);justify-items:center;align-items:center;gap:0;width:100%;height:auto;min-height:0;padding:4px 4px 7px;border:1px solid var(--edge);border-radius:0;background:var(--paper);font-size:12.5px;font-weight:400;line-height:1.2;white-space:normal;text-align:center;color:var(--ink)}#pop .sldbar_ .ntile_ svg{width:44px;height:34px;fill:#8aa39e;stroke:none}
+#pop .sldbar_ .toolpick_{display:grid;justify-items:stretch;align-items:stretch;grid-template-rows:56px auto;gap:4px;width:100%;height:auto;min-height:0;padding:6px;border:1px solid var(--edge);border-radius:0;background:var(--paper);font-size:12px;font-weight:400;white-space:normal;color:var(--ink);cursor:pointer}
+#pop .sldbar_ :is(.ntile_,.toolpick_):hover,#pop .sldbar_ :is(.ntile_,.toolpick_)[aria-pressed=true],.sldbar_ .splus_[aria-pressed=true]{background:#FFD8B5!important;border-color:var(--ink);color:#15181a}#pop .sldbar_ [aria-pressed=true]{font-weight:600}
+#pop .sldbar_ .toolpick_ .tool_ :is(button,span){font-weight:inherit}

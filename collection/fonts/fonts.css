@@ -1,0 +1,27 @@
+/* Free fonts (SIL Open Font License), kept here so the shops also work without internet */
+@font-face{font-family:Archivo;src:url(archivo.woff2);font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Jost;src:url(jost.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Italiana;src:url(italiana.woff2);font-display:swap}
+@font-face{font-family:Gabarito;src:url(gabarito.woff2);font-weight:400 900;font-display:swap}
+@font-face{font-family:Newsreader;src:url(newsreader.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:Newsreader;src:url(newsreader-italic.woff2);font-weight:200 800;font-style:italic;font-display:swap}
+@font-face{font-family:Schibsted;src:url(schibsted.woff2);font-weight:400 900;font-display:swap}
+@font-face{font-family:Darker;src:url(darker.woff2);font-weight:300 900;font-display:swap}
+@font-face{font-family:Caprasimo;src:url(caprasimo.woff2);font-display:swap}
+@font-face{font-family:Rethink;src:url(rethink.woff2);font-weight:400 800;font-display:swap}
+@font-face{font-family:Hanken;src:url(hanken.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Gloock;src:url(gloock.woff2);font-display:swap}
+@font-face{font-family:Figtree;src:url(figtree.woff2);font-weight:300 900;font-display:swap}
+@font-face{font-family:Shoulders;src:url(shoulders.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Bodoni;src:url(bodoni.woff2);font-weight:400 900;font-display:swap}
+@font-face{font-family:Bricolage;src:url(bricolage.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:Doto;src:url(doto.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Geist;src:url(geist.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Young;src:url(young.woff2);font-display:swap}
+@font-face{font-family:Karla;src:url(karla.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:Titan;src:url(titan.woff2);font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito.woff2);font-weight:200 1000;font-display:swap}
+@font-face{font-family:Roboto Mono;src:url(robotomono.woff2);font-weight:100 700;font-display:swap}
+@font-face{font-family:Oxanium;src:url(oxanium.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:Share Tech Mono;src:url(sharetech.woff2);font-display:swap}
+@font-face{font-family:Inter Tight;src:url(intertight.woff2);font-weight:100 900;font-display:swap}

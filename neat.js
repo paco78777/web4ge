@@ -1,0 +1,22 @@
+"use strict";
+// ---------- The small drawings of the choices, and the rows of words that take equal boxes when one line is too short ----------
+for (const [w, l] of Object.entries({ "NK_empty": ["Vide", "فارغ"], "NK_blank": ["Section blanche", "قسم أبيض"], "NK_note": ["Des sections vides, une de chaque sorte : il n’y a que les places à remplir.", "أقسام فارغة، واحد من كل نوع: أماكن للملء فقط."] })) WORDS[w] ??= l;
+const FACES_ = { computer: '<path d="M3 5h18v11H3zM9 20h6M12 16v4"/>', phone: '<path d="M7 3h10v18H7zM11 18h2"/>', pencil: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>' };
+const withFace = (b, face) => { b.classList.add("nface_"); b.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 24 24" aria-hidden="true">${FACES_[face]}</svg>`); return b; };
+const FORMS_ = {
+  "": [[2, 1, 10, 13], [15, 1, 10, 13], [28, 1, 10, 13], [2, 18, 10, 13], [15, 18, 10, 13], [28, 18, 10, 13]], mix: [[2, 1, 21, 30], [26, 1, 12, 13], [26, 18, 12, 13]], rows: [[2, 2, 9, 7], [14, 4, 24, 3], [2, 12.5, 9, 7], [14, 14.5, 24, 3], [2, 23, 9, 7], [14, 25, 24, 3]],
+  mess: [[4, 3, 11, 13, -9], [24, 1, 11, 13, 8], [10, 17, 11, 13, 7], [27, 17, 10, 13, -8]], cat: [[2, 1, 10, 20], [15, 1, 10, 20], [28, 1, 10, 20], [2, 24, 10, 2], [15, 24, 10, 2], [28, 24, 10, 2], [2, 28, 6, 2], [15, 28, 6, 2], [28, 28, 6, 2]],
+};
+const formFace = (k) => `<svg viewBox="0 0 40 32" aria-hidden="true">${k === "tv" ? '<path class="l_" d="M3 9h34v18H3zM14 2l6 7 6-7M10 27v3M30 27v3"/><rect x="7" y="13" width="19" height="10"/><circle cx="31.500" cy="15" r="1.500"/><circle cx="31.500" cy="20" r="1.500"/>' : k === "film" ? `<path class="l_" d="M1 5h38M1 27h38"/>${[2, 9, 16, 23, 30].map((x) => `<rect x="${x + 1}" y="1" width="4" height="2"/><rect x="${x + 1}" y="29" width="4" height="2"/>`).join("")}<rect x="2" y="8" width="10" height="16"/><rect x="15" y="8" width="10" height="16"/><rect x="28" y="8" width="10" height="16"/>` : FORMS_[k].map(([x, y, w, h, r]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${r ? ` transform="rotate(${r} ${x + w / 2} ${y + h / 2})"` : ""}/>`).join("")}</svg>`;
+const ntiles_ = (list, now, face, change) => { const box = make("div", { className: "ntiles_" }); box.append(...list.map(([v, label]) => { const b = make("button", { type: "button", className: "ntile_", ariaPressed: String(v === now), innerHTML: face(v) }, make("span", { textContent: label })); b.addEventListener("click", () => { [...box.children].forEach((o) => o.setAttribute("aria-pressed", o === b)); change(v); }); return b; })); return box; };
+const KIND_FACE = { Custom: "brush", Empty: "zone2", Header: "zone1", Banner: "image", Slideshow: "wand", Products_: "bag", Photos: "album", Text: "text", Footer: "zone3" };
+// A row of words that goes to a second line
+const rowsSeen = new ResizeObserver((l) => l.forEach(({ target: e }) => { if (!e.isConnected) return rowsSeen.unobserve(e); if (e.classList.contains("nrows_") || !e.offsetWidth) return; const k = [...e.children]; if (k.length > 1 && k.at(-1).offsetTop > k[0].offsetTop + 8) e.classList.add("nrows_", ...(k.length < 4 ? ["nsolo_"] : [])); }));
+// The buttons under the preview: they go up when a button of the website, or "Powered by Web4ge", is under them
+let liftSoon = 0;
+function liftTools(wait = 160) { clearTimeout(liftSoon); liftSoon = setTimeout(() => {
+  const s = $("show"), T = s.querySelector(":scope>.tools_"); if (!T || s.hidden || s.classList.contains("held")) return; const r = { w: T.offsetWidth, h: T.offsetHeight, x: T.offsetLeft, y: T.offsetTop }, low = (s.classList.contains("sideways_") ? s.scrollLeft + s.clientWidth > s.scrollWidth - 420 : s.scrollTop + s.clientHeight > s.scrollHeight - 74) ? 46 : 0;
+  const busy = (up) => { for (let x = r.x - 4; x <= r.x + r.w + 4; x += 14) for (let y = r.y - up - 5; y <= r.y - up + r.h + 5; y += 9) for (const n of document.elementsFromPoint(Math.min(x, innerWidth - 2), Math.min(y, innerHeight - 2))) { if (T.contains(n)) continue; const b = n.closest("button,a,input,select,label"); if (b && s.contains(b) && b.offsetHeight < 130) return true; if (getComputedStyle(n).pointerEvents !== "none") break; } return false; };
+  if (wait === 500) setTimeout(() => { if (T.isConnected) liftTools(0); }, 1800); // once more when everything has arrived
+  let up = low; while (up < low + 240 && busy(up)) up += 12; T.style.translate = up && up < low + 240 ? `0 ${-up}px` : low ? `0 ${-low}px` : "";
+}, wait); }

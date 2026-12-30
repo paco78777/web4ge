@@ -1,0 +1,27 @@
+// The 24 governorates and their towns
+const TOWNS = [
+ ['Tunis',['Tunis','Bab Bhar','Bab Souika','Carthage','Cité El Khadra','El Menzah','El Omrane','Ezzouhour','La Goulette','La Marsa','Le Bardo','Le Kram','Le Lac','Séjoumi','Sidi Bou Saïd','Sidi Hassine']],
+ ['Ariana',['Ariana','Borj Louzir','Chotrana','Ennasr','Ettadhamen','Kalâat el-Andalous','La Soukra','Mnihla','Raoued','Sidi Thabet']],
+ ['Ben Arous',['Ben Arous','Bou Mhel el-Bassatine','El Mourouj','Ezzahra','Fouchana','Hammam Chott','Hammam Lif','Khalidia','Mégrine','Mohamedia','Mornag','Nouvelle Médina','Radès']],
+ ['Manouba',['La Manouba','Borj El Amri','Den Den','Djedeida','Douar Hicher','El Battan','Mornaguia','Oued Ellil','Tebourba']],
+ ['Nabeul',['Nabeul','Béni Khalled','Béni Khiar','Bou Argoub','Dar Chaâbane','El Haouaria','El Mida','Grombalia','Hammam Ghezèze','Hammamet','Kélibia','Korba','Menzel Bouzelfa','Menzel Temime','Soliman','Takelsa','Yasmine Hammamet']],
+ ['Zaghouan',['Zaghouan','Bir Mcherga','El Fahs','Nadhour','Saouaf','Zriba']],
+ ['Bizerte',['Bizerte','El Alia','Ghar El Melh','Ghezala','Joumine','Mateur','Menzel Abderrahmane','Menzel Bourguiba','Menzel Jemil','Raf Raf','Ras Jebel','Sejnane','Tinja','Utique']],
+ ['Béja',['Béja','Amdoun','Goubellat','Medjez el-Bab','Nefza','Téboursouk','Testour','Thibar']],
+ ['Jendouba',['Jendouba','Aïn Draham','Balta-Bou Aouane','Bou Salem','Fernana','Ghardimaou','Oued Meliz','Tabarka']],
+ ['Le Kef',['Le Kef','Dahmani','El Ksour','Jérissa','Kalâat Khasba','Kalâat Senan','Nebeur','Sakiet Sidi Youssef','Sers','Tajerouine','Touiref']],
+ ['Siliana',['Siliana','Bargou','Bou Arada','El Krib','Gaâfour','Kesra','Laaroussa','Makthar','Rouhia','Sidi Bou Rouis']],
+ ['Sousse',['Sousse','Akouda','Bouficha','Enfida','Hammam Sousse','Hergla','Kalâa Kebira','Kalâa Seghira','Kondar','Messaadine','Msaken','Port El Kantaoui','Sidi Bou Ali','Sidi El Hani','Zaouiet Sousse']],
+ ['Monastir',['Monastir','Bekalta','Bembla','Beni Hassen','Bennane','Jemmal','Khniss','Ksar Hellal','Ksibet el-Médiouni','Lamta','Moknine','Ouerdanine','Sahline','Sayada','Skanès','Téboulba','Zéramdine']],
+ ['Mahdia',['Mahdia','Bou Merdes','Chebba','Chorbane','El Jem','Essouassi','Hebira','Ksour Essef','Melloulèche','Rejiche','Sidi Alouane']],
+ ['Sfax',['Sfax','Agareb','Bir Ali Ben Khalifa','Chihia','El Aïn','El Amra','El Hencha','Ghraïba','Gremda','Jebiniana','Kerkennah','Mahrès','Menzel Chaker','Sakiet Eddaïer','Sakiet Ezzit','Skhira','Thyna']],
+ ['Kairouan',['Kairouan','Bou Hajla','Chebika','Echrarda','El Alâa','Haffouz','Hajeb El Ayoun','Menzel Mehiri','Nasrallah','Oueslatia','Sbikha']],
+ ['Kasserine',['Kasserine','El Ayoun','Fériana','Foussana','Haïdra','Hassi El Ferid','Jedelienne','Majel Bel Abbès','Sbeïtla','Sbiba','Thala']],
+ ['Sidi Bouzid',['Sidi Bouzid','Bir El Hafey','Cebbala Ouled Asker','Jilma','Meknassy','Menzel Bouzaiane','Mezzouna','Ouled Haffouz','Regueb','Sidi Ali Ben Aoun','Souk Jedid']],
+ ['Gafsa',['Gafsa','Belkhir','El Guettar','El Ksar','Mdhilla','Métlaoui','Moularès','Om El Araies','Redeyef','Sened','Sidi Aïch']],
+ ['Tozeur',['Tozeur','Degache','Hazoua','Nefta','Tamerza']],
+ ['Kébili',['Kébili','Douz','El Golâa','Faouar','Jemna','Souk Lahad']],
+ ['Gabès',['Gabès','Chenini Nahal','El Hamma','Ghannouch','Mareth','Matmata','Menzel El Habib','Métouia','Nouvelle Matmata','Oudhref']],
+ ['Médenine',['Médenine','Ben Gardane','Beni Khedache','Djerba Ajim','Djerba Houmt Souk','Djerba Midoun','Sidi Makhlouf','Zarzis']],
+ ['Tataouine',['Tataouine','Bir Lahmar','Dehiba','Ghomrassen','Remada','Smâr']]
+];

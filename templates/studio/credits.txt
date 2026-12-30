@@ -1,0 +1,1 @@
+Clothes: the photos of template 1 (front and back). Floor: unsplash.com (free licence). 3D engine: three.js (MIT licence).

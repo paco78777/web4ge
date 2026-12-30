@@ -1,0 +1,55 @@
+/* Shared by the questions, the dashboard and the placeholder page */
+@font-face{font-family:Arimo;src:url(fonts/arimo-latin-wght-normal.woff2);font-weight:400 700;font-display:swap} /* same shapes as Arial, for phones without it */
+@font-face{font-family:Readex;src:url(fonts/readex-pro-arabic-wght-normal.woff2);font-weight:160 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF} /* Arabic */
+:root{--font:Readex,Arial,Arimo,sans-serif;--ink:#10231F;--wall:#0D1C19;--seat:#E9824C;--pick:#FBE1D1;--mist:#EAF0EE;--line:#BFCBC7;--soft:#4D635D;--paper:#fff;--onink:#fff;--tone:#F1F4F3;--tone2:#E5EAE8;--over:#EEF1F0;--grey:#E4E6E6;--grey2:#D3D7D6;--edge:#E1E5E4;--desk:#E9EDEC;--rim:#8C9A96;--logo:#000;--bad:#B3261E;--press:#000}
+/* Dark: chosen in the settings (lang.js). The websites people make keep their own colours */
+:root[data-theme=dark]{color-scheme:dark;background:var(--paper);--ink:#FAFCFB;--paper:#303433;--onink:#1B2120;--tone:#3D4241;--tone2:#4B5150;--over:#454B49;--grey:#505655;--grey2:#616866;--edge:#565D5B;--desk:#242827;--line:#89938F;--soft:#D2D9D6;--rim:#A5AFAB;--logo:#fff;--bad:#FFB0A7;--press:#fff}
+[data-theme=dark] :is(.art,.show){color-scheme:light;color:#10231F;--ink:#10231F;--onink:#fff;--paper:#fff;--soft:#5A6965;--edge:#E1E5E4}
+*{box-sizing:border-box;margin:0}
+body{font:400 17px/1.5 var(--font);color:var(--ink);background:var(--paper)}
+h1{font-weight:400;line-height:1.06;letter-spacing:-.045em;text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--seat);outline-offset:3px;border-radius:6px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.logo{display:inline-flex;align-items:center;gap:9px;direction:ltr;font-size:24px;font-weight:700;letter-spacing:-.045em;line-height:1;text-decoration:none}
+.logo svg{width:31px;height:31px;fill:currentColor}
+.btn{display:inline-block;padding:17px 32px;border:0;border-radius:99px;background:var(--ink);color:var(--onink);font:700 18px/1.2 var(--font);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .6s ease,color .6s ease}
+.btn:hover{background:#F47A3C;color:#10231F}
+
+/* Arabic: joined letters need normal spacing and more height */
+[dir=rtl] :is(h1,button){letter-spacing:0}
+[dir=rtl] h1{line-height:1.35;font-weight:350}
+
+/* Placeholder page */
+.soon{min-height:100vh;display:flex;flex-direction:column;background:var(--wall);color:#fff}
+.soon header{padding:24px clamp(20px,5vw,80px)}
+.soon main{margin:auto 0;padding:40px clamp(20px,5vw,80px) 120px}
+.soon h1{font-size:clamp(42px,6.500vw,96px)}.soon p{margin:20px 0 32px;font-size:20px}
+.soon .btn{background:#fff;color:#10231F}.soon .btn:hover{background:#F47A3C}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* The settings that touch everything (lang.js) */
+[data-font=system]{--font:Readex,system-ui,"Segoe UI",sans-serif}[data-font=round]{--font:Readex,ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,"Trebuchet MS",sans-serif}[data-font=serif]{--font:Georgia,Cambria,"Times New Roman",Readex,serif}
+[data-motion=off] :is(*,::before,::after){animation:none!important;transition:none!important}
+:root[data-contrast=more]{--soft:#24332F;--edge:#9AA7A3;--line:#5E6D68;--rim:#4B5A55}
+:root[data-theme=dark][data-contrast=more]{--paper:#222625;--tone:#2E3332;--desk:#171A19;--soft:#F1F5F3;--edge:#7E8885;--line:#B9C3BF;--rim:#D2DAD7;--ink:#fff}
+/* From light to dark: one picture melts into the other */
+:root[data-move=theme]::view-transition-image-pair(root){isolation:auto}
+:root[data-move=theme]::view-transition-old(root){display:block;animation:none;mix-blend-mode:normal}
+:root[data-move=theme]::view-transition-new(root){animation:melt .85s cubic-bezier(.45,0,.3,1) both;mix-blend-mode:normal}
+@keyframes melt{from{opacity:0}}
+/* The language, in the menu of the profile */
+.tongue>button{display:flex;align-items:center;gap:9px;width:100%;padding:9px;font:inherit;color:inherit;text-align:start;background:none;border:0;border-radius:8px;cursor:pointer}.tongue>button:hover{background:var(--over)}
+.tongue>button>span{flex:1}.tongue small{font-size:13px;color:var(--soft)}.tongue .chev_{width:14px;height:14px;transition:rotate .3s ease}.tongue>[aria-expanded=true] .chev_{rotate:180deg}
+.tongues{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.3,.7,.15,1)}.tongues.open{grid-template-rows:1fr}
+.tongues>div{min-height:0;overflow:hidden;visibility:hidden;transition:visibility .32s}.tongues.open>div{visibility:visible}
+.tongues button{display:flex;align-items:center;width:100%;min-height:36px;padding:0 9px 0 35px;font:inherit;font-family:var(--font);color:inherit;text-align:start;background:none;border:0;border-radius:8px;cursor:pointer}[dir=rtl] .tongues button{padding:0 35px 0 9px}
+.tongues button:hover{background:var(--over)}.tongues [aria-pressed=true]{font-weight:700}.tongues [aria-pressed=true]::after{content:"";margin-inline-start:auto;width:12px;height:6px;margin-bottom:4px;border:solid currentColor;border-width:0 0 1.700px 1.700px;rotate:-45deg}
+
+/* The face of a profile */
+.pface{position:relative;flex:none;display:grid;place-items:center;overflow:hidden;width:34px;height:34px;border-radius:50%;background:none;color:inherit}.pface svg{width:30px!important;height:30px!important;padding:2px;fill:none;stroke:currentColor;stroke-width:26!important;stroke-linecap:round;transform:none!important}
+.pface.full{background:var(--hue,var(--tone2));color:#fff}.pface.full svg{width:23px!important;height:23px!important;padding:0;stroke-width:30!important}.pface img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* The profile at the bottom of the side: small, and no number of websites */
+#me small,#faceMore{display:none}#me .who_ bdi{font-size:12px}#me .pface{width:20px;height:20px}#me .pface svg{width:18px!important;height:18px!important}#me .pface.full svg{width:13px!important;height:13px!important}#me :is(.face,.facebox img){width:20px;height:20px}#me .tip_{width:13px;height:13px}
+@media(min-width:861px){body.app{grid-template-rows:84px minmax(0,1fr) 41px}body #me{gap:7px;height:30px;min-height:0;border-radius:7px}body>.account{height:41px;padding:5px 8px}body>.side{padding-bottom:54px}}

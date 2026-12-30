@@ -1,0 +1,36 @@
+/* ---------- A new website begins with empty places: no photo of the template is seen, only grey places to fill ---------- */
+html:where(.ph_) :where(.phold_){position:relative;width:100%;height:100%}
+html.ph_ .phold_{display:grid;place-items:center;place-content:center;box-sizing:border-box;background:#dfe2e3;color:#4b5a56;filter:none}
+html.ph_ .bk_in{background-image:none!important}
+html.ph_ .win_.w_bk.w_bold::after{background-image:none!important}
+html.ph_ .win_:is(.w_n_press,.w_n_halves,.w_n_rack,.w_n_load) .w_photo::before{background-image:none!important}
+html.ph_ .is_gym .c_court>.d2{background-image:none!important}
+html.ph_ .t_gym .tx_back>.d2{background-image:none!important}
+html.ph_ .win_:is(.w_n_riot,.w_n_rise,.w_n_tilt,.w_n_heat) .w_photo::before{background-image:none!important}
+html.ph_ .is_hot .c_court>.d2{background-image:none!important}
+html.ph_ .t_hot .tx_back>.d2{background-image:none!important}
+html.ph_ .sh_burst{background-image:none!important}
+html.ph_ .sh_dots{background-image:none!important}
+html.ph_ .mp_red::after{background-image:none!important}
+html.ph_ .rl_dots{background-image:none!important}
+html.ph_ .is_manga .c_left{background-image:none!important}
+html.ph_ .is_manga .c_court>.d1{background-image:none!important}
+html.ph_ .it.thx_.t_manga{background-image:none!important}
+html.ph_ .is_slab .c_left{background-image:none!important}
+html.ph_ .is_moon .c_court>.d1{background-image:none!important}
+html.ph_ .is_moon .c_court>.d2{background-image:none!important}
+html.ph_ .it.thx_.t_slab{background-image:none!important}
+html.ph_ .t_moon .tx_back>.d1{background-image:none!important}
+html.ph_ .t_moon .tx_back>.d2{background-image:none!important}
+html.ph_ .mu_fr{border-image:none!important}
+html.ph_ .framed_ .tile .art_{border-image:none!important}
+html.ph_ .win_:is(.w_n_museum,.w_n_torch) .w_photo{border-image:none!important}
+html.ph_ .is_pets .c_court>.d2{background-image:none!important}
+html.ph_ .is_pets .c_court>:is(.d3,.d4){background-image:none!important}
+html.ph_ .is_museum .c_pic{border-image:none!important}
+html.ph_ .t_pets .tx_back>.d1{background-image:none!important}
+html.ph_ .t_museum .tx_item{border-image:none!important}
+html.ph_ .t_tea .tx_back>.d1{background-image:none!important}
+.phwheel_{border-radius:50%;background:#dfe2e3}.mu_plain{display:block;border-radius:50%;box-shadow:inset 0 0 0 34px #b9bfc1}
+html.ph_ .bt_moon.hole{width:170px;height:170px;border-radius:50%;overflow:hidden}
+html.ph_ .phold_[hidden]{display:none}html.ph_ .mn_moon.hole{border-radius:50%;overflow:hidden}

@@ -1,0 +1,28 @@
+/* The account page, beside the film */
+#acc{--paper:#fff;--ink:#10231F;--soft:#5A6965;--edge:#D5DBD9;--bad:#B3261E;--hot:#F08A45;position:fixed;z-index:6;inset-block:0;inset-inline-end:0;width:max(440px,42vw);overflow-y:auto;overscroll-behavior:contain;background:var(--paper);color:var(--ink);font-size:14px;line-height:1.45;transform:translateX(100%);transition:transform .75s cubic-bezier(.3,.7,.1,1)}
+[data-theme=dark] #acc{--paper:#303433;--ink:#FAFCFB;--soft:#D2D9D6;--edge:#626A67;--bad:#FFB0A7;color-scheme:dark}
+[dir=rtl] #acc{transform:translateX(-100%)}.acc_ #acc.acc{transform:none}#acc[hidden]{display:none}
+#acc :focus-visible{outline:2px solid var(--hot);outline-offset:3px;border-radius:0}#acc input:focus-visible{outline:0}
+#acc button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.bar nav,.copy .cta{transition:opacity .4s ease,background-color .6s ease}.acc_ :is(.bar nav,.copy .cta){opacity:0;pointer-events:none}
+.accwrap{display:flex;flex-direction:column;min-height:100%;padding:26px clamp(24px,4vw,64px) 30px}.accwrap .accback{align-self:flex-end;font-size:13px;color:var(--soft)}.accback:hover{color:var(--ink)}
+.accin{width:min(330px,100%);margin:auto;padding:24px 0}
+.acctabs{position:relative;display:flex;gap:24px;margin-bottom:30px}.acctabs[hidden]{display:none}.acctabs a{padding-bottom:8px;font-size:16px;color:var(--soft);text-decoration:none;transition:color .3s ease}.acctabs a:is(:hover,[aria-current]){color:var(--ink)}.acctabs a[aria-current]{font-weight:600}.acctabs i{position:absolute;left:0;bottom:0;width:0;height:2px;background:var(--hot);transition:transform .5s cubic-bezier(.3,.7,.1,1),width .5s cubic-bezier(.3,.7,.1,1)}
+.accin h2{margin-bottom:8px;font-size:18px;font-weight:600;line-height:1.3}.accsay{margin-bottom:24px;color:var(--soft)}
+#acc .accgoogle{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:42px;border:1px solid var(--ink);transition:background-color .2s ease,color .2s ease}.accgoogle svg{width:18px;height:18px}#acc :is(.accgoogle,.accgo):hover:not(:disabled){background:#FFD8B5;color:#15181A}
+.accor{display:flex;align-items:center;gap:12px;margin:20px 0 16px;font-size:13px;color:var(--soft)}.accor::before,.accor::after{content:"";flex:1;height:1px;background:var(--edge)}
+.accfield{margin-bottom:14px}.accfield label{display:block;font-size:13px;color:var(--soft)}.accrow{position:relative;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--soft)}
+#acc input{flex:1;min-width:0;height:36px;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font:inherit;font-size:15px}#acc input::placeholder{color:var(--soft);opacity:.65}#acc input[dir=ltr]:dir(ltr){text-align:start}[dir=rtl] #acc input[dir=ltr]{text-align:right}#acc input:autofill{box-shadow:0 0 0 99px var(--paper) inset;-webkit-text-fill-color:var(--ink)}
+.accline{position:absolute;inset:auto 0 -1px;height:1px;background:var(--hot);scale:0 1;transform-origin:left;transition:scale .6s cubic-bezier(.3,.7,.1,1)}[dir=rtl] .accline{transform-origin:right}.accrow:has(input:focus) .accline{scale:1 1}
+#acc .acceye{font-size:13px;color:var(--soft)}#acc .acceye:hover{color:var(--ink)}
+.accbad{color:var(--bad);font-size:13px}.accbad:not(:empty){margin-top:6px}.accbad.top_{margin:0 0 16px}.accform>.accbad:not(:empty){margin:0 0 12px}
+#acc .accgo{width:100%;height:44px;margin-top:10px;background:var(--ink);color:var(--paper);font-weight:600;transition:background-color .2s ease,color .2s ease}#acc .accgo:disabled{opacity:.55;cursor:default}
+.acclost{display:inline-block;font-size:13px;color:var(--soft);text-underline-offset:3px}.accform>.acclost{margin:2px 0 10px}.accform+.acclost{margin-top:18px}.acclost:hover{color:var(--ink)}
+.acctrial{margin-top:22px;font-size:12.5px;color:var(--soft)}
+@media (max-width:1080px){#acc{width:max(400px,52vw)}.acc_ :is(.burger,.near_){visibility:hidden}}
+@media (max-width:760px){#acc{top:var(--bar);width:100%;height:auto}.accwrap{padding:18px 20px 28px}.accin{margin:0 auto;padding-top:22px}#acc input{font-size:16px;height:40px}}
+@media (prefers-reduced-motion:reduce){#acc,#acc *{transition:none!important}}
+
+@media (max-width:1180px){.copy{transition:opacity .35s ease}.acc_ .copy{opacity:0;pointer-events:none}}
+.accback,.acclost{position:relative}.accback::after,.acceye::after,.acclost::after{content:"";position:absolute;inset:-12px -10px}.acceye{position:relative}.acclost{z-index:1}
+@media (max-width:760px){.accwrap{padding-top:16px}.accin{width:min(400px,100%)}#acc .accgoogle,#acc .accgo{height:46px}}

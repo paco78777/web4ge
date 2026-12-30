@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your shop</title>
+<style>
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin-wght-normal.woff2);font-weight:300 900}
+@font-face{font-family:Readex;src:url(../../fonts/readex-pro-arabic-wght-normal.woff2);font-weight:160 700;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+:root{--ink:#17352F;--tile:#DDE5E2;--clay:#B8501F}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{font:400 17px/1.5 Readex,Figtree,Arial,sans-serif;color:var(--ink);background:#fff}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px clamp(18px,4vw,56px);background:#fff}
+.name{font-size:24px;font-weight:600;letter-spacing:-.02em;overflow-wrap:anywhere}
+#open{padding:8px 0;white-space:nowrap}
+.hero img{display:block;width:100%;height:min(62vw,74vh);object-fit:cover;object-position:50% 70%;background:#A9BDB4}
+.intro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px 60px;padding:clamp(30px,4.500vw,64px) clamp(18px,4vw,56px)}
+h1{max-width:13em;font-size:clamp(34px,4.600vw,68px);font-weight:500;line-height:1.05;letter-spacing:-.03em}
+.intro p{max-width:26em}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(26px,3vw,44px) clamp(12px,1.600vw,24px);padding:0 clamp(18px,4vw,56px) 80px;list-style:none}
+.pic{background:var(--tile)}.pic img{display:block;width:100%;aspect-ratio:1}
+.row{display:flex;justify-content:space-between;gap:12px;padding-top:13px}
+.row b{font-weight:600}
+.add{margin-top:4px;padding:5px 0;color:var(--clay);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+dialog{width:min(420px,100vw);height:100%;max-height:none;margin:0 0 0 auto;padding:26px;border:0;color:var(--ink);background:#fff}
+[dir=rtl] dialog{margin:0 auto 0 0}[dir=rtl] :is(h1,.name){letter-spacing:0;line-height:1.3}
+dialog::backdrop{background:rgb(23 53 47/.35)}
+dialog h2{font-size:24px;font-weight:600;margin-bottom:18px}
+dialog ul{list-style:none;padding:0}dialog li{display:flex;align-items:center;gap:14px;padding:10px 0}
+dialog li img{width:64px;background:var(--tile)}dialog li span:last-child{margin-inline-start:auto}
+.total{display:flex;justify-content:space-between;margin:18px 0;font-weight:600}
+.close{padding:12px 24px;background:var(--ink);color:#fff}
+@media (max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.row{flex-direction:column;gap:0}}
+</style>
+</head>
+<body>
+<header><span class="name" id="name"></span><button id="open"></button></header>
+<main>
+  <div class="hero"><img src="photos/hero.webp" alt=""></div>
+  <div class="intro"><h1 data-t="0"></h1><p data-t="1"></p></div>
+  <ul class="grid" id="grid"></ul>
+</main>
+<dialog id="cart"><h2 data-t="2"></h2><ul id="lines"></ul><p id="none" data-t="4"></p><p class="total" id="total"></p><button class="close" data-t="5"></button></dialog>
+<script>
+// An example store: made by hand, six pieces, a small cart. ?name= is the shop's name, ?lang= its language
+const q = new URLSearchParams(location.search), lang = ["fr", "ar"].includes(q.get("lang")) ? q.get("lang") : "en";
+const TEXT = {
+  en: ["Made slowly, used every day", "Cups, bowls and vases in stoneware, thrown and glazed by hand.", "Cart", "Add to cart", "Your cart is empty.", "Keep shopping", "Total", "Your shop"],
+  fr: ["Fait lentement, utilisé chaque jour", "Tasses, bols et vases en grès, tournés et émaillés à la main.", "Panier", "Ajouter au panier", "Votre panier est vide.", "Continuer les achats", "Total", "Votre boutique"],
+  ar: ["نصنعها بتأنٍّ لتستعملها كل يوم", "أكواب وأوعية ومزهريات من الفخار، مصنوعة ومطلية يدويًا.", "السلة", "أضف إلى السلة", "سلتك فارغة.", "متابعة التسوق", "المجموع", "متجرك"],
+}[lang];
+const ITEMS = [
+  ["vase", 95, "Clay vase", "Vase terre cuite", "مزهرية طينية"], ["cup", 28, "Blue cup", "Tasse bleue", "كوب أزرق"], ["bowl", 45, "Speckled bowl", "Bol moucheté", "وعاء منقّط"],
+  ["bottle", 70, "Green bottle", "Bouteille verte", "قارورة خضراء"], ["plate", 32, "Sand plate", "Assiette sable", "صحن رملي"], ["candle", 38, "Candle holder", "Bougeoir", "شمعدان"],
+].map(([id, price, en, fr, ar]) => ({ id, price, name: { en, fr, ar }[lang], count: 0 }));
+const $ = (id) => document.getElementById(id), money = (n) => lang === "ar" ? `${n} د.ت` : `${n} DT`;
+document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+document.title = $("name").textContent = (q.get("name") || "").trim().slice(0, 30) || TEXT[7];
+document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = TEXT[e.dataset.t]; });
+const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+function draw() {
+  const chosen = ITEMS.filter((i) => i.count);
+  $("open").textContent = `${TEXT[2]} (${chosen.reduce((s, i) => s + i.count, 0)})`;
+  $("lines").replaceChildren(...chosen.map((i) => make("li", {}, make("img", { src: `photos/${i.id}.webp`, alt: "" }), make("span", { textContent: `${i.name} × ${i.count}` }), make("span", { textContent: money(i.price * i.count) }))));
+  $("none").hidden = chosen.length > 0; $("total").hidden = !chosen.length;
+  $("total").replaceChildren(make("span", { textContent: TEXT[6] }), make("span", { textContent: money(chosen.reduce((s, i) => s + i.count * i.price, 0)) }));
+}
+$("grid").append(...ITEMS.map((i) => make("li", {},
+  make("div", { className: "pic" }, make("img", { src: `photos/${i.id}.webp`, alt: i.name })),
+  make("div", { className: "row" }, make("b", { textContent: i.name }), make("span", { textContent: money(i.price) })),
+  make("button", { className: "add", textContent: TEXT[3], onclick: () => { i.count++; draw(); } }))));
+$("open").onclick = () => $("cart").showModal();
+$("cart").onclick = (e) => { if (e.target === $("cart") || e.target.closest(".close")) $("cart").close(); };
+draw();
+</script>
+</body></html>

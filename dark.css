@@ -1,0 +1,19 @@
+/* ---------- The dark look of the tools: nothing white around the page. The page itself keeps its own colours. ---------- */
+[data-theme=dark] .mbox_{background:var(--paper);color:var(--ink);border-color:var(--line);box-shadow:0 14px 40px rgb(0 0 0/.5)}
+[data-theme=dark] .mbox_ .mtop_{border-bottom-color:var(--edge)}
+[data-theme=dark] :is(.mbox_,.side,.quick) :is(.mt_,.mtabs_ button),[data-theme=dark] .mbox_ :is(button.wide,.mtop_ .icon){background:var(--paper);color:var(--ink);border-color:var(--line)}
+[data-theme=dark] :is(.mbox_,.side,.quick) .mtabs_{border-color:var(--line)}[data-theme=dark] :is(.mbox_,.side,.quick) .mtabs_ button{box-shadow:0 0 0 .5px var(--line)}
+[data-theme=dark] :is(.mbox_,.side,.quick) .mface_{color:inherit}[data-theme=dark] .mno_{background:currentColor}
+[data-theme=dark] .mletters_ .words{color:var(--paper);-webkit-text-stroke-color:currentColor;-webkit-text-stroke:1.2px var(--ink)}[data-theme=dark] .mlogo_ svg *{fill:var(--paper)!important}
+[data-theme=dark] :is(.mbox_,.side,.quick) .mt_.mgrey_{background:var(--desk);color:var(--line);border-color:var(--edge)}[data-theme=dark] .mgrey_ .mface_{color:var(--line)}[data-theme=dark] .mgrey_ .mletters_ .words{-webkit-text-stroke-color:var(--line)}
+[data-theme=dark] :is(.mbox_,.side,.quick) :is(.mt_:not(.mgrey_):is(:hover,[aria-pressed=true]),.mtabs_ button:is(:hover,[aria-selected=true])),[data-theme=dark] .mbox_ :is(button.wide,.mtop_ .icon):hover{background:#FFD8B5;color:#15181a}
+[data-theme=dark] .mt_:not(.mgrey_):is(:hover,[aria-pressed=true]) .mlogo_ svg *{fill:#fff!important}[data-theme=dark] .mt_:not(.mgrey_):is(:hover,[aria-pressed=true]) .mletters_ .words{color:#fff;-webkit-text-stroke-color:#15181a}
+[data-theme=dark] .mstage_{outline-color:var(--line)}
+[data-theme=dark] .mlines_{background:var(--paper);border-color:var(--line)}[data-theme=dark] .mline_{background:var(--paper);color:var(--ink)}[data-theme=dark] .mline_+.mline_{border-top-color:var(--edge)}[data-theme=dark] .mline_ i{border-inline-end-color:var(--edge)}[data-theme=dark] .mline_ em{color:var(--soft)}[data-theme=dark] .mline_.set_ em{color:#FFB48A}
+[data-theme=dark] .mline_:is(:hover,[aria-current]){background:#FFD8B5;color:#15181a}[data-theme=dark] .mline_:is(:hover,[aria-current]) em{color:#15181a}
+/* The names beside the page, the brushes and what the pen draws */
+[data-theme=dark] .zn_tab:not(:hover,[aria-pressed=true]) span{color:var(--soft)}
+[data-theme=dark] .brushes_ button{background:var(--desk);color:var(--ink)}[data-theme=dark] .brushes_ button:not(:hover,[aria-pressed=true]) svg{filter:invert(1)}[data-theme=dark] .brushes_ button:is(:hover,[aria-pressed=true]){background:#FFD8B5;color:#15181a}
+/* Samples in the real colours of the page: a middle grey, so that dark and light both show */
+[data-theme=dark] :is(.inksee_,.bmtiles_ .mt_>i:not(.mno_,:has(.mno_))){background:#A9B2AF}[data-theme=dark] .bmtiles_ .mt_{padding-top:0}
+[data-theme=dark] .lay_face:not(.lay_page>*){background:var(--tone2);color:var(--ink);border-color:var(--line)}
