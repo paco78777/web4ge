@@ -33,6 +33,7 @@
     over = true;
     running.forEach((a) => a.cancel());
     logo.innerHTML = original;
+    logo.removeAttribute("style");
     hi.textContent = "";
     root.classList.remove("intro");
     document.body.classList.remove("play");
@@ -45,9 +46,9 @@
   // Coming from the welcome page, the black W is already on the screen: it is taken over at the same place
   let there = null;
   try { there = JSON.parse(cameFrom); } catch {}
-  if (!there || there.w !== innerWidth || there.h !== innerHeight) there = null;
+  if (!there || there.w !== innerWidth) there = null; // the height can change on a phone (address bar)
 
-  let home, middle, name;
+  let home, middle, small, name;
   const words = t("Welcome to Web4ge").replace("Web4ge", "").trim(), hello = cut(words);
   function set() {
     // The real logo starts big in the middle, then goes home
@@ -55,8 +56,15 @@
     const icon = logo.firstElementChild.getBoundingClientRect().width;
     const big = there ? there.size / icon : Math.min(innerWidth * 0.46, 760, innerHeight * 0.95) / home.width * (innerWidth < 700 ? 1.6 : 1);
     const x = there ? there.x : (innerWidth - home.width * big) / 2, y = there ? there.y : innerHeight * 0.53 - home.height * big / 2;
-    middle = `translate(${x - home.left}px, ${y - home.top}px) scale(${big})`;
-    hi.style.top = `${innerHeight * 0.53 - home.height * big / 2 - parseFloat(getComputedStyle(hi).fontSize) * 1.9}px`;
+    // It is really drawn big, then made smaller: a small drawing made bigger is blurry on phones
+    const look = getComputedStyle(logo), bar = logo.parentElement.getBoundingClientRect(), svg = logo.firstElementChild;
+    const text = parseFloat(look.fontSize), gap = parseFloat(look.columnGap);
+    Object.assign(logo.style, { position: "absolute", left: `${home.left - bar.left}px`, top: `${home.top - bar.top}px`, margin: 0, fontSize: `${text * big}px`, gap: `${gap * big}px` });
+    svg.style.width = svg.style.height = `${icon * big}px`;
+    svg.style.flex = "none";
+    middle = `translate(${x - home.left}px, ${y - home.top}px)`;
+    small = `scale(${1 / big})`;
+    hi.style.top = `${y - parseFloat(getComputedStyle(hi).fontSize) * 1.9}px`;
 
     name = cut("Web4ge");
     const plain = document.createRange(), holder = document.createElement("span"), inside = document.createElement("span");
@@ -97,7 +105,7 @@
     const far = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
     const slow = "cubic-bezier(.7,0,.32,1)";
     hello.forEach((m, i) => play(m.firstChild, [{ transform: "none" }, { transform: "translateY(-150%)" }], { duration: 380, delay: i * 9, easing: "cubic-bezier(.6,0,.9,.4)" }));
-    play(logo, [{ transform: middle }, { transform: "none" }], { duration: 950, delay: 100, easing: slow });
+    play(logo, [{ transform: `${middle} scale(1)` }, { transform: `translate(0px, 0px) ${small}` }], { duration: 950, delay: 100, easing: slow });
     await play(layer, [{ clipPath: `circle(${far}px at ${cx}px ${cy}px)` }, { clipPath: `circle(${c.width / 2}px at ${cx}px ${cy}px)` }], { duration: 950, delay: 100, easing: slow });
     if (over) return;
 

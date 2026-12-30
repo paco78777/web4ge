@@ -14,7 +14,7 @@
   function open(a, canvas, first, where) {
     const looks = [...document.querySelectorAll("link.later")];
     if (looks.some((l) => !l.sheet) || typeof DASHBOARD === "undefined") return void (location.href = a.href);
-    dispatchEvent(new Event("freeze")); // the W is black now: the video can stop
+    dispatchEvent(new Event("filmstop")); // the W is black now: the video can stop
     window.cameFrom = where;
     root.classList.add("slide");
     root.classList.toggle("intro", first);
@@ -82,13 +82,15 @@
     try { sessionStorage.setItem("slide", where); } catch {}
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const cx = end.x + (DEEP.x - BOX.x) * end.scale, cy = end.y + (DEEP.y - BOX.y) * end.scale;
-    const far = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
+    // Fixed sizes: on a phone the address bar can come and go, and the W must not be stretched with the page
+    const tall = matchMedia("(pointer: coarse)").matches ? Math.max(innerHeight, screen.height) : innerHeight;
+    const far = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, tall - cy));
     const start = far / DEEP.r; // so big that the screen is all inside the W
 
     const canvas = document.createElement("canvas"), c = canvas.getContext("2d");
     canvas.width = Math.round(innerWidth * dpr);
-    canvas.height = Math.round(innerHeight * dpr);
-    canvas.style.cssText = "position:fixed;z-index:99;inset:0;width:100%;height:100%;background:none";
+    canvas.height = Math.round(tall * dpr);
+    canvas.style.cssText = `position:fixed;z-index:99;left:0;top:0;width:${innerWidth}px;height:${tall}px;max-width:none;background:none`;
     root.append(canvas);
     const smooth = (k) => k * k * k * (k * (6 * k - 15) + 10); // starts and stops softly
 

@@ -151,7 +151,7 @@ html:has(.app){overflow:hidden} /* the page never scrolls, only its middle: no s
 .mask>i{display:inline-block;font-style:normal;white-space:pre;padding:.3em .15em .5em;margin:-.3em -.15em -.5em} /* room around each letter: Windows crops tight and cut the g */
 /* The big name is real big text shown smaller, not small text enlarged */
 .big{position:relative;display:inline-block;height:1em}
-.big>span{position:absolute;top:0;left:0;font-size:5em;letter-spacing:-.045em;white-space:nowrap;transform:scale(.2);transform-origin:0 0}
+.big>span{position:absolute;top:0;left:0;letter-spacing:-.045em;white-space:nowrap}
 
 /* Coming from the welcome page after the first time: the page settles out of the light */
 .slide:not(.intro) .app>:is(header,.webs,#main,footer){animation:follow .5s cubic-bezier(.2,.7,.2,1) backwards}
@@ -256,7 +256,7 @@ html:has(.app){overflow:hidden} /* the page never scrolls, only its middle: no s
   .burger svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round}
   .shade{display:block;position:fixed;z-index:30;inset:0;background:rgb(16 24 22/.45);opacity:0;pointer-events:none;transition:opacity .35s ease}
   .side-open .shade{opacity:1;pointer-events:auto}
-  .shelved>.webs{position:fixed;z-index:31;inset-block:0;inset-inline-end:0;width:min(310px,84vw);padding:18px 12px;background:var(--paper);font-size:17px;translate:102% 0;visibility:hidden;transition:translate .42s cubic-bezier(.2,.8,.2,1),visibility 0s .42s}[dir=rtl] .shelved>.webs{translate:-102% 0}
+  .shelved>.webs{position:fixed;z-index:31;inset-block:0;inset-inline-start:0;width:min(310px,84vw);padding:18px 12px;background:var(--paper);font-size:17px;translate:-102% 0;visibility:hidden;transition:translate .42s cubic-bezier(.2,.8,.2,1),visibility 0s .42s}[dir=rtl] .shelved>.webs{translate:102% 0}
   .side-open>.webs,[dir=rtl] .side-open>.webs{translate:0 0;visibility:visible;transition-delay:0s}
   .new,.web_{height:48px;font-size:17px}.places a{height:46px}
   .webs .away{top:8px;opacity:1}.web_ .name{margin-inline-end:34px}
@@ -393,12 +393,12 @@ html:has(.app){overflow:hidden} /* the page never scrolls, only its middle: no s
 /* ---------- Phones and tablets ---------- */
 @media (max-width:860px){
   body.app,body.app.shelved{grid-template:54px minmax(0,1fr)/minmax(0,1fr)}
-  .shelved>header{padding:0 16px}.app>header .logo{font-size:21px;gap:8px}.app>header .logo svg{width:27px;height:27px}
-  .shelved .burger{top:5px;inset-inline-end:6px}
+  .shelved>header{padding:0 16px;padding-inline-start:54px}.app>header .logo{font-size:21px;gap:8px}.app>header .logo svg{width:27px;height:27px}
+  .shelved .burger{top:5px;inset-inline:6px auto}
   .shelved>#main{grid-area:2/1;padding-inline:20px}
   /* The profile is at the bottom of the menu that comes from the side: the page has the whole screen */
-  .app.shelved>footer{position:fixed;z-index:32;inset-block:auto 0;inset-inline:auto 0;width:min(310px,84vw)!important;height:calc(58px + env(safe-area-inset-bottom));padding:0 12px env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid var(--edge);translate:102% 0!important;visibility:hidden!important;transition:translate .42s cubic-bezier(.2,.8,.2,1),visibility 0s .42s}
-  [dir=rtl] .app.shelved>footer{translate:-102% 0!important}.app.shelved.side-open>footer,[dir=rtl] .app.shelved.side-open>footer{translate:0 0!important;visibility:visible!important;transition-delay:0s}
+  .app.shelved>footer{position:fixed;z-index:32;inset-block:auto 0;inset-inline:0 auto;width:min(310px,84vw)!important;height:calc(58px + env(safe-area-inset-bottom));padding:0 12px env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid var(--edge);translate:-102% 0!important;visibility:hidden!important;transition:translate .42s cubic-bezier(.2,.8,.2,1),visibility 0s .42s}
+  [dir=rtl] .app.shelved>footer{translate:102% 0!important}.app.shelved.side-open>footer,[dir=rtl] .app.shelved.side-open>footer{translate:0 0!important;visibility:visible!important;transition-delay:0s}
   .app.shelved>footer .account{width:100%}.app.shelved>footer #me{width:100%;max-width:none;height:44px;margin:0;padding:0 10px}.me .who_ bdi{font-size:15px}.app.shelved .options{inset-inline:0;width:auto}
   .shelved>.webs{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
   .webs .new,.web_{height:46px;font-size:16px}.web_ svg{width:40px;height:46px;padding:15px 12px}.webs .away{inset-inline-end:36px;width:36px}.places a{font-size:15px;height:42px}
