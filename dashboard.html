@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Only the files of Web4ge can run: a script hidden in a text, a name or a shared copy does nothing -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<script src="first.js" data-page="dashboard"></script>
 <title data-t>Dashboard | Web4ge</title>
 <link rel="icon" href="media/favicon.svg">
 <link rel="stylesheet" href="style.css">
@@ -11,13 +14,10 @@
 <script src="lang.js"></script>
 <script src="account-keys.js"></script>
 <script src="account.js"></script>
-<script>try{var cameFrom=sessionStorage.getItem("slide");if(cameFrom)document.documentElement.classList.add("slide");sessionStorage.removeItem("slide");
-if(!sessionStorage.getItem("welcomed")&&location.hash.length<2&&!location.search&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro")}catch(e){}</script>
 </head>
 <body class="app">
-<script>if(location.search.startsWith("?panel="))document.documentElement.classList.add("solo")</script>
 <script src="dashboard-page.js"></script>
-<script>document.body.insertAdjacentHTML("afterbegin", DASHBOARD)</script>
+<script src="dashboard-open.js"></script>
 <script src="sites.js"></script>
 <script src="towns.js"></script>
 <script src="shopdata.js"></script>

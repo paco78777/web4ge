@@ -429,7 +429,7 @@ document.addEventListener("DOMContentLoaded", drawPrefs); // once the choices ar
 drawPrefs();
 // The websites follow the account (cloud.js): what was changed on another device shows here, and a word says if all is saved
 if (typeof CLOUD !== "undefined" && CLOUD.on) {
-  const WORD = { coming: "Your websites are coming…", saving: "Saving…", ok: "Saved in your account", offline: "No internet_", setup: "Account not ready", big: "A file is too big", full: "This browser is full", bad: "Not saved online" };
+  const WORD = { coming: "Your websites are coming…", saving: "Saving…", ok: "Saved in your account", offline: "No internet_", setup: "Account not ready", big: "A file is too big", space: "Your account is full", full: "This browser is full", bad: "Not saved online" };
   const say_ = () => { const s = ACCOUNT.uid() && WORD[CLOUD.state]; $("meMore").textContent = s ? t(s) : ""; const more = $("copyOut").parentElement.querySelector("small"); more.dataset.t = ACCOUNT.uid() ? "Your websites are saved in your account. A copy is one more safety." : "Your websites are only in this browser. A copy protects them."; more.textContent = t(more.dataset.t); };
   addEventListener("cloudstate", () => { say_(); drawLog(); }); document.addEventListener("languagechange", say_); say_();
   addEventListener("cloud", (e) => {
@@ -466,7 +466,7 @@ $("copyFile").addEventListener("change", async () => {
   let n = 0;
   for (const s of copy.sites) try {
     const id = SITES.create(String(s.name).slice(0, 30), s.design, data.now), swap = (text) => text.replaceAll(`${s.id}/`, `${id}/`);
-    for (const [key, text] of Object.entries(s.files || {})) await SITES.putFile(swap(key), await (await fetch(text)).blob());
+    for (const [key, text] of Object.entries(s.files || {})) if (key.startsWith(`${s.id}/`) && /^data:/.test(text)) await SITES.putFile(swap(key), await (await fetch(text)).blob());
     if (s.body) SITES.save({ ...JSON.parse(swap(JSON.stringify(s.body))), id });
     for (const k of ["orders", "count", "visits", "stock", "seo"]) if (s.shop?.[k]) SHOPDATA.set(k, id, s.shop[k]);
     n++; await new Promise((ok) => setTimeout(ok, 3)); // two websites never have the same number

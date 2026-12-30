@@ -185,7 +185,7 @@ try { lang = localStorage.getItem("lang") || "en"; } catch {}
 if (!LANGS[lang]) lang = "en";
 
 // The face of a profile: its photo, or the drawing of a person, on its colour if it has one
-const faceHtml = (p = {}) => `<span class="pface${p.photo || p.hue ? " full" : ""}" style="${p.hue ? `--hue:${p.hue};` : ""}">${p.photo ? `<img src="${p.photo}" alt="">` : '<svg viewBox="152 100 396 396" aria-hidden="true"><circle cx="350" cy="213" r="90"/><path d="M182 475V457A106 106 0 0 1 288 351H412A106 106 0 0 1 518 457V475"/></svg>'}</span>`;
+const faceHtml = ({ photo, hue } = {}, p = { photo: /^(?:data:image\/(?:png|jpeg|webp|gif|avif);|blob:)[\w:;,/+=.%-]+$/.test(photo || "") ? photo : "", hue: /^[\w#%.,() -]+$/.test(hue || "") ? hue : "" }) => `<span class="pface${p.photo || p.hue ? " full" : ""}" style="${p.hue ? `--hue:${p.hue};` : ""}">${p.photo ? `<img src="${p.photo}" alt="">` : '<svg viewBox="152 100 396 396" aria-hidden="true"><circle cx="350" cy="213" r="90"/><path d="M182 475V457A106 106 0 0 1 288 351H412A106 106 0 0 1 518 457V475"/></svg>'}</span>`;
 // The letters in the circle of the profile
 const initials = (name) => { const w = name.trim().split(/\s+/); return ([...w[0]][0] + (w.length > 1 ? [...w[w.length - 1]][0] : "")).toUpperCase(); };
 

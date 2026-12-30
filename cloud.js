@@ -3,7 +3,7 @@
 // (table "kept" and private files "sites": supabase/setup.sql) and brings what was changed somewhere else.
 // localStorage "cloud": { uid, at (the last change received), sum: { key: [mark of the text, hour] }, files: { group: { file: [version, type, size] } }, have: { file: version }, dirty: { file: 1 }, gone: [ids] }
 Object.assign(WORDS, {
-  "Saving…": ["Enregistrement…", "جارٍ الحفظ…"], "Your websites are coming…": ["Vos sites arrivent…", "مواقعك في الطريق…"], "Saved in your account": ["Enregistré", "محفوظ في حسابك"], "No internet_": ["Hors ligne", "غير متصل"], "Account not ready": ["Compte pas encore prêt", "الحساب غير جاهز بعد"], "Not saved online": ["Pas enregistré en ligne", "غير محفوظ على الإنترنت"], "A file is too big": ["Un fichier est trop lourd", "أحد الملفات كبير جدًا"], "This browser is full": ["Navigateur plein", "المتصفح ممتلئ"],
+  "Saving…": ["Enregistrement…", "جارٍ الحفظ…"], "Your websites are coming…": ["Vos sites arrivent…", "مواقعك في الطريق…"], "Saved in your account": ["Enregistré", "محفوظ في حسابك"], "No internet_": ["Hors ligne", "غير متصل"], "Account not ready": ["Compte pas encore prêt", "الحساب غير جاهز بعد"], "Not saved online": ["Pas enregistré en ligne", "غير محفوظ على الإنترنت"], "A file is too big": ["Un fichier est trop lourd", "أحد الملفات كبير جدًا"], "Your account is full": ["Compte plein", "الحساب ممتلئ"], "This browser is full": ["Navigateur plein", "المتصفح ممتلئ"],
   "other device": ["autre appareil", "جهاز آخر"],
   "Your websites are saved in your account. A copy is one more safety.": ["Vos sites sont enregistrés dans votre compte. Une copie est une sécurité de plus.", "مواقعك محفوظة في حسابك. النسخة أمان إضافي."],
   "Some changes are not saved online yet. They stay in this browser and come back when you sign in here. Log out?": ["Certains changements ne sont pas encore enregistrés en ligne. Ils restent dans ce navigateur et reviennent quand vous vous reconnectez ici. Se déconnecter ?", "بعض التغييرات لم تُحفظ على الإنترنت بعد. تبقى في هذا المتصفح وتعود عند تسجيل الدخول هنا. تسجيل الخروج؟"],
@@ -32,6 +32,7 @@ const CLOUD = (() => {
     let j = {}; try { j = await r.json(); } catch {}
     const code = `${j.code || ""} ${j.error || ""} ${j.message || ""}`;
     if (/PGRST205|42P01|42501|Bucket not found/i.test(code)) throw failed("setup");
+    if (/account_full/.test(code) || (path.startsWith("/storage/") && method === "POST" && /row-level security/i.test(code))) throw failed("space");
     if (r.status === 413 || /too large|exceeded the maximum/i.test(code)) throw failed("big");
     throw Object.assign(failed("bad"), { status: r.status });
   }
@@ -124,11 +125,11 @@ const CLOUD = (() => {
   async function sendFiles(group, text) {
     const s = read(), known = s.files[group] || {}, keys = (await SITES.keys(group)).filter((k) => text.includes(k) && (!known[k] || s.dirty[k])); let big = false;
     for (const key of keys) {
-      const f = await localFile(key); if (!f) continue; const blob = f instanceof Blob ? f : new Blob([f]); if (blob.size > BIG) { big = true; continue; }
+      const f = await localFile(key); if (!f) continue; const blob = f instanceof Blob ? f : new Blob([f]); if (blob.size > BIG) { big ||= "big"; continue; }
       const v = Date.now().toString(36), old = known[key];
       edit((x) => { delete x.dirty[key]; });
       try { await call(`/storage/v1/object/sites/${where(s.uid, key, v)}`, { method: "POST", raw: true, body: blob, head: { "Content-Type": blob.type || "application/octet-stream", "Cache-Control": "max-age=31536000" } }); }
-      catch (e) { edit((x) => { x.dirty[key] = 1; }); if (e.kind === "big") { big = true; continue; } throw e; }
+      catch (e) { edit((x) => { x.dirty[key] = 1; }); if (e.kind === "big" || e.kind === "space") { big = big === "space" ? big : e.kind; continue; } throw e; }
       edit((x) => { (x.files[group] ??= {})[key] = [v, blob.type, blob.size]; x.have[key] = v; });
       if (old) (trash[group] ??= []).push(where(s.uid, key, old[0]));
     }
@@ -174,7 +175,7 @@ const CLOUD = (() => {
         await belong(uid); const first = !read().at;
         tell(first ? "coming" : waiting() ? "saving" : state || "ok");
         const changed = await pull(); if (changed.size || first) dispatchEvent(new CustomEvent("cloud", { detail: changed }));
-        if (waiting()) tell("saving"); const big = await push(); tell(big ? "big" : "ok");
+        if (waiting()) tell("saving"); const big = await push(); tell(big || "ok");
         prefetch();
       } catch (e) { if (!e.kind) console.error(e); tell(e.kind === "out" ? "" : e.kind || "bad"); if (e.kind !== "out") sync(e.kind === "offline" ? 20000 : 60000); }
     };

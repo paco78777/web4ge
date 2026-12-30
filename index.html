@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Only the files of Web4ge can run: a script hidden in a text, a name or a shared copy does nothing -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<script src="first.js" data-page="home"></script>
 <title data-t>Web4ge: create your own website</title>
 <link rel="icon" href="media/favicon.svg">
 <meta name="description" content="Create your own website or online shop with a template, code or drag and drop.">
@@ -13,8 +16,6 @@
 <link rel="stylesheet" href="style.css" media="not all" class="later">
 <link rel="stylesheet" href="dashboard.css" media="not all" class="later">
 <link rel="stylesheet" href="webboard.css" media="not all" class="later">
-<script>/* Refreshing while the dashboard is open keeps the dashboard */
-try{var entry=performance.getEntriesByType("navigation")[0];if(sessionStorage.getItem("inside")&&entry&&entry.type==="reload"){sessionStorage.setItem("again","1");location.replace("dashboard.html"+location.hash)}sessionStorage.removeItem("inside")}catch(e){}</script>
 <script src="lang.js"></script>
 </head>
 <body>
