@@ -367,7 +367,9 @@ function openOptions(open) {
 }
 $("me").addEventListener("click", () => openOptions($("options").hidden));
 // Logging out goes back to the welcome page. The websites stay on this computer
-if (typeof ACCOUNT !== "undefined" && ACCOUNT.now()) { $("logOut").hidden = false; $("logOut").title = ACCOUNT.now().email || ""; $("logOut").addEventListener("click", () => { ACCOUNT.out(); leaveTo("index.html"); }); }
+// Nobody is logged in when the dashboard was opened without the account page: the same button then goes to the login
+const drawLog = () => { const who = ACCOUNT.now(), word = $("logOut").querySelector("span"); word.dataset.t = who ? "Log out" : "Sign in"; word.textContent = t(word.dataset.t); $("logOut").title = who?.email || ""; $("logOut").hidden = false; };
+if (typeof ACCOUNT !== "undefined") { drawLog(); $("me").addEventListener("click", drawLog); $("logOut").addEventListener("click", async () => { const who = ACCOUNT.now(); if (who) { $("logOut").disabled = true; if (typeof CLOUD !== "undefined" && !(await CLOUD.leave((text) => confirm(text)))) { $("logOut").disabled = false; return; } ACCOUNT.out(); } leaveTo(who ? "index.html" : "index.html#login"); }); }
 document.addEventListener("click", (e) => { if (!e.target.closest(".me,.tongue")) openOptions(false); });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("options").hidden) { openOptions(false); $("me").focus(); }
@@ -425,6 +427,18 @@ all("select[data-pref]").forEach((select) => {
 document.addEventListener("languagechange", drawPrefs);
 document.addEventListener("DOMContentLoaded", drawPrefs); // once the choices are translated
 drawPrefs();
+// The websites follow the account (cloud.js): what was changed on another device shows here, and a word says if all is saved
+if (typeof CLOUD !== "undefined" && CLOUD.on) {
+  const WORD = { coming: "Your websites are coming…", saving: "Saving…", ok: "Saved in your account", offline: "No internet_", setup: "Account not ready", big: "A file is too big", full: "This browser is full", bad: "Not saved online" };
+  const say_ = () => { const s = ACCOUNT.uid() && WORD[CLOUD.state]; $("meMore").textContent = s ? t(s) : ""; const more = $("copyOut").parentElement.querySelector("small"); more.dataset.t = ACCOUNT.uid() ? "Your websites are saved in your account. A copy is one more safety." : "Your websites are only in this browser. A copy protects them."; more.textContent = t(more.dataset.t); };
+  addEventListener("cloudstate", () => { say_(); drawLog(); }); document.addEventListener("languagechange", say_); say_();
+  addEventListener("cloud", (e) => {
+    try { const saved = JSON.parse(localStorage.getItem("profiles")); if (saved?.people[saved.now]) data = saved; } catch {}
+    drawNames(); const here = place(); if (!here) return;
+    if (!SITES.list().some((s) => s.id === here.id)) location.hash = "";
+    else if (e.detail.has(here.id) && !document.querySelector("dialog[open]") && !document.activeElement?.matches("#board input,#board textarea,#board select")) { $("screen").dataset.id = ""; drawWeb(); }
+  });
+}
 // A copy of the websites in one file, with their photos, and back
 const toText = (blob) => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(blob); });
 $("copyOut").addEventListener("click", async () => {

@@ -19,7 +19,7 @@ const ACCOUNT = (() => {
     let r, j = {};
     try { r = await fetch(base + path, { method, headers: { apikey: K.key, "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body && JSON.stringify(body) }); } catch { throw new Error("No internet. Check your connection and try again."); }
     try { j = await r.json(); } catch {}
-    if (!r.ok) throw new Error(WHY[j.error_code] || (r.status === 429 ? "Too many tries. Wait a little." : "It didn’t work. Try again."));
+    if (!r.ok) throw Object.assign(new Error(WHY[j.error_code] || (r.status === 429 ? "Too many tries. Wait a little." : "It didn’t work. Try again.")), { status: r.status });
     return j;
   }
   // Keeps who is logged in. The name goes to the profile when that one has no name yet
@@ -35,6 +35,17 @@ const ACCOUNT = (() => {
   const here = () => (online ? location.href.split("#")[0] : undefined), back = () => (here() ? `?redirect_to=${encodeURIComponent(here())}` : "");
   return {
     on, now,
+    // Who it is, for the websites kept online (cloud.js). The pass lasts one hour, then a new one is asked
+    uid() { const a = on && now(); if (!a?.token) return ""; try { return JSON.parse(atob(a.token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub || ""; } catch { return ""; } },
+    async token() {
+      const good = () => { const a = on && now(); return a?.token && a.until > Date.now() + 60000 ? a.token : ""; }; if (good()) return good(); if (!on || !now()?.again) return "";
+      const renew = async () => {
+        if (good()) return good(); const a = now(); if (!a?.again) return "";
+        try { const j = await ask("token?grant_type=refresh_token", { refresh_token: a.again }); keep(a.name, a.email, j); return j.access_token; }
+        catch (e) { if (e.status !== 400 && e.status !== 401 && e.status !== 403) throw e; if (now()?.again !== a.again) return good(); try { localStorage.removeItem("account"); } catch {} return ""; } // the account has to log in again
+      };
+      return navigator.locks ? navigator.locks.request("web4ge-token", renew) : renew();
+    },
     async create(name, email, password) {
       if (!on) return keep(name, email);
       const j = await ask(`signup${back()}`, { email, password, data: { name } });

@@ -43,7 +43,7 @@
       document.body.append(s);
     });
     // The canvas only leaves once the real W is drawn under it
-    run("sites.js").then(() => Promise.all(["towns.js", "shopdata.js", "seo.js", "webboard.js", "domain.js", "dashboard.js", "welcome.js"].map(run))).then(() => translatePage()).then(() => // again: some words come with these files
+    run("sites.js").then(() => Promise.all(["towns.js", "shopdata.js", "cloud.js", "seo.js", "webboard.js", "domain.js", "dashboard.js", "welcome.js"].map(run))).then(() => translatePage()).then(() => // again: some words come with these files
       requestAnimationFrame(() => requestAnimationFrame(() => canvas.remove())));
   }
 
