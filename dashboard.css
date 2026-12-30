@@ -90,6 +90,9 @@ html:has(.app){overflow:hidden} /* the page never scrolls, only its middle: no s
 .built h1{min-height:42px;padding:0 48px;font-size:clamp(22px,2vw,32px);line-height:42px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .store iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;opacity:0;transition:opacity .45s ease}
 .store iframe.ready{opacity:1}
+/* The picture of a template is seen at once, until its store is really drawn: never a white page */
+.wait_{position:absolute;inset:0;z-index:4;overflow:hidden;background:var(--paper);pointer-events:none}.wait_ img{display:block;width:100%;height:auto}.wait_::after{content:"";position:absolute;left:0;top:0;width:34%;height:3px;background:#F08A45;animation:wait_ 1.3s ease-in-out infinite}@keyframes wait_{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+.wait_.gone_{opacity:0;transition:opacity .4s ease}
 #store iframe:not(.shown,.going){visibility:hidden}#store iframe.shown{z-index:2}
 #main:has(.gallery.open:not([hidden]),.built:not([hidden])){padding:0 clamp(18px,1.800vw,34px);overflow:hidden;align-items:stretch}
 /* Back: only the head of an arrow, always at the same place under the logo */
@@ -201,7 +204,7 @@ html:has(.app){overflow:hidden} /* the page never scrolls, only its middle: no s
 .webs button{background:none;border:0;text-align:start}
 .new{display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 10px;font-size:15px;border-radius:9px}
 .webs h2{margin:20px 10px 6px;font-size:13px;font-weight:400;color:var(--soft)}
-.webs ul{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.webs ul{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:0;padding:0;list-style:none}
 .line_{position:relative;border-radius:9px}
 .web_{display:flex;align-items:center;gap:8px;width:100%;height:40px;padding:0 10px;font-size:15px;border-radius:9px}
 .web_ .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

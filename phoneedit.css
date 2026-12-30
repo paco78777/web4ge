@@ -32,3 +32,5 @@
 .prow>.pfkinds_{padding:4px 14px 14px}.pfset_{display:grid;gap:8px}.pfbad_{color:#B3261E}
 .pfset_ select,.pfset_ input{width:100%;height:38px;padding:0 10px;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:inherit;font-size:14px}
 @media (max-width:699px){.pfset_ select,.pfset_ input{height:42px;font-size:16px}}
+/* The WhatsApp button, over the page */
+.mfloats_{position:sticky;top:0;left:0;z-index:6;width:100%;height:0;pointer-events:none}body:not(.mini_on) .mfloats_{display:none}.mfloats_>.it{position:absolute;width:max-content;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}.mfloats_>.it *{pointer-events:none;animation:none!important}.mfloats_ .held_{outline:2px solid #E8602C;outline-offset:3px}

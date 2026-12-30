@@ -4,7 +4,6 @@
 // localStorage "cloud": { uid, at (the last change received), sum: { key: [mark of the text, hour] }, files: { group: { file: [version, type, size] } }, have: { file: version }, dirty: { file: 1 }, gone: [ids] }
 Object.assign(WORDS, {
   "Saving…": ["Enregistrement…", "جارٍ الحفظ…"], "Your websites are coming…": ["Vos sites arrivent…", "مواقعك في الطريق…"], "Saved in your account": ["Enregistré", "محفوظ في حسابك"], "No internet_": ["Hors ligne", "غير متصل"], "Account not ready": ["Compte pas encore prêt", "الحساب غير جاهز بعد"], "Not saved online": ["Pas enregistré en ligne", "غير محفوظ على الإنترنت"], "A file is too big": ["Un fichier est trop lourd", "أحد الملفات كبير جدًا"], "Your account is full": ["Compte plein", "الحساب ممتلئ"], "This browser is full": ["Navigateur plein", "المتصفح ممتلئ"],
-  "other device": ["autre appareil", "جهاز آخر"],
   "Your websites are saved in your account. A copy is one more safety.": ["Vos sites sont enregistrés dans votre compte. Une copie est une sécurité de plus.", "مواقعك محفوظة في حسابك. النسخة أمان إضافي."],
   "Some changes are not saved online yet. They stay in this browser and come back when you sign in here. Log out?": ["Certains changements ne sont pas encore enregistrés en ligne. Ils restent dans ce navigateur et reviennent quand vous vous reconnectez ici. Se déconnecter ?", "بعض التغييرات لم تُحفظ على الإنترنت بعد. تبقى في هذا المتصفح وتعود عند تسجيل الدخول هنا. تسجيل الخروج؟"],
 });
@@ -74,12 +73,25 @@ const CLOUD = (() => {
     } catch {}
     return here;
   }
-  // A website changed on two devices: the one of this device stays, the other one is added next to it
-  async function twin(id, text, meta) {
-    const s = read(), name = SITES.list().find((x) => x.id === id), m = meta || name || {}; let n = Date.now(); while (SITES.list().some((x) => x.id === n.toString(36))) n++; const to = n.toString(36), files = s.files[id] || {};
-    for (const key of Object.keys(files)) if (text.includes(key)) { const f = await fetchFile(key, files[key]).catch(() => null) || (await localFile(key)); if (f) await putFile.call(SITES, key.replace(`${id}/`, `${to}/`), f); }
-    const body = { ...JSON.parse(text.replaceAll(`${id}/`, `${to}/`)), id: to }; body.name = `${String(m.name || body.name).slice(0, 30)} (${t("other device")})`;
-    put(`site-${to}`, JSON.stringify(body)); put(`meta-${to}`, JSON.stringify({ ...m, id: to, name: body.name, design: m.design || body.design, profile: m.profile || 0 }));
+  // A website changed on two devices stays one website: both changes are kept. o: what the two had before, a: here, b: there
+  // Only when the very same thing (one colour, one text) was changed on both does the last one win
+  const same = (x, y) => x === y || JSON.stringify(x) === JSON.stringify(y), thing = (x) => x && typeof x === "object" && !Array.isArray(x), named = (l) => Array.isArray(l) && l.every((x) => thing(x) && x.id !== undefined);
+  function merge(o, a, b) {
+    if (same(a, b) || same(b, o)) return a; if (same(a, o)) return b;
+    if (named(a) && named(b)) {
+      const O = new Map((named(o) ? o : []).map((x) => [x.id, x])), A = new Map(a.map((x) => [x.id, x])), B = new Map(b.map((x) => [x.id, x])), out = [];
+      for (const x of a) { const y = B.get(x.id); if (y) out.push(merge(O.get(x.id), x, y)); else if (!O.has(x.id) || !same(O.get(x.id), x)) out.push(x); } // not there: new here, or deleted there
+      b.forEach((y, i) => { if (A.has(y.id) || (O.has(y.id) && same(O.get(y.id), y))) return; const before = b.slice(0, i).reverse().find((z) => out.some((x) => x.id === z.id)); out.splice(before ? out.findIndex((x) => x.id === before.id) + 1 : 0, 0, y); }); return out;
+    }
+    if (thing(a) && thing(b)) { const out = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const v = merge(thing(o) ? o[k] : undefined, a[k], b[k]); if (v !== undefined) out[k] = v; } return out; }
+    return a === undefined ? b : a;
+  }
+  // The last text that all the devices have, for merge()
+  const baseKey = (id) => `~base/${id}`, setBase = (id, text) => putFile.call(SITES, baseKey(id), text).catch(() => {}), getBase = async (id) => { try { return JSON.parse(await localFile(baseKey(id))); } catch { return undefined; } };
+  // Before, a second website "(other device)" was made. When it is the same as the first one, it goes away
+  function untwin() {
+    const end = /\s*\((?:autre appareil|other device|جهاز آخر)\)$/, list = SITES.list(), plain = (id) => { try { const { name, now, ...x } = JSON.parse(get(`site-${id}`)); return JSON.stringify(x).replaceAll(id, "#"); } catch { return ""; } };
+    for (const s of list) if (end.test(s.name)) { const first = list.find((x) => x.id !== s.id && !end.test(x.name) && x.name.startsWith(s.name.replace(end, "").slice(0, 20))); if (first && plain(s.id) && plain(s.id) === plain(first.id)) SITES.remove(s.id); }
   }
 
   // ---- Coming in ----
@@ -89,10 +101,9 @@ const CLOUD = (() => {
     const from = s.at ? new Date(Date.parse(s.at) - 15000).toISOString() : "";
     for (let at = 0, list; ; at += 100) { list = await (await call(`/rest/v1/kept?select=key,value,gone,changed&order=changed.asc,key.asc&limit=100&offset=${at}${from ? `&changed=gt.${encodeURIComponent(from)}` : ""}`)).json(); rows.push(...list); if (list.length < 100) break; }
     const news = rows.filter((r) => s.sum[r.key]?.[1] !== r.changed); if (!rows.length) return changed;
-    const metas = Object.fromEntries(news.filter((r) => r.key.startsWith("meta-") && !r.gone).map((r) => [r.key.slice(5), JSON.parse(r.value)]));
     // The files first, then the websites, then their place in the list
     const rank = (k) => (k.startsWith("files-") ? 0 : k.startsWith("meta-") ? 2 : 1); news.sort((a, b) => rank(a.key) - rank(b.key));
-    const here = local(), open = editing();
+    const here = local(), open = editing(); let later = false;
     for (const r of news) {
       const id = r.key.slice(r.key.indexOf("-") + 1), had = here[r.key], sum = s.sum[r.key], dirty = had !== undefined && sum?.[0] !== mark(had);
       if (r.gone) {
@@ -104,14 +115,18 @@ const CLOUD = (() => {
       if (had === r.value) { edit((x) => { x.sum[r.key] = [mark(had), r.changed]; }); continue; }
       let text = r.value, sum_ = mark(r.value);
       if (dirty) {
-        if (r.key.startsWith("site-")) { await twin(id, r.value, metas[id]); changed.add(id); edit((x) => { x.sum[r.key] = ["", r.changed]; }); continue; }
-        text = both(r.key, had, r.value);
+        text = r.key.startsWith("site-") ? "" : both(r.key, had, r.value);
+      }
+      if (r.key.startsWith("site-")) {
+        const live = open === id && typeof OPEN !== "undefined" ? OPEN : null; if (live?.busy()) { later = true; continue; } // somebody is writing: it waits for the next turn
+        const now = live ? live.text() : had; text = now === undefined || sum?.[0] === mark(now) ? r.value : JSON.stringify(merge(await getBase(id), JSON.parse(now), JSON.parse(r.value)));
+        await setBase(id, r.value); put(r.key, text); if (live && text !== now) live.take(text); changed.add(id); edit((x) => { x.sum[r.key] = [sum_, r.changed]; });
+        if (open === id && !live && text !== had) { stop(); location.reload(); return changed; } continue;
       }
       if (text !== had) { put(r.key, text); changed.add(ALONE.includes(r.key) ? r.key : id); }
       edit((x) => { x.sum[r.key] = [sum_, r.changed]; });
-      if (open && r.key === `site-${open}` && text !== had) { stop(); location.reload(); return changed; } // the page open here is the old one
     }
-    edit((x) => { x.at = rows.reduce((m, r) => (r.changed > m ? r.changed : m), x.at); });
+    if (!later) edit((x) => { x.at = rows.reduce((m, r) => (r.changed > m ? r.changed : m), x.at); });
     // A website never points to a profile that does not exist
     const people = json("profiles", null)?.people?.length || 1, list = SITES.list(); if (list.some((x) => !(x.profile < people))) { SITES.write(list.map((x) => (x.profile < people ? x : { ...x, profile: 0 }))); }
     return changed;
@@ -155,8 +170,10 @@ const CLOUD = (() => {
     const keys = Object.keys(now).filter((k) => s.sum[k]?.[0] !== mark(now[k])).sort((a, b) => a.startsWith("meta-") - b.startsWith("meta-"));
     for (let i = 0; i < keys.length; ) {
       const part = []; let size = 0; while (i < keys.length && part.length < 40 && (!part.length || size + now[keys[i]].length < 500000)) { size += now[keys[i]].length; part.push(keys[i++]); }
+      const pages = part.filter((k) => k.startsWith("site-")); if (pages.length) { const seen = await (await call(`/rest/v1/kept?select=key,changed&key=in.(${pages.join(",")})`)).json(); if (seen.some((r) => read().sum[r.key]?.[1] !== r.changed)) throw failed("again"); } // it has just changed somewhere else: first in, then out
       const back = await upsert(part.map((k) => ({ owner: s.uid, key: k, value: now[k], gone: false })));
       edit((x) => { for (const r of back) x.sum[r.key] = [mark(now[r.key]), r.changed]; });
+      for (const k of pages) await setBase(k.slice(5), now[k]);
     }
     return big;
   }
@@ -174,10 +191,10 @@ const CLOUD = (() => {
       try {
         await belong(uid); const first = !read().at;
         tell(first ? "coming" : waiting() ? "saving" : state || "ok");
-        const changed = await pull(); if (changed.size || first) dispatchEvent(new CustomEvent("cloud", { detail: changed }));
+        const changed = await pull(); if (!first && !editing()) untwin(); if (changed.size || first) dispatchEvent(new CustomEvent("cloud", { detail: changed }));
         if (waiting()) tell("saving"); const big = await push(); tell(big || "ok");
         prefetch();
-      } catch (e) { if (!e.kind) console.error(e); tell(e.kind === "out" ? "" : e.kind || "bad"); if (e.kind !== "out") sync(e.kind === "offline" ? 20000 : 60000); }
+      } catch (e) { if (e.kind === "again") return void sync(300); if (!e.kind) console.error(e); tell(e.kind === "out" ? "" : e.kind || "bad"); if (e.kind !== "out") sync(e.kind === "offline" ? 20000 : 60000); }
     };
     running = (navigator.locks ? navigator.locks.request("web4ge-sync", { ifAvailable: true }, turn) : turn()).finally(() => { running = null; if (again) { again = false; sync(1500); } });
     return running;
@@ -200,7 +217,7 @@ const CLOUD = (() => {
     if (waiting()) await Promise.race([sync(), new Promise((ok) => setTimeout(ok, 8000))]);
     const s = read(); if (state !== "ok" || waiting()) { if (!(await sure(t("Some changes are not saved online yet. They stay in this browser and come back when you sign in here. Log out?")))) return false; await aside(s.uid); return true; }
     const ids = SITES.list().map((x) => x.id); quiet = true; try { ours().forEach((k) => L.removeItem(k)); } finally { quiet = false; }
-    try { const f = await SITES.files("readwrite"); for (const g of [...ids, "customs"]) f.delete(IDBKeyRange.bound(`${g}/`, `${g}/~`)); } catch {}
+    try { const f = await SITES.files("readwrite"); for (const g of [...ids, "customs"]) f.delete(IDBKeyRange.bound(`${g}/`, `${g}/~`)); ids.forEach((g) => f.delete(baseKey(g))); } catch {}
     return true;
   }
 
@@ -227,7 +244,7 @@ const CLOUD = (() => {
       const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { set.call(this, k, v); if (this === L) soon(String(k)); };
       addEventListener("storage", (e) => { if (e.key) soon(e.key); }); // the same website in another window
       document.addEventListener("visibilitychange", () => { if (document.hidden) { if (read() && ACCOUNT.uid() && waiting()) sync(); } else sync(); });
-      addEventListener("online", () => sync()); setInterval(() => { if (!document.hidden) sync(); }, 45000);
+      addEventListener("online", () => sync()); setInterval(() => { if (!document.hidden) sync(); }, editing() ? 10000 : 30000);
       setTimeout(() => sync(), 0);
     }
   }

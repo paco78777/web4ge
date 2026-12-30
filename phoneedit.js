@@ -13,13 +13,13 @@ Object.assign(ENGLISH_, { "Save_": "Save" });
   const box_ = () => hold.getBoundingClientRect(), num = (v) => Math.round(v * 100) / 100;
   const pageItem = (i) => items().find((p) => p.id === i);
   Object.assign(MINI, {
-    node: (i) => mini?.querySelector(`.it[data-id="${CSS.escape(i)}"]`) || null,
+    node: (i) => [mini, floats].map((e) => e?.querySelector(`.it[data-id="${CSS.escape(i)}"]`)).find(Boolean) || null,
     get z() { return z; },
     soon() { if (!MINI.on || timer) return; timer = setTimeout(MINI.draw, Math.max(30, 140 - (performance.now() - last))); },
     size() { if (!MINI.on || !mini) return; z = desk.clientWidth / PHONE; mini.style.transform = `scale(${z})`; hold.style.width = `${desk.clientWidth}px`; hold.style.height = `${high * z}px`; },
     sync() { // phone or computer version
       const on = wanted(); document.body.classList.toggle("mini_on", on); buttons(); if (on === MINI.on) { if (on && page_ !== page().id) MINI.draw(); return; }
-      MINI.on = on; if (on) { MINI.draw(); desk.scrollLeft = 0; } else { mini?.remove(); mini = null; clearTimeout(timer); timer = 0; setZoom(); }
+      MINI.on = on; if (on) { MINI.draw(); desk.scrollLeft = 0; } else { mini?.remove(); mini = null; floats.replaceChildren(); clearTimeout(timer); timer = 0; setZoom(); }
     },
     draw() {
       clearTimeout(timer); timer = 0; if (!MINI.on) return; if (editing || writing || fly || drag) { timer = setTimeout(MINI.draw, 250); return; }
@@ -27,17 +27,18 @@ Object.assign(ENGLISH_, { "Save_": "Save" });
       const body_ = phonePage(q, el, (p) => { const e = drawPart(p), own = pageItem(p.id); e.k_ = own?.size ? p.size / own.size : 1; return e; }); high = Math.round(body_ + SIGN); el.append(signLine(q, body_, true)); el.querySelectorAll("img").forEach((i) => { i.decoding = "sync"; });
       el.style.background = q.bg; el.style.height = `${high}px`; const w = q.wall && wallLayer({ long: high > 2200, ...q.wall }); if (w) el.append(w);
       if (!shownIn(q).length) { const b = word(t("Add a section"), () => openSections(), "dark"); el.append(make("div", { className: "mempty_" }, make("p", { textContent: t("This page is empty") }), b)); }
-      if (page_ !== q.id) desk.scrollTop = 0; page_ = q.id; MINI.size(); const top = desk.scrollTop; el.style.visibility = ""; old?.remove(); desk.scrollTop = top; last = performance.now(); drawOver(); const id = chosen[0]; if (id && old && !old.querySelector(`.it[data-id="${CSS.escape(id)}"]`)) aboveBox($("pop"));
+      if (page_ !== q.id) desk.scrollTop = 0; page_ = q.id; MINI.size(); const top = desk.scrollTop; el.style.visibility = ""; old?.remove(); desk.scrollTop = top; drawFloat(); last = performance.now(); drawOver(); const id = chosen[0]; if (id && old && !old.querySelector(`.it[data-id="${CSS.escape(id)}"]`)) aboveBox($("pop"));
     },
     over() { // the frames, around what is seen
-      const a = box_(), list = parts(); mini?.querySelectorAll(".held_").forEach((e) => e.classList.remove("held_"));
+      const a = box_(), list = parts(); [mini, floats].forEach((x) => x?.querySelectorAll(".held_").forEach((e) => e.classList.remove("held_")));
       over.replaceChildren(...list.map((p) => {
-        const n = MINI.node(p.id); if (!n) return ""; n.classList.add("held_"); const r = n.getBoundingClientRect(), f = make("div", { className: `frame${p.lock ? " locked" : ""}${editing === p.id ? " writing" : ""}` });
+        const n = MINI.node(p.id); if (!n) return ""; n.classList.add("held_"); if (isFloat(p)) return ""; const r = n.getBoundingClientRect(), f = make("div", { className: `frame${p.lock ? " locked" : ""}${editing === p.id ? " writing" : ""}` });
         f.style.cssText = `left:${r.left - a.left}px;top:${r.top - a.top}px;width:${r.width}px;height:${r.height}px`;
         if (list.length === 1 && !p.lock && !inner) { const b = make("i", { className: "grip mgrip_" }); b.addEventListener("pointerdown", (e) => bigger(e, p, n)); f.append(b); }
         return f;
       }));
       const seen = innerNode(); if (seen && inner.look === undefined) { const r = seen.getBoundingClientRect(), f = make("div", { className: "frame thin" }); f.style.cssText = `left:${r.left - a.left - 4}px;top:${r.top - a.top - 2}px;width:${r.width + 8}px;height:${r.height + 4}px`; over.append(f); }
+      requestAnimationFrame(() => putFloat(items().find((p) => isFloat(p) && !p.hide)));
     },
     // Where a point of the screen is on the computer version: next to the same neighbour
     point(e) {
@@ -47,10 +48,24 @@ Object.assign(ENGLISH_, { "Save_": "Save" });
     },
     middle() { const d = desk.getBoundingClientRect(), p = MINI.point({ clientX: d.left + d.width / 2, clientY: d.top + d.height / 2 }); return { x: WIDE / 2, y: Math.max(20, Math.min(p.y, Math.max(20, page().h - 40))) }; },
     show(list) { const n = list.map((p) => MINI.node(p.id)).find(Boolean); if (n) n.scrollIntoView({ block: "center", behavior: "smooth" }); },
-    move: down, bar: phoneBlock, hidden: hiddenBlock,
+    move: down, bar: (p) => (isFloat(p) ? "" : phoneBlock(p)), float: () => { const p = parts()[0]; if (!isFloat(p)) return false; putFloat(p); return true; }, hidden: hiddenBlock,
   });
+  // The WhatsApp button stays on the screen while the page goes down, as in the preview: it is over the page, and it can be pulled anywhere
+  const floats = make("div", { className: "mfloats_", id: "mfloats" }); desk.prepend(floats);
+  const isFloat = (p) => p?.k === "tool" && p.tl === "wa" && p.at !== "page", floatHigh = () => { const pop = $("pop"); return Math.max(120, (!pop.hidden && isFloat(parts()[0]) ? pop.getBoundingClientRect().top - desk.getBoundingClientRect().top - 8 : desk.clientHeight)); };
+  function putFloat(p) { const e = floats.firstElementChild; if (!e || !p) return; const [x, y] = waAt(p), W = desk.clientWidth, H = floatHigh(); e.style.left = `${x * (W - e.offsetWidth)}px`; e.style.top = `${y * (H - e.offsetHeight)}px`; e.firstElementChild.classList.toggle("wa_right", x > 0.5); e.firstElementChild.classList.toggle("wa_left", x <= 0.5); }
+  function drawFloat() {
+    const own = items().find((p) => isFloat(p) && !p.hide), p = own || site.pages.filter((g) => g.role !== "studio").flatMap((g) => g.items).find((x) => isFloat(x) && !x.hide); if (!p) return void floats.replaceChildren();
+    const f = waFace(p), e = make("div", { className: "it" }, f); f.classList.add("wa_float"); Object.assign(f.style, { position: "relative", inset: "auto", translate: "none" }); needFont(p.f2); f.style.fontFamily = family(p.f2); if (own) e.dataset.id = p.id; else e.style.pointerEvents = "none"; floats.replaceChildren(e); putFloat(p);
+  }
+  function pullFloat(e, p) {
+    const n = MINI.node(p.id), r = n.getBoundingClientRect(), d = desk.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, to = (v) => Math.max(0, Math.min(1, v || 0)); fly = p.id; $("pop").hidden = true;
+    const go = (m) => { p.fx = to((m.clientX - dx - d.left) / Math.max(1, desk.clientWidth - r.width)); p.fy = to((m.clientY - dy - d.top) / Math.max(1, desk.clientHeight - r.height)); putFloat(p); };
+    const stop = () => { for (const [k, f] of [["pointermove", go], ["pointerup", stop], ["pointercancel", stop]]) removeEventListener(k, f); fly = null; p.x = Math.round(p.fx * (WIDE - p.w)); const o = nodeOf(p.id); if (o) place(o, p); popShut = true; keep(); MINI.draw(); };
+    addEventListener("pointermove", go); addEventListener("pointerup", stop); addEventListener("pointercancel", stop);
+  }
   const flat = () => [...(mini?.querySelectorAll(":scope>.it") || [])].map((n) => ({ n, p: pageItem(n.dataset.id), x: n.offsetLeft, y: n.offsetTop, w: n.offsetWidth, h: n.offsetHeight })).filter((n) => n.p);
-  const shownIn = (q) => q.items.filter((p) => !p.hide && !p.mob?.hide && !p.hdr && (p.k !== "slot" || emptyPlace(q, p)));
+  const shownIn = (q) => q.items.filter((p) => !p.hide && !isFloat(p) && !p.mob?.hide && !p.hdr && (p.k !== "slot" || emptyPlace(q, p)));
 
   // ----- With a finger: a tap chooses, pulling scrolls. What is chosen is pulled at once, the rest after a long press -----
   function down(e) {
@@ -72,7 +87,7 @@ Object.assign(ENGLISH_, { "Save_": "Save" });
   desk.addEventListener("contextmenu", (e) => { if (MINI.on) e.preventDefault(); });
 
   function pull(e, id) {
-    const n = MINI.node(id), ids = []; if (!n) return; (function all(x) { ids.push(x.dataset.id); x.kids_?.forEach((i) => { const k = MINI.node(i); if (k) all(k); }); })(n);
+    if (isFloat(pageItem(id))) return pullFloat(e, pageItem(id)); const n = MINI.node(id), ids = []; if (!n) return; (function all(x) { ids.push(x.dataset.id); x.kids_?.forEach((i) => { const k = MINI.node(i); if (k) all(k); }); })(n);
     const from = ids.map((i) => ({ i, e: MINI.node(i), m: { ...pageItem(i)?.mob } })), x0 = e.clientX, y0 = e.clientY, top = desk.scrollTop, left = n.offsetLeft, w = n.offsetWidth; let now = null, at = { clientX: x0, clientY: y0 }, frame = 0;
     fly = id; $("pop").hidden = true; over.replaceChildren(); n.classList.add("mfly_"); if (!n.kids_?.length) n.style.zIndex = 900;
     const line = make("div", { className: "mline_", hidden: true }); over.append(line);

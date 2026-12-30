@@ -268,6 +268,15 @@ site.products ??= []; newOff = site.off || [];
   chosen = chosen.filter(get);
   drawPage(); drawTabs(); drawSide(); store();
 }
+// The same website is open on another device: its changes come in here, without closing anything (cloud.js)
+const OPEN = {
+  busy: () => Boolean(editing || writing || drag || document.querySelector("dialog[open],.fix_") || document.activeElement?.matches("#side input,#side textarea,#pop input,#pop textarea")),
+  text: () => { keep(); return JSON.stringify(site); },
+  take(text) {
+    site = JSON.parse(text); site.products ??= []; newOff = site.off || []; if (!site.pages[site.now]) site.now = 0; steps.splice(at + 1, steps.length, JSON.stringify(site)); at = steps.length - 1;
+    chosen = chosen.filter(get); inner = null; $("pop").dataset.key = ""; const top = desk.scrollTop; drawPage(); drawTabs(); drawSide(); desk.scrollTop = top; store();
+  },
+};
 document.addEventListener("visibilitychange", () => document.hidden && remember());
 addEventListener("pagehide", () => { if (editing) readText(); keep(); write(); remember(); });
 
@@ -980,7 +989,7 @@ function target() {
 const hexOf = (c) => `#${(c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
 let pageAt = null; // where the empty page was clicked
 // On a phone the settings are at the bottom: the page goes up when they are over what was chosen
-function aboveBox(pop) { requestAnimationFrame(() => { const r = (innerNode() || (chosen[0] && seenNode(chosen[0])))?.getBoundingClientRect(), d = desk.getBoundingClientRect(), low = pop.getBoundingClientRect().top - 14, high = d.top + 14; if (!r || pop.hidden || !r.height) return; const by = r.height > low - high ? (r.top > high && r.top < low - 90 && r.bottom < low ? 0 : r.top - high) : r.bottom > low ? r.bottom - low : r.top < high ? r.top - high : 0; if (Math.abs(by) > 4) desk.scrollBy({ top: by, behavior: "smooth" }); }); }
+function aboveBox(pop) { requestAnimationFrame(() => { if (MINI.on && MINI.float()) return; const r = (innerNode() || (chosen[0] && seenNode(chosen[0])))?.getBoundingClientRect(), d = desk.getBoundingClientRect(), low = pop.getBoundingClientRect().top - 14, high = d.top + 14; if (!r || pop.hidden || !r.height) return; const by = r.height > low - high ? (r.top > high && r.top < low - 90 && r.bottom < low ? 0 : r.top - high) : r.bottom > low ? r.bottom - low : r.top < high ? r.top - high : 0; if (Math.abs(by) > 4) desk.scrollBy({ top: by, behavior: "smooth" }); }); }
 function drawPop() {
   const pop = $("pop"), list = parts();
   if (!drag && list.length) { art.querySelectorAll(".menu_.open_").forEach((e) => { if (list.length !== 1 || e.dataset.id !== chosen[0]) { e.classList.remove("open_"); e.style.zIndex = e.dataset.z || ""; } }); if (list.length === 1 && list[0].menu) { const e = nodeOf(list[0].id); e.classList.add("open_"); e.style.zIndex = 990; } } // the list is seen while it is changed
@@ -1360,7 +1369,7 @@ function withThem(list) {
   if (!p.sec || p.r || !(p.k === "box" ? wide || (p.w > 200 && p.h > 90) : wide && ["slot", "image", "video"].includes(p.k)) || p.h < 90) return list;
   return [p, ...all.filter((q, i) => q !== p && q.sec === p.sec && !q.lock && (i > at_ || (wide && q.w >= 1000)) && q.x + q.w / 2 >= p.x && q.x + q.w / 2 <= p.x + p.w && q.y + q.h / 2 >= p.y && q.y + q.h / 2 <= p.y + p.h)];
 }
-const under = (e) => document.elementsFromPoint(e.clientX, e.clientY).map((n) => n.closest?.("#art .it,#mini .it")?.dataset.id).filter((i, k, l) => i && l.indexOf(i) === k && !get(i)?.lock);
+const under = (e) => document.elementsFromPoint(e.clientX, e.clientY).map((n) => n.closest?.("#art .it,#mini .it,#mfloats .it")?.dataset.id).filter((i, k, l) => i && l.indexOf(i) === k && !get(i)?.lock);
 desk.addEventListener("pointerdown", (e) => {
   if (e.button || e.target.closest(".quick")) return;
   if (writing) { if (writing.e.contains(e.target)) return; stopWriting(); }
@@ -2534,7 +2543,11 @@ try { before = only ? null : JSON.parse(sessionStorage.getItem(`view-${id}`) || 
 if (before) openMain = before.main;
 function comeBack() {
   if (only && !example) phoneMover();
-  if (only) return openShow(startPage ? Number(startPage) : Math.max(site.pages.findIndex((q) => q.role === "home"), 0));
+  if (only) {
+    openShow(startPage ? Number(startPage) : Math.max(site.pages.findIndex((q) => q.role === "home"), 0));
+    if (example && parent !== window) { const pics = [...document.querySelectorAll("#show img")].filter((e) => e.getBoundingClientRect().top < innerHeight).slice(0, 16); Promise.race([Promise.all(pics.map((e) => e.decode().catch(() => {}))), new Promise((ok) => setTimeout(ok, 2500))]).then(() => requestAnimationFrame(() => parent.postMessage("webforge:drawn", "*"))); } // the page of the templates takes its picture away
+    return;
+  }
   if (!before) return;
   if (before.zoom) { fitted = false; setZoom(before.zoom); }
   desk.scrollTop = before.top * zoom; desk.scrollLeft = before.left; $("side").scrollTop = before.side;

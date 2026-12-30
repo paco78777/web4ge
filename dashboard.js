@@ -296,7 +296,7 @@ function fill(box, design, name = "", extra = "") {
   page.title = name || design.querySelector("b").textContent;
   const which = design.dataset.design; // the first two are pages of their own, the others are drawn by the editor
   page.src = SHOPS_[which] ? `collection/shops/${SHOPS_[which]}/index.html` : ["badhabit", "runway"].includes(which) ? `templates/${which}/index.html?name=${encodeURIComponent(name)}&lang=${lang}${extra}` : `editor.html?demo=${which}&name=${encodeURIComponent(name)}`;
-  page.done = new Promise((done) => page.addEventListener("load", () => { page.classList.add("ready"); done(); }, { once: true }));
+  page.done = new Promise((done) => { const on = () => { removeEventListener("message", told); page.classList.add("ready"); done(); }, told = (e) => { if (e.source === page.contentWindow && e.data === "webforge:drawn") on(); }; addEventListener("message", told); page.addEventListener("load", on, { once: true }); }); // it is drawn, or all of it has arrived
   box.append(page);
   return page;
 }
@@ -309,6 +309,12 @@ function prepare(design) {
   if (!stores.has(design)) stores.set(design, fill($("store"), design, "", "&still"));
   return stores.get(design);
 }
+// While it loads, its picture is there (on a slow phone it can take several seconds)
+function waitFor(design, page) {
+  $("store").querySelectorAll(".wait_").forEach((e) => e.remove()); if (page.classList.contains("ready")) return false;
+  const box = document.createElement("div"), img = new Image(), name = design.dataset.design; box.className = "wait_"; img.alt = ""; img.src = `media/templates/${name}-long.webp?34`; img.onerror = () => { img.onerror = null; img.src = design.querySelector(".shot img")?.src || ""; }; box.append(img); $("store").append(box);
+  page.done.then(() => setTimeout(() => { box.classList.add("gone_"); setTimeout(() => box.remove(), 450); }, 120)); return true;
+}
 // One after the other, the one in the middle first
 async function prepareAll() {
   for (const d of [chosen, designs[0]].filter((d, i, l) => l.indexOf(d) === i)) await prepare(d).done; // the others load when they are opened
@@ -319,13 +325,12 @@ async function openStore(design) {
     if (design === chosen) return;
     chosen = design;
     designs.forEach((d) => d.classList.toggle("chosen", d === design));
-    const page = prepare(design);
-    await Promise.race([page.done, new Promise((done) => setTimeout(done, 1500))]);
+    const page = prepare(design), late = waitFor(design, page);
     const old = [...stores.values()].find((s) => s.classList.contains("shown"));
     if (chosen !== design || old === page) return;
     stores.forEach((s) => { if (s !== old && s !== page) s.classList.remove("shown", "going"); });
     page.classList.add("shown"); page.classList.remove("going"); old?.classList.remove("shown"); setTimeout(() => chosen === design && page.done.then(() => showAll(page)), old && !still() ? 780 : 0);
-    if (still() || !old) return;
+    if (still() || !old || late) return;
     // The new store comes from the side where its picture is, over the old one that steps back
     const way_ = [...designs].indexOf(design) > [...designs].findIndex((d) => stores.get(d) === old) ? 1 : -1, move = { duration: 780, easing: "cubic-bezier(.3,.75,.1,1)" };
     old.classList.add("going");
@@ -335,9 +340,7 @@ async function openStore(design) {
   }
   clearTimeout(waiting); tour(null);
   chosen = design;
-  const page = prepare(design), mine = ++turnNumber;
-  await Promise.race([page.done, new Promise((done) => setTimeout(done, 1500))]);
-  if (mine !== turnNumber || isOpen()) return;
+  const page = prepare(design); ++turnNumber; waitFor(design, page);
   stores.forEach((s) => s.classList.toggle("shown", s === page));
   glide(() => {
     designs.forEach((d) => d.classList.toggle("chosen", d === design));
