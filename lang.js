@@ -2,6 +2,7 @@
 // The site is written in English. To change a translation, edit the French or Arabic text here.
 const LANGS = { ar: "العربية", fr: "Français", en: "English" };
 const WORDS = {
+  "Privacy": ["Confidentialité", "الخصوصية"], "Terms": ["Conditions", "الشروط"],
   // Welcome page
   "Web4ge: create your own website": ["Web4ge : créez votre site web", "Web4ge: أنشئ موقعك"],
   "Menu": ["Menu", "القائمة"],
