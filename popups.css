@@ -30,7 +30,7 @@
 .quick.org_ .pblock_>.fpop{position:static;width:100%;max-height:260px;margin:0;translate:none;box-shadow:none;border:1px solid var(--ink);border-radius:0;box-sizing:border-box;overflow:auto}
 /* an element of a part, moved alone */
 .loose_{overflow:visible!important}.org_ .piecebar_{display:grid;gap:10px}.frame .mover_{position:absolute;left:-13px;top:-34px;display:grid;place-items:center;width:26px;height:26px;background:var(--paper);border:1px solid var(--ink);pointer-events:auto;cursor:move;touch-action:none}.frame .mover_:hover{background:#FFD8B5}.mover_ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#art .mv_{position:relative}#art .mv_:is(.c_big,.c_rest,.shotrow_,.big_plate,.s_head,.s_front,.s_side,.s_foot,.s_hint,.s_modes,.s_door,.s_told){position:absolute}.mv_{z-index:5}
+:is(#art,#mini) .mv_{position:relative}:is(#art,#mini) .mv_:is(.c_big,.c_rest,.shotrow_,.big_plate,.s_head,.s_front,.s_side,.s_foot,.s_hint,.s_modes,.s_door,.s_told){position:absolute}.mv_{z-index:5}
 /* photos that change place */
 .pull_{cursor:grab;touch-action:none}.pull_ .photo_{cursor:grab}.lifted_{opacity:.35}.here_ :is(img,.hole){outline:2px solid #15181a;outline-offset:1px;background:#FFD8B5!important}.tileghost_{position:fixed;left:0;top:0;z-index:3000;margin:-34px 0 0 -34px;object-fit:contain;background:#fff;border:1px solid #15181a;box-shadow:0 8px 24px rgb(0 0 0/.25);pointer-events:none;opacity:.95}
 .quick.org_ .many_ .plus1_ .hole,.plus1_ .hole{border:1px solid var(--ink)!important;background:none}.plus1_:hover .hole{background:#FFD8B5!important;color:#15181a}.side .trio .photo_ .hole{border:1px dashed var(--soft);border-radius:0;background:none;box-sizing:border-box}.side .trio .photo_ img{border-radius:0}
@@ -39,7 +39,7 @@
 .ceach_{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ceach_ label{display:flex;align-items:center;gap:8px;min-width:0}.ceach_ i{flex:none;width:12px;height:12px;box-sizing:border-box;border:0 solid currentColor}.ceach_ .ce0_ i{border-width:1.5px 0 0 1.5px;border-top-left-radius:7px}.ceach_ .ce1_ i{border-width:1.5px 1.5px 0 0;border-top-right-radius:7px}.ceach_ .ce3_ i{border-width:0 0 1.5px 1.5px;border-bottom-left-radius:7px}.ceach_ .ce2_ i{border-width:0 1.5px 1.5px 0;border-bottom-right-radius:7px}.ceach_ input{flex:1;width:0;min-width:0;height:30px;box-sizing:border-box;padding:0 6px;text-align:center;font:inherit;background:none;color:inherit;border:1px solid var(--ink);border-radius:0}
 .cornerbar_ .cshapes_ button{border-radius:0!important;width:auto;min-width:0}.cornerbar_ .cshapes_ button>i{display:block!important;flex:none;width:22px!important;height:18px!important;border:1.5px solid currentColor!important;background:none}
 .org_ .cornerbar_ .ceach_ input{border:1px solid var(--ink)!important;border-radius:0!important}
-.thx_.loose_:not([style*="z-index: 880"]){overflow:hidden!important}#art .thx_.loose_,#show .thx_.loose_{overflow:hidden!important}
+.thx_.loose_:not([style*="z-index: 880"]){overflow:hidden!important}:is(#art,#mini) .thx_.loose_,#show .thx_.loose_{overflow:hidden!important}
 .quick.org_ .pshut_{width:30px;height:30px;margin-inline-start:6px;border:1px solid var(--ink);border-radius:0}.quick.org_ .pshut_:hover{background:#FFD8B5;color:#15181a}.org_ .pacts_{align-items:center}
 .cmore_>summary{height:30px;display:flex;align-items:center;font-size:13px;cursor:pointer;color:var(--soft)}.cmore_>summary:hover{color:var(--ink)}.cmore_[open]{display:grid;gap:8px}
 

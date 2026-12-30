@@ -84,6 +84,6 @@ function groupPull(e, l, b, hx, hy) {
 let cutTimer = 0;
 function cutMarks() {
   const want = new Set(photos().filter(({ o }) => o.want && !unable).map(({ o }) => known_[o.key] || o.key)), seen = new Set();
-  if (want.size) art.querySelectorAll("img").forEach((m) => { if (!want.has(m.currentSrc || m.src) && !want.has(m.src)) return; const home = m.parentElement; seen.add(home); if (home.querySelector(":scope>.cutload_")) return; const i = make("i", { className: "cutload_", title: t("Removing the background…") }, make("b")); if (getComputedStyle(home).position === "static") home.style.position = "relative"; home.append(i); });
-  art.querySelectorAll(".cutload_").forEach((i) => { if (!seen.has(i.parentElement)) i.remove(); }); clearTimeout(cutTimer); if (want.size) cutTimer = setTimeout(cutMarks, 350);
+  if (want.size) $("hold").querySelectorAll("img").forEach((m) => { if (!want.has(m.currentSrc || m.src) && !want.has(m.src)) return; const home = m.parentElement; seen.add(home); if (home.querySelector(":scope>.cutload_")) return; const i = make("i", { className: "cutload_", title: t("Removing the background…") }, make("b")); if (getComputedStyle(home).position === "static") home.style.position = "relative"; home.append(i); });
+  $("hold").querySelectorAll(".cutload_").forEach((i) => { if (!seen.has(i.parentElement)) i.remove(); }); clearTimeout(cutTimer); if (want.size) cutTimer = setTimeout(cutMarks, 350);
 }

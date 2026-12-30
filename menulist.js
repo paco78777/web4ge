@@ -12,7 +12,7 @@ function menuBox(p) { // in the popup and in the side bar
 }
 function menuOff(p) { delete p.menu; menuChanged(p); keep(); refresh(); }
 function menuOn(p) { p.menu = [{ name: t("SM_men"), go: "" }, { name: t("SM_women"), go: "" }]; p.mid = newId(); menuIds(p.menu); redraw(p); keep(); refresh(); }
-const menuNode = (i) => nodeOf(i.id)?.querySelector(`[data-mi="${i.mi}"]`) || null;
+const menuNode = (i) => seenNode(i.id)?.querySelector(`[data-mi="${i.mi}"]`) || null;
 function menuBar(p) { // one thing of the list, in its popup
   const f = menuLine(p, inner.mi); if (!f) return null; return make("div", { className: "smbar_" }, make("div", { className: "smone_" }, sideFields("one", [f.list, f.l], menuHost(p))), make("div", { className: "smacts_" }, word(t("ML_all"), () => { inner = null; refresh(); }, "splus_"), word(t("Delete"), () => menuRemove(), "splus_")));
 }

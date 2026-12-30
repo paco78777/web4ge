@@ -88,5 +88,5 @@ function bgFields(p) {
 let pageBusy = false, pageFrom_ = [0, 0]; // something was selected, or open, when the mouse went down: this click only closes it
 function pagePop(pop) {
   const x = iconButton("shut", t("Close"), () => { pageAt = null; pop.hidden = true; }); x.classList.add("pshut_"); const was = pop.classList.contains("bgpop_") ? pop.scrollTop : 0;
-  pop.classList.add("org_", "bgpop_"); pop.replaceChildren(make("header", { className: "phead_" }, make("strong", { textContent: t("Background of the page_") }), make("div", { className: "pacts_" }, x)), make("section", { className: "pblock_" }, ...bgFields())); pop.hidden = false; pop.scrollTop = was;
+  pop.classList.add("org_", "bgpop_"); pop.replaceChildren(make("header", { className: "phead_" }, make("strong", { textContent: t("Background of the page_") }), make("div", { className: "pacts_" }, x)), make("section", { className: "pblock_" }, ...bgFields(), MINI.on ? MINI.hidden() : "")); pop.hidden = false; pop.scrollTop = was;
 }

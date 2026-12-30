@@ -59,7 +59,7 @@ const ACCOUNT = (() => {
     async google() {
       if (!on) throw new Error("This part will work once the accounts are connected."); if (!online) throw new Error("Google only works on the online website, not from the folder.");
       if ((await ask("settings", null, null, "GET")).external?.google === false) throw new Error("Google is not switched on yet. Use your email.");
-      location.href = `${base}authorize?provider=google&redirect_to=${encodeURIComponent(here())}`;
+      location.href = `${base}authorize?provider=google&prompt=select_account&redirect_to=${encodeURIComponent(here())}`;
     },
     // Coming back from Google or from a link in an email: the address holds the answer
     async returned() {

@@ -62,7 +62,7 @@ function layerRows() {
     return make("div", { className: "lay_more" }, named, list.length ? slide(t("Opacity"), Math.round((list[0].o ?? 1) * 100), 0, 100, 1, (v) => { list.forEach((p) => { p.o = v / 100; const e = nodeOf(p.id); if (e) place(e, p); }); document.querySelectorAll(".quick .see_ input").forEach((x) => { x.value = v; }); keepSoon(); }) : null, make("div", { className: "pbtns_" }, step("One step up", i - 1, i === 0), step("One step down", i + 1, i === last), step("Over everything", 0, i === 0), step("Under everything", last, i === last), ...others.filter(Boolean)));
   };
   const click = (el, f) => { el.lay_click = f; };
-  const go = (list) => { const y1 = Math.min(...list.map((p) => p.y)) * zoom, y2 = Math.max(...list.map((p) => p.y + p.h)) * zoom; if (y2 < desk.scrollTop + 40 || y1 > desk.scrollTop + desk.clientHeight - 40) desk.scrollTo({ top: Math.max(0, y1 - 120), behavior: "smooth" }); };
+  const go = (list) => { if (MINI.on) return MINI.show(list); const y1 = Math.min(...list.map((p) => p.y)) * zoom, y2 = Math.max(...list.map((p) => p.y + p.h)) * zoom; if (y2 < desk.scrollTop + 40 || y1 > desk.scrollTop + desk.clientHeight - 40) desk.scrollTo({ top: Math.max(0, y1 - 120), behavior: "smooth" }); };
   const line = (top, on, id, cls = "") => { const el = make("div", { className: `lay_${on ? " lay_on" : ""}${cls}` }, top); el.dataset.lay = id; return el; }, grab = () => make("span", { className: "lay_dots", title: t("Pull to move"), innerHTML: DOTS6 });
   const lit = (top, list) => { top.addEventListener("pointerenter", () => list.forEach((p) => nodeOf(p.id)?.classList.add("lit"))); top.addEventListener("pointerleave", () => list.forEach((p) => nodeOf(p.id)?.classList.remove("lit"))); };
   const thing = (p, i, all, child) => {

@@ -1,0 +1,34 @@
+/* ---------- The phone version in the editor (phoneedit.js) and the ready order forms (orderforms.js) ---------- */
+.mduo_{display:inline-flex}.mduo_ .icon{border-bottom:2px solid transparent;border-radius:0;color:var(--soft)}.mduo_ [aria-pressed=true]{border-color:#F08A45;color:var(--ink);background:none!important}
+@media (max-width:699px){
+  /* The page of the editor itself never moves: only what is in it */
+  html,body{overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0;width:100%}
+  .desk{overscroll-behavior:contain}.dock{touch-action:pan-x;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-inline:4px}.dock button{touch-action:pan-x;flex:0 0 76px}
+  .sheet_,.quick.org_{overscroll-behavior:contain;touch-action:pan-y}
+  .hold{margin-bottom:calc(46dvh + 40px)}
+  .bar .zoom{margin-inline-end:-42px}
+  .grip::after{inset:-18px}
+}
+.mini_on #art{position:absolute;inset:0 auto auto 0;height:0!important;opacity:0;pointer-events:none;overflow:hidden}
+.mini_on .hold{margin-top:0;margin-inline:0;overflow-x:clip}.mini_on .desk{padding:0;overflow-x:hidden}
+.mini_on .zoom :is(#less,#more,#fit){display:none}.mini_on .hover_{display:none!important}
+.mini_{position:absolute;top:0;left:0;width:390px;transform-origin:0 0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mini_ .it,.mini_ .it *{touch-action:pan-y}.mini_ .held_,.mini_ .held_ *{touch-action:none!important}.mini_ [contenteditable=true],.mini_ [contenteditable=plaintext-only]{user-select:text;-webkit-user-select:text;touch-action:auto!important}
+.mfly_{filter:drop-shadow(0 8px 14px rgb(16 35 31/.28))}.mline_{position:absolute;top:0;bottom:0;width:1px;background:#E8602C}
+.grip.mgrip_{left:100%;top:100%;width:18px;height:18px;margin:-9px;border-radius:50%;cursor:nwse-resize}
+.mempty_{position:absolute;inset:120px 20px auto;display:grid;justify-items:center;gap:16px;text-align:center;font:500 17px/1.4 Arial,sans-serif;color:#5b6764}.mempty_ button{pointer-events:auto;min-height:44px;padding:0 20px;background:#15181a;color:#fff;font-size:15px}
+.mbar_ .prow_{flex-wrap:wrap}.mbar_ .pstep_>span{min-width:46px;text-align:center;font-size:13px}.mbar_ :disabled{opacity:.4}
+.askname_ label{display:block;padding:18px 0 26px}.askname_ label span{display:block;font-size:13px;color:var(--soft)}.askname_ input{width:100%;height:42px;padding:0;border:0;border-bottom:1.500px solid var(--ink);border-radius:0;background:none;color:inherit;font-size:17px;outline:0}.askname_ input:focus{border-color:#F08A45;box-shadow:0 1px 0 #F08A45}.askname_ .dark{background:var(--ink)!important;color:var(--paper)!important}
+/* The forms */
+.payform_{box-sizing:border-box;padding:30px 32px 30px;color:var(--ink);font-family:var(--f2);font-size:calc(16px*var(--s,1));text-align:start}
+.payform_ h3{margin:0 0 18px;font-family:var(--f1);font-size:1.700em;font-weight:500;line-height:1.15}
+.payform_.payform_ .ofm_one{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;margin-bottom:12px}.payform_.payform_ .ofm_pic{width:64px;height:72px;overflow:hidden;background:rgb(120 130 126/.12)}.payform_.payform_ .ofm_pic :is(img,.hole){width:100%;height:100%;object-fit:contain}.payform_.payform_ .ofm_pic .hole *{display:none}
+.payform_.payform_ .ofm_one strong{display:block;font-weight:600;line-height:1.25}.payform_.payform_ .ofm_one select{width:100%;height:34px;padding:0;border:0;border-bottom:1px solid currentColor;border-radius:0;background:none;color:inherit;font:inherit;font-weight:600}.payform_.payform_ .ofm_price{display:block;margin-top:5px;opacity:.75}
+.payform_.payform_ .many_of button{min-height:0}.payform_ .order .pair{align-items:start}
+.payform_.payform_ .ofm_ask{padding-top:20px!important;text-align:start!important;font-weight:600}.payform_.payform_ .ofm_ways{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.payform_.payform_ .ofm_ways button{min-height:46px;padding:6px 8px;border:1px solid var(--ink);background:none;color:inherit;font:inherit;font-size:.92em;line-height:1.2}.payform_.payform_ .ofm_ways [aria-checked=true]{background:var(--ink);color:#fff}
+.payform_.payform_ .order .add{display:block;width:100%;min-height:52px;margin-top:22px;border:0;background:var(--ink);color:#fff;font-size:1.05em;text-decoration:none}
+.payform_.payform_ .ofm_note{line-height:1.4}.tiny .payform_.payform_{padding:26px 18px;font-size:16px}.tiny .payform_.payform_ .order :is(input,select){font-size:16px;height:44px}
+.pfkinds_{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 0}.pfkind_{display:grid;justify-items:center;align-content:start;gap:6px;padding:8px 4px;border:1px solid var(--edge);background:var(--paper);color:var(--ink);font-size:12px;line-height:1.25;text-align:center;touch-action:manipulation}.pfkind_ svg{width:100%!important;height:auto!important;max-width:84px;fill:none;stroke:currentColor;stroke-width:1.500}.pfkind_ .pfb{stroke:var(--line)}.pfkind_ .pfk{fill:#F08A45;stroke:none}.pfkind_:hover,.pfkind_[aria-pressed=true]{background:#FFD8B5;color:#15181a}
+.prow>.pfkinds_{padding:4px 14px 14px}.pfset_{display:grid;gap:8px}.pfbad_{color:#B3261E}
+.pfset_ select,.pfset_ input{width:100%;height:38px;padding:0 10px;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:inherit;font-size:14px}
+@media (max-width:699px){.pfset_ select,.pfset_ input{height:42px;font-size:16px}}

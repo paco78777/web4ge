@@ -238,7 +238,7 @@ function ground_() {
   site.pages.forEach((g) => { const low = g.items.filter((p) => p.zero); if (!low.length || low.every((p, i) => g.items[i] === p)) return; g.items = [...low, ...g.items.filter((p) => !p.zero)]; if (g === page()) g.items.forEach((p) => { const e = nodeOf(p.id); if (e) art.append(e); }); });
 }
 function keep() { // after a change
-  clearTimeout(keeping); ground_();
+  clearTimeout(keeping); ground_(); MINI.soon();
   const now = JSON.stringify(site);
   if (now === steps[at]) return;
   steps.splice(at + 1, steps.length, now);
@@ -246,7 +246,7 @@ function keep() { // after a change
   at = steps.length - 1;
   drawSign(); store();
 }
-const keepSoon = () => { clearTimeout(keeping); keeping = setTimeout(keep, 450); };
+const keepSoon = () => { MINI.soon(); clearTimeout(keeping); keeping = setTimeout(keep, 450); };
 function store() {
   clearTimeout(saving); if (page()?.role === "studio" && typeof autoStudio === "function") autoStudio();
   saving = setTimeout(write, 350); clearTimeout(polishing); polishing = setTimeout(polish, 500);
@@ -487,6 +487,7 @@ const hsl = (h, s, l) => { const a = s * Math.min(l, 1 - l), f = (n) => { const 
 const photoOf = (m) => ({ key: m.key, raw: m.raw, cut: m.cut, clear: m.clear, tint: m.tint, fine: m.fine, from: m.fine ? m.from : undefined, ratio: Math.round(m.ratio * 1000) / 1000 });
 // Photos put before these improvements are made ready too, quietly
 async function improve() {
+  if (isPhone()) return; // too heavy for a phone
   const old = []; let some = false;
   site.pages.forEach((g) => g.items.forEach((p) => { p.looks?.forEach((l) => l.photo?.key && old.push([l.photo, true, true, l])); if (p.k === "image" && p.key) old.push([p, false, false]); }));
   site.products.forEach((q) => [q.front, q.back, q.side, ...(q.more || [])].forEach((s) => s?.key && old.push([s, true, false])));
@@ -727,6 +728,8 @@ const usedFonts = (p) => [...(p.html || "").matchAll(/font-family:\s*(?:&quot;|"
 const art = $("art"), over = $("over"), desk = $("desk");
 let openRow = null, openRows = new Set(["outfit", "smlook", "smlinks", "mlist", "icback"]), openProductRow = null; // what is unfolded in the side bar
 const nodeOf = (i) => art.querySelector(`[data-id="${i}"]`);
+// On a phone the page that is seen is the phone version (phoneedit.js); #art is under it
+const MINI = { on: false, soon() {}, sync() {}, size() {} }, seenNode = (i) => (MINI.on ? MINI.node(i) : nodeOf(i));
 let zoom = 1, fitted = true, chosen = [], editing = null, tab = "add";
 // "Powered by Web4ge": one fixed line on the right of the bottom of every page, on the colour that is there. It is not a part: nobody can move it or remove it
 const SIGN = 56, HEX = /^#[0-9a-f]{6}$/i, lightIs_ = (c) => [0.3, 0.59, 0.11].reduce((n, k, i) => n + (parseInt(c.slice(1 + i * 2, 3 + i * 2), 16) * k) / 255, 0);
@@ -756,7 +759,7 @@ function drawPage() {
   editing = null;
   art.style.background = page().bg;
   art.replaceChildren(...items().map((p) => drawPart(p))); drawWall();
-  measure(); drawSign();
+  measure(); drawSign(); MINI.soon();
 }
 const redrawAll = (kind) => { const top = desk.scrollTop; items().filter((p) => (kind ? kind(p) : LIVE[p.k])).forEach(redraw); desk.scrollTop = top; drawOver(); };
 function drawWall() { art.querySelector(":scope>.wall_")?.remove(); const w = wallLayer({ long: page().h > 2200, ...page().wall }); if (w && page().wall) art.append(w); }
@@ -798,7 +801,7 @@ function setZoom(z) {
   const long_ = page().h + signRoom(page()); art.style.height = `${long_}px`; art.querySelector(":scope>.sign_")?.replaceWith(signLine(page()));
   $("hold").style.width = `${WIDE * zoom}px`;
   $("hold").style.height = `${long_ * zoom}px`;
-  $("fit").textContent = `${Math.round(zoom * 100)}%`;
+  $("fit").textContent = `${Math.round(zoom * 100)}%`; MINI.size();
   drawOver();
 }
 let small_ = isPhone(); addEventListener("resize", () => { if (small_ !== isPhone()) { small_ = !small_; $("pop").dataset.key = ""; drawSide(); } setZoom(); });
@@ -831,6 +834,7 @@ function drawOver() {
   sideBoard(); document.body.classList.toggle("ml_on", chosen.length === 1 && Boolean(get(chosen[0])?.menu?.length));
   stack_();
   art.querySelectorAll(".held_").forEach((e) => e.classList.remove("held_")); parts().forEach((p) => p.h * zoom < desk.clientHeight * 0.8 && nodeOf(p.id)?.classList.add("held_"));
+  if (MINI.on) { MINI.over(); return drawPop(); }
   over.replaceChildren(...parts().map((p) => {
     const f = make("div", { className: `frame${p.lock ? " locked" : ""}${editing === p.id ? " writing" : ""}` });
     f.style.cssText = `left:${p.x * zoom}px;top:${p.y * zoom}px;width:${p.w * zoom}px;height:${p.h * zoom}px;rotate:${p.r}deg`;
@@ -863,15 +867,15 @@ function drawOver() {
 }
 // ---------- What is clicked inside a living part: a text, a model, a product ----------
 let inner = null; // { id, tx, ts } a text, { id, look } a model, { id, product, photo } a product
-const innerNode = () => { const e = inner && nodeOf(inner.id); return !e ? null : inner.shot !== undefined ? e.holder_?.[inner.shot] || null : inner.bit ? e.querySelector(`[data-bit="${inner.bit}"]`) : inner.leaf ? e.querySelector(`[data-leaf="${inner.leaf}"]`) : inner.side ? smNode(inner.side) : inner.mi ? menuNode(inner) : inner.piece ? pieceNode(inner) : inner.arrow ? e.querySelector(arrowOf().at) : inner.tx ? e.querySelector(`[data-tx="${CSS.escape(inner.tx)}"]`) : inner.pic !== undefined ? e.querySelector(`.hot[data-pic="${inner.pic}"]`) : inner.product ? e.querySelector(`.hot[data-product="${inner.product}"]${inner.photo ? `[data-photo="${inner.photo}"]` : ""}`) : inner.look !== undefined ? e.querySelector(`.model[data-look="${inner.look}"]`) : null; };
+const innerNode = () => { const e = inner && seenNode(inner.id); return !e ? null : inner.shot !== undefined ? e.holder_?.[inner.shot] || null : inner.bit ? e.querySelector(`[data-bit="${inner.bit}"]`) : inner.leaf ? e.querySelector(`[data-leaf="${inner.leaf}"]`) : inner.side ? smNode(inner.side) : inner.mi ? menuNode(inner) : inner.piece ? pieceNode(inner) : inner.arrow ? e.querySelector(arrowOf().at) : inner.tx ? e.querySelector(`[data-tx="${CSS.escape(inner.tx)}"]`) : inner.pic !== undefined ? e.querySelector(`.hot[data-pic="${inner.pic}"]`) : inner.product ? e.querySelector(`.hot[data-product="${inner.product}"]${inner.photo ? `[data-photo="${inner.photo}"]` : ""}`) : inner.look !== undefined ? e.querySelector(`.model[data-look="${inner.look}"]`) : null; };
 function findIn(e) { // (the big words of the other models are there too, but they are not seen)
-  for (const n of document.elementsFromPoint(e.clientX, e.clientY)) { if (!n.closest?.("#art")) continue; const x = n.closest("[data-tx]"), h = n.closest(".hot"); if (x && !(Number(x.closest(".word")?.style.opacity ?? 1) < 0.5)) return { text: x }; if (x) continue; if (h) { const m = h.matches(".model") && h.querySelector(".sharp"); if (m && !solidAt(m, e)) continue; return { hot: h }; } }
+  for (const n of document.elementsFromPoint(e.clientX, e.clientY)) { if (!n.closest?.("#art,#mini")) continue; const x = n.closest("[data-tx]"), h = n.closest(".hot"); if (x && !(Number(x.closest(".word")?.style.opacity ?? 1) < 0.5)) return { text: x }; if (x) continue; if (h) { const m = h.matches(".model") && h.querySelector(".sharp"); if (m && !solidAt(m, e)) continue; return { hot: h }; } }
   return {};
 }
 function touch(p, e) { touchIn(p, e); const x = LOOSE_[paintsOf(p)] && !inner?.arrow && pieceUnder(e); if (x && x.p === p && !(p.k === "grid")) { inner = { ...(inner?.id === p.id ? inner : { id: p.id }), piece: x.key }; $("pop").dataset.key = ""; drawOver(); drawSide(); } }
 function touchIn(p, e) {
   if (BOOK.isBook(p) && BOOK.touched(p, e)) return;
-  const { text, hot: spot } = findIn(e), part = nodeOf(p.id)?.living, d = spot?.dataset;
+  const { text, hot: spot } = findIn(e), part = seenNode(p.id)?.living, d = spot?.dataset;
   inner = null;
   if (text) inner = { id: p.id, tx: text.dataset.tx, ts: text.dataset.ts };
   else if (d?.look !== undefined) { part.near(Number(d.look)); state[p.id] = Number(d.look); inner = { id: p.id, look: Number(d.look) }; }
@@ -918,7 +922,7 @@ const refresh = () => { $("pop").dataset.key = ""; drawOver(); drawSide(); };
 // The arrow of the rope: it is chosen and pulled alone
 // Two arrows can be moved: the one of the rope, and the one to go back on the page of a product
 const arrowOf = () => (inner?.arrow === "back" ? { k: "bk", at: ".leave", look: backLook, s: 26, min: 14, max: 120, t: 1.5, on: "leave" } : { k: "arr", at: ".ropearrow_", look: arrowLook, s: 158, min: 40, max: 500, t: 2.2, on: "arrow" });
-function arrowUnder(e) { const list = document.elementsFromPoint(e.clientX, e.clientY), first = list.find((n) => n.closest?.("#art .it")), a = first?.closest(".ropearrow_") || [...art.querySelectorAll(".it .leave")].find((n) => { const r = n.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }); return a && !get(a.closest(".it").dataset.id)?.lock ? a : null; }
+function arrowUnder(e) { const list = document.elementsFromPoint(e.clientX, e.clientY), first = list.find((n) => n.closest?.("#art .it,#mini .it")), a = first?.closest(".ropearrow_") || [...art.querySelectorAll(".it .leave")].find((n) => { const r = n.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }); return a && !get(a.closest(".it").dataset.id)?.lock ? a : null; }
 function pullArrow(e, a) {
   if (editing) stopEdit(); document.activeElement?.blur?.(); const p = get(a.closest(".it").dataset.id); chosen = [p.id]; inner = { id: p.id, arrow: a.matches(".leave") ? "back" : 1 }; refresh();
   const from = point(e), A = arrowOf(), o = { x: 0, y: 0, ...p[A.k] }, node = innerNode(), b = node.getBoundingClientRect(), box = nodeOf(p.id).getBoundingClientRect(); let moved = false;
@@ -976,15 +980,15 @@ function target() {
 const hexOf = (c) => `#${(c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
 let pageAt = null; // where the empty page was clicked
 // On a phone the settings are at the bottom: the page goes up when they are over what was chosen
-function aboveBox(pop) { requestAnimationFrame(() => { const r = innerNode()?.getBoundingClientRect(), d = desk.getBoundingClientRect(), low = pop.getBoundingClientRect().top - 14; if (!r || pop.hidden || !r.height) return; const by = r.bottom > low ? Math.min(r.bottom - low, r.top - d.top - 14) : 0; if (by > 4) desk.scrollBy({ top: by, behavior: "smooth" }); }); }
+function aboveBox(pop) { requestAnimationFrame(() => { const r = (innerNode() || (chosen[0] && seenNode(chosen[0])))?.getBoundingClientRect(), d = desk.getBoundingClientRect(), low = pop.getBoundingClientRect().top - 14, high = d.top + 14; if (!r || pop.hidden || !r.height) return; const by = r.height > low - high ? (r.top > high && r.top < low - 90 && r.bottom < low ? 0 : r.top - high) : r.bottom > low ? r.bottom - low : r.top < high ? r.top - high : 0; if (Math.abs(by) > 4) desk.scrollBy({ top: by, behavior: "smooth" }); }); }
 function drawPop() {
   const pop = $("pop"), list = parts();
   if (!drag && list.length) { art.querySelectorAll(".menu_.open_").forEach((e) => { if (list.length !== 1 || e.dataset.id !== chosen[0]) { e.classList.remove("open_"); e.style.zIndex = e.dataset.z || ""; } }); if (list.length === 1 && list[0].menu) { const e = nodeOf(list[0].id); e.classList.add("open_"); e.style.zIndex = 990; } } // the list is seen while it is changed
   if (list.length && (popShut || (press_?.desk && (press_.moved || pop.dataset.of !== chosen.join())))) { pop.hidden = true; return; }
   pop.dataset.of = chosen.join();
-  if (!drag && !list.length && pageAt && !isPhone()) { // a click on the empty page: its colour
+  if (!drag && !list.length && pageAt) { // a click on the empty page: its colour
     if (pop.dataset.key !== "page") { pop.dataset.key = "page"; pagePop(pop); }
-    pop.hidden = false; pop.classList.remove("up"); pop.style.left = `${clamp(pageAt[0] + 10, 4, art.offsetWidth * zoom - pop.offsetWidth - 8)}px`; pop.style.top = `${pageAt[1] + 10}px`; { const b = pop.getBoundingClientRect(), low = b.bottom - innerHeight + 12, side_ = b.right - innerWidth + 24; if (low > 0) pop.style.top = `${pageAt[1] + 10 - Math.min(low, b.top - 66)}px`; if (side_ > 0) pop.style.left = `${parseFloat(pop.style.left) - side_}px`; } return;
+    pop.hidden = false; if (isPhone()) { pop.style.cssText = ""; return void pop.classList.add("up"); } pop.classList.remove("up"); pop.style.left = `${clamp(pageAt[0] + 10, 4, art.offsetWidth * zoom - pop.offsetWidth - 8)}px`; pop.style.top = `${pageAt[1] + 10}px`; { const b = pop.getBoundingClientRect(), low = b.bottom - innerHeight + 12, side_ = b.right - innerWidth + 24; if (low > 0) pop.style.top = `${pageAt[1] + 10 - Math.min(low, b.top - 66)}px`; if (side_ > 0) pop.style.left = `${parseFloat(pop.style.left) - side_}px`; } return;
   }
   pop.classList.remove("bgpop_"); if (drag || !list.length) { pop.hidden = true; if (!list.length) pop.dataset.key = ""; return; }
   if (roundOpen && (!roundPart(list) || list[0].id !== roundOpen || inner)) roundOpen = null;
@@ -993,7 +997,7 @@ function drawPop() {
   const held_ = popHold?.of === chosen.join() && popMore !== "menu" && !roundOpen && Number.isFinite(popHold.left) ? popHold : null, down_ = held_ ? pop.scrollTop : 0;
   const fresh_ = pop.dataset.key !== key; if (fresh_) { pop.dataset.key = key; const made_ = choiceBars(list, [placeBar(list), ...popup(list), buttonColours(list), iconColours(list), cornerBar(list), borderBar(list), opacityBar(list)]), neat = !bgOpen; pop.classList.toggle("org_", neat); pop.replaceChildren(...(neat ? orderPopup(list, made_) : made_.filter(Boolean))); const same = everyBar(list); if (same) neat && pop.firstChild ? pop.firstChild.after(same) : pop.append(same); }
   pop.hidden = false; if (held_ && down_) pop.scrollTop = down_;
-  if (isPhone()) { pop.style.cssText = ""; pop.classList.add("up"); if (fresh_) { pop.scrollTop = 0; aboveBox(pop); } return; } // on a phone it sits at the bottom (editor.css)
+  if (isPhone()) { pop.style.cssText = ""; pop.classList.add("up"); if (fresh_) { if (MINI.on && list.length === 1 && !roundOpen) pop.append(MINI.bar(list[0])); pop.scrollTop = 0; aboveBox(pop); } return; } // on a phone it sits at the bottom (editor.css)
   const n = roundOpen ? nodeOf(roundOpen)?.querySelector(".f_disc.f_words") : smBurger() && board ? board : list.length === 1 && list[0].menu && !editing ? nodeOf(list[0].id)?.querySelector(".sub_>div") : innerNode(), a = art.getBoundingClientRect(), r = n?.getBoundingClientRect();
   const x1 = r ? r.left - a.left : Math.min(...list.map((p) => p.x)) * zoom, y1 = r ? r.top - a.top : Math.min(...list.map((p) => p.y)) * zoom, x2 = r ? r.right - a.left : Math.max(...list.map((p) => p.x + p.w)) * zoom, y2 = r ? r.bottom - a.top : Math.max(...list.map((p) => p.y + p.h)) * zoom;
   const h = pop.offsetHeight, w = pop.offsetWidth, topEdge = desk.scrollTop - $("hold").offsetTop, seen = topEdge + desk.clientHeight, y = y1 - h - 14 > topEdge ? y1 - h - 14 : y2 + h + 20 < seen ? y2 + 14 : topEdge + 14;
@@ -1321,7 +1325,7 @@ function stopWriting() {
 
 // ---------- Moving, resizing, turning ----------
 let drag = null;
-const point = (e) => { const r = art.getBoundingClientRect(); return { x: (e.clientX - r.left) / zoom, y: (e.clientY - r.top) / zoom }; };
+const point = (e) => { if (MINI.on) return MINI.point(e); const r = art.getBoundingClientRect(); return { x: (e.clientX - r.left) / zoom, y: (e.clientY - r.top) / zoom }; };
 function follow(e, move, end) { // follows the pointer until it is released
   e.preventDefault(); e.stopPropagation();
   drag = true;
@@ -1339,13 +1343,13 @@ function solidAt(img, e) {
 }
 // What a click takes: what is really seen there. A small part wins over the big one behind or around it, and a filled one over an empty square
 function aim(e) {
-  const list = under(e).map(get).filter((p) => p.k !== "image" || solidAt(nodeOf(p.id).firstChild, e)), first = list.find((p) => !p.back) || list[0];
+  const list = under(e).map(get).filter((p) => p.k !== "image" || solidAt((seenNode(p.id) || nodeOf(p.id)).firstChild, e)), first = list.find((p) => !p.back) || list[0];
   if (!first) return under(e)[0];
   const area = (p) => p.w * p.h, at_ = list.indexOf(first);
   const better = list.slice(at_ + 1).filter((p) => !p.back && ((first.k === "slot" && p.k !== "slot" && area(p) < area(first) * 1.5) || area(p) < area(first) * 0.4)).sort((a, b) => (a.k === "slot") - (b.k === "slot") || area(a) - area(b))[0];
   const got = better || first;
   if (got.mid && !chosen.includes(got.id)) { // behind the models: a click on a model takes the model
-    const m = document.elementsFromPoint(e.clientX, e.clientY).map((n) => n.closest?.("#art .walk.open_ .model")).find((n, i, l) => n && l.indexOf(n) === i && (!n.querySelector(".sharp") || solidAt(n.querySelector(".sharp"), e)));
+    const m = document.elementsFromPoint(e.clientX, e.clientY).map((n) => n.closest?.("#art .walk.open_ .model,#mini .walk.open_ .model")).find((n, i, l) => n && l.indexOf(n) === i && (!n.querySelector(".sharp") || solidAt(n.querySelector(".sharp"), e)));
     if (m) return m.closest(".it").dataset.id;
   }
   return got.id;
@@ -1356,11 +1360,12 @@ function withThem(list) {
   if (!p.sec || p.r || !(p.k === "box" ? wide || (p.w > 200 && p.h > 90) : wide && ["slot", "image", "video"].includes(p.k)) || p.h < 90) return list;
   return [p, ...all.filter((q, i) => q !== p && q.sec === p.sec && !q.lock && (i > at_ || (wide && q.w >= 1000)) && q.x + q.w / 2 >= p.x && q.x + q.w / 2 <= p.x + p.w && q.y + q.h / 2 >= p.y && q.y + q.h / 2 <= p.y + p.h)];
 }
-const under = (e) => document.elementsFromPoint(e.clientX, e.clientY).map((n) => n.closest?.("#art .it")?.dataset.id).filter((i, k, l) => i && l.indexOf(i) === k && !get(i)?.lock);
+const under = (e) => document.elementsFromPoint(e.clientX, e.clientY).map((n) => n.closest?.("#art .it,#mini .it")?.dataset.id).filter((i, k, l) => i && l.indexOf(i) === k && !get(i)?.lock);
 desk.addEventListener("pointerdown", (e) => {
   if (e.button || e.target.closest(".quick")) return;
   if (writing) { if (writing.e.contains(e.target)) return; stopWriting(); }
   if (colourFromPage(e) || sizeFromPage(e)) return;
+  if (MINI.on) return void MINI.move(e);
   const plus_ = e.target.closest(".addshot_"); if (plus_ && nowProduct()) { e.preventDefault(); choose([]); return plus_.matches(".empty_") ? manyShots(nowProduct()) : morePlaces(nowProduct()); } // one more photo, from the page itself
   const line_ = arrowUnder(e); if (line_) return pullArrow(e, line_);
   if (!editing && grabRound(e)) return; // the round thing of a special
@@ -1499,7 +1504,7 @@ function replaceNode(p) { nodeOf(p.id)?.replaceWith(drawPart(p)); measure([p]); 
 // A new part, in the middle of what is on the screen, or where it is dropped
 function add(what, spot, look = {}) {
   const r = desk.getBoundingClientRect(), a = art.getBoundingClientRect();
-  const c = spot || { x: WIDE / 2, y: clamp((r.top + r.height / 2 - a.top) / zoom, Math.min(60, page().h / 2), Math.max(page().h / 2, page().h - 60)) };
+  const c = spot || (MINI.on && MINI.middle()) || { x: WIDE / 2, y: clamp((r.top + r.height / 2 - a.top) / zoom, Math.min(60, page().h / 2), Math.max(page().h / 2, page().h - 60)) };
   let p;
   if (TEXTS[what]) p = { ...base("text", c.x, c.y, 10, 10), ...plain, ...TEXTS[what], html: escapeText(what === "Paragraph" ? t("Write your text here. Click it to change the words, the font, the size and the colour.") : t(what)), auto: what === "Paragraph" ? 0 : 1 };
   if (what === "Button") p = { ...base("text", c.x, c.y, 10, 10), ...plain, size: 18, weight: 500, pad: 14, html: escapeText(t("Button")), auto: 1, align: "center" };
@@ -1516,8 +1521,8 @@ function add(what, spot, look = {}) {
   if (p?.k === "text") { Object.assign(p, look); p.role = what; }
   const kind = LIVING[what];
   if (kind) {
-    p = { ...base(kind, 0, 0, 10, 10), ...shopStyle(), ...structuredClone(EXTRA[kind]) };
-    if (["rope", "grid", "gallery", "buy", "plates", "dish"].includes(kind) && !site.products.length) site.products.push(...[1, 2, 3].map(newProduct));
+    p = { ...base(kind, 0, 0, 10, 10), ...shopStyle(), ...structuredClone(EXTRA[kind]) }; if (kind === "payform") Object.assign(p, look);
+    if (["payform", "rope", "grid", "gallery", "buy", "plates", "dish"].includes(kind) && !site.products.length) site.products.push(...[1, 2, 3].map(newProduct));
     if (what === "Slides") { Object.assign(p, newSlides(look.dir)); if (!spot && !inStudio()) return slidesPut(p); }
     if (kind === "walk") p.looks = BLANKS.runway.pages[0][3][0][6].looks.slice(0, 5).map((l, i) => newLook(i + 1, l));
     if (kind === "tool") { // on what is chosen or seen, near its bottom
@@ -1558,7 +1563,7 @@ function write_(p, e) {
   if (editing === p.id || p.lock) return;
   if (editing) stopEdit();
   editing = p.id;
-  const d = nodeOf(p.id).firstChild;
+  const d = seenNode(p.id).firstChild;
   d.contentEditable = "plaintext-only";
   if (d.contentEditable !== "plaintext-only") d.contentEditable = "true";
   d.focus({ preventScroll: true });
@@ -1567,17 +1572,17 @@ function write_(p, e) {
   d.oninput = () => { readText(); measure([p]); drawOver(); keepSoon(); };
   drawOver(); drawSide();
 }
-function readText() { const p = get(editing), d = p && cleanFills(nodeOf(p.id)?.firstChild); if (d) p.html = d.innerHTML; }
+function readText() { const p = get(editing), d = p && cleanFills(seenNode(p.id)?.firstChild); if (!d) return; p.html = d.innerHTML; const k = MINI.on && seenNode(p.id).k_; if (k) { p.html = p.html.replace(/font-size:\s*([\d.]+)px/g, (_, v) => `font-size: ${round(v / k)}px`); const n = nodeOf(p.id)?.firstChild; if (n) n.innerHTML = p.html; } }
 function stopEdit() {
   const p = get(editing); readText();
-  const d = p && nodeOf(p.id)?.firstChild;
+  const d = p && seenNode(p.id)?.firstChild;
   editing = null; range = null;
   if (d) { d.contentEditable = "false"; d.oninput = null; d.blur(); getSelection().removeAllRanges(); }
   if (p && !d?.textContent.trim()) { items().splice(items().indexOf(p), 1); nodeOf(p.id)?.remove(); chosen = chosen.filter((i) => i !== p.id); }
   keep();
 }
 document.addEventListener("selectionchange", () => {
-  const s = getSelection(), d = editing && nodeOf(editing)?.firstChild;
+  const s = getSelection(), d = editing && seenNode(editing)?.firstChild;
   if (!d || !s.rangeCount || !d.contains(s.anchorNode)) return;
   const had = Boolean(range);
   range = s.isCollapsed ? null : s.getRangeAt(0).cloneRange();
@@ -1590,12 +1595,12 @@ function style(key, value, soon = false) {
     if (p.k !== "text") { if (key === "color" && p.k === "box") { p.color = value; redraw(p); } continue; }
     if (key === "color" && p.css?.webkitTextFillColor) for (const k of ["webkitTextFillColor", "backgroundImage", "backgroundClip"]) delete p.css[k];
     if (key === "font") needFont(value).then(() => document.fonts.load(`20px "${value}"`)).then(() => { measure([p]); drawOver(); });
-    const d = nodeOf(p.id).firstChild;
+    const d = (editing === p.id ? seenNode(p.id) : nodeOf(p.id)).firstChild;
     if (range && editing === p.id && CSS_OF[key]) {
       const [css, to] = CSS_OF[key], span = make("span");
       span.append(range.extractContents());
       span.querySelectorAll("[style]").forEach((s) => { s.style[css] = ""; });
-      span.style[css] = to(value);
+      span.style[css] = to(key === "size" && MINI.on ? value * (seenNode(p.id).k_ || 1) : value);
       range.insertNode(span);
       range.selectNodeContents(span);
       const s = getSelection(); s.removeAllRanges(); s.addRange(range);
@@ -1771,7 +1776,7 @@ let openMain = null; // the big row that is unfolded
 const titleOf = (p) => (p.k === "album" && p.sl && p.look === "swipe" ? "Slides" : p.k === "tool" ? TOOLS[p.tl]?.[0] : p.k === "scene" ? SCENES[p.sc]?.[0] : p.k === "text" ? p.role || (p.bg ? "Button" : p.size >= 40 ? "Title" : p.size >= 22 ? "Subtitle" : "Paragraph") : p.k === "slot" ? "Placeholder" : p.k === "box" ? (p.zero ? "Empty_" : "Colour block") : p.k === "icon" ? "Icon" : p.k === "table" ? "Table" : p.k === "image" ? "Image" : p.k === "draw" ? "Drawing" : p.k === "video" ? "Video" : Object.keys(LIVING).find((n) => LIVING[n] === p.k));
 const linksOn = (list) => openMain === "Links" && list.length === 1 && Boolean(list[0].net) && !inStudio() && !isPhone(); // the logos stay there, to put several of them
 function drawSide() {
-  if (drag) return;
+  if (drag) return; MINI.sync();
   const side = $("side"), top = side.scrollTop, list = parts(), of = `${chosen.join()}|${inner?.tx || inner?.product || inner?.look || (inner?.arrow ? "arrow" : "")}`, same = side.dataset.of === of;
   if (!same) { fontsOpen = null; sheetUp = false; }
   side.dataset.of = of;
@@ -1934,9 +1939,15 @@ function home() {
 const freeName = () => { let n = 1, name = t("New page"); while (site.pages.some((q) => q.name === name)) name = `${t("New page")} ${++n}`; return name; };
 const openPage = (i) => { closeMove(); stopInk(false); if (editing) stopEdit(); site.now = i; chosen = []; inner = null; drawPage(); drawTabs(); drawSide(); desk.scrollTop = 0; };
 function addNewPage() { // with the header of this one; its name is ready to be written
-  if (editing) stopEdit(); pageFrom(freeName()); openMain = "Page"; openPage(site.pages.length - 1); keep();
-  setTimeout(() => { const n = $("side").querySelector(".pagename_"); n?.focus({ preventScroll: true }); n?.select(); }, 60);
+  if (editing) stopEdit(); askName(t("Add a page"), freeName(), t("Add"), (name) => { pageFrom(name); openMain = "Page"; openPage(site.pages.length - 1); keep(); });
 }
+// The name of a page, in a small window: for a new page, or with a second click on its name at the top
+function askName(title, now, go, then) {
+  const i = make("input", { value: now, maxLength: 24, ariaLabel: t("Name of the page"), autocomplete: "off", enterKeyHint: "done" }), no = make("button", { type: "button", textContent: t("Cancel") }), yes = make("button", { className: "dark", textContent: go }), box = make("dialog", { className: "ask askname_" }, make("form", {}, make("h2", { textContent: title }), make("label", {}, make("span", { textContent: t("Name of the page") }), i), make("div", { className: "two_" }, no, yes)));
+  document.body.append(box); box.addEventListener("keydown", (e) => e.stopPropagation()); no.addEventListener("click", () => box.close()); box.addEventListener("click", (e) => { if (e.target === box) box.close(); }); box.addEventListener("close", () => box.remove());
+  box.firstChild.addEventListener("submit", (e) => { e.preventDefault(); const v = i.value.trim(); if (!v) return i.focus(); box.close(); then(v.slice(0, 24)); }); box.showModal(); i.focus(); i.select();
+}
+const renamePage = (q) => askName(t("Rename the page"), q.name, t("Save_"), (v) => { q.name = v; keep(); drawTabs(); drawSide(); });
 // A question before something is deleted. Gives true for Delete
 function sure(title, more) {
   const no = make("button", { type: "button", textContent: t("Cancel") }), yes = make("button", { type: "button", className: "red", textContent: t("Delete") }), box = make("dialog", { className: "ask" }, make("h2", { textContent: title }), make("p", { textContent: more }), make("div", { className: "two_" }, no, yes));
@@ -1974,7 +1985,7 @@ const nameOf = (p) => { if (p.k === "text") { const d = make("div", { innerHTML:
 function layers(list) {
   return make("div", { className: "layers" }, ...list.map((p) => {
     const b = make("button", { type: "button", innerHTML: svg(p.lock ? "lock" : p.k) }, make("span", { textContent: nameOf(p) }));
-    b.addEventListener("click", () => { choose([p.id]); desk.scrollTo({ top: (p.y + p.h / 2) * zoom - desk.clientHeight / 2, behavior: "smooth" }); });
+    b.addEventListener("click", () => { choose([p.id]); if (MINI.on) return MINI.show([p]); desk.scrollTo({ top: (p.y + p.h / 2) * zoom - desk.clientHeight / 2, behavior: "smooth" }); });
     b.addEventListener("pointerenter", () => nodeOf(p.id)?.classList.add("lit")); b.addEventListener("pointerleave", () => nodeOf(p.id)?.classList.remove("lit"));
     return b;
   }));
@@ -2338,7 +2349,7 @@ $("side").addEventListener("pointerdown", (e) => { if ((editing || writing) && e
 
 // ---------- The bar at the top: pages, undo, zoom, preview ----------
 function drawTabs() {
-  if (document.activeElement !== $("siteName")) { $("siteName").value = site.name; fitName(); } drawWay(); syncStudio(); $("pages").replaceChildren(...site.pages.map((q, i) => { if (q.role === "studio") return ""; const b = word(q.name, () => { closeMove(); if (editing) stopEdit(); site.now = i; chosen = []; drawPage(); drawTabs(); drawSide(); desk.scrollTop = 0; store(); }, "tab"); if (i === site.now) b.setAttribute("aria-current", "page"); if (shopPages().length < 2) return b;
+  if (document.activeElement !== $("siteName")) { $("siteName").value = site.name; fitName(); } drawWay(); syncStudio(); $("pages").replaceChildren(...site.pages.map((q, i) => { if (q.role === "studio") return ""; const b = word(q.name, () => { if (i === site.now && !chosen.length && !editing) return renamePage(q); closeMove(); if (editing) stopEdit(); site.now = i; chosen = []; drawPage(); drawTabs(); drawSide(); desk.scrollTop = 0; store(); }, "tab"); if (i === site.now) { b.setAttribute("aria-current", "page"); b.title = t("Rename the page"); } if (shopPages().length < 2) return b;
     const x = make("button", { type: "button", className: "tabx_", innerHTML: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>`, title: `${t("Delete")}: ${q.name}`, ariaLabel: `${t("Delete")}: ${q.name}` }); x.addEventListener("click", () => { closeMove(); if (editing) stopEdit(); deletePage(i); }); return make("span", { className: "tabw_" }, b, x); }),
     iconButton("more", t("Add a page"), addNewPage));
 }

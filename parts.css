@@ -249,7 +249,7 @@ img.white,.it.white{mix-blend-mode:multiply}
 .oncafe_{flex-flow:column wrap;right:18px;top:18px;max-height:calc(100% - 150px)}.onplate_{left:44px;bottom:14px;flex-wrap:wrap;max-width:440px}.onplate_ button{width:46px;height:46px;border-radius:50%}
 .tiny .shotrow_ button{width:44px;height:44px}.tiny .oncafe_{right:8px;top:8px}.tiny .onplate_{position:static;justify-content:center;max-width:none;margin:0 0 14px}
 .shotrow_ .addshot_{display:grid;place-items:center;border-color:currentColor}.shotrow_ .addshot_ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
-#art .shotrow_ .addshot_{pointer-events:auto;cursor:pointer}#art .shotrow_ .addshot_:hover{background:#FFD8B5;color:#15181a}
+:is(#art,#mini) .shotrow_ .addshot_{pointer-events:auto;cursor:pointer}:is(#art,#mini) .shotrow_ .addshot_:hover{background:#FFD8B5;color:#15181a}
 .shotrow_ .addshot_.empty_{border:1px dashed currentColor;background:none;font-size:14px}
 /* the ticket keeps its shape when one of its lines is put outside */
 .loose_ .ticket_{-webkit-mask:none;mask:none;background:none;position:relative;isolation:isolate}.loose_ .ticket_::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper_);-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/22px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50% 0/22px 51% repeat-x;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/22px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50% 0/22px 51% repeat-x}

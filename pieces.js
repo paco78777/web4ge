@@ -26,12 +26,12 @@ function putPieceAt(x, o, phone) { // on a phone everything stays in its line: o
 function placePieces(p, node, phone = false) { if (!p.mv || !Object.keys(p.mv).length) return; node.classList.add("loose_"); piecesOf(p, node).forEach((x) => putPieceAt(x, p.mv[x.key], phone)); }
 const liftOver = (list, find) => list.forEach((p) => { if (!p.over) return; const e = find(p); if (e) e.style.zIndex = 880; });
 // ----- In the editor -----
-const pieceNode = (i) => { const p = get(i.id), n = nodeOf(i.id); return p && n ? piecesOf(p, n).find((x) => x.key === i.piece)?.e || null : null; };
+const pieceNode = (i) => { const p = get(i.id), n = seenNode(i.id); return p && n ? piecesOf(p, n).find((x) => x.key === i.piece)?.e || null : null; };
 const inside_ = (r, e) => r.width && e.clientX >= r.left - 2 && e.clientX <= r.right + 2 && e.clientY >= r.top - 2 && e.clientY <= r.bottom + 2;
 // The smallest element under the pointer (the buttons do not feel the mouse in the editor, so the places are compared)
 function pieceUnder(e) {
-  const seen = document.elementFromPoint(e.clientX, e.clientY); if (!seen?.closest("#art") && !seen?.closest("#over")) return null; const top_ = aim(e);
-  const find = (p) => { const node = nodeOf(p.id); if (!node || p.lock) return null; const l = piecesOf(p, node).map((x) => ({ ...x, p, r: x.e.getBoundingClientRect() })).filter((x) => inside_(x.r, e)).sort((a, b) => a.r.width * a.r.height - b.r.width * b.r.height); return l[0] || null; };
+  const seen = document.elementFromPoint(e.clientX, e.clientY); if (!seen?.closest("#art,#mini") && !seen?.closest("#over")) return null; const top_ = aim(e);
+  const find = (p) => { const node = seenNode(p.id); if (!node || p.lock) return null; const l = piecesOf(p, node).map((x) => ({ ...x, p, r: x.e.getBoundingClientRect() })).filter((x) => inside_(x.r, e)).sort((a, b) => a.r.width * a.r.height - b.r.width * b.r.height); return l[0] || null; };
   for (const p of items()) if (p.over) { const x = find(p); if (x && p.mv?.[x.key]) return x; } // what was put outside
   const p = get(top_); return p && LOOSE_[paintsOf(p)] ? find(p) : null;
 }

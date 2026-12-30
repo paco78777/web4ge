@@ -280,7 +280,7 @@ const CUTOUT = { model: [], engine: "", wasm: "", light: "", sharp: "" };
         // The thing may touch the bottom of the photo (a model cut at the knees)
         const plain = sides_.filter((p) => far_(p) < 24).length > sides_.length * 0.93; edge_ = [...sides_, ...low_].filter((p) => far_(p) < 24);
         let white_ = false, keep_ = null; let m = null;
-        if (data.lite && !plain) return postMessage({ key, blob: null, need: true }); // the small model is for plain backgrounds only
+        if (data.lite && !plain && !data.only) return postMessage({ key, blob: null, need: true }); // the small model is for plain backgrounds only
         if (plain) {
           let a1 = w, b1 = h, a2 = 0, b2 = 0; for (let y = 0; y < h; y += 2) { let c = 0, l = w, r = 0; for (let x = 0; x < w; x += 2) if (far_(y * w + x) > 40) { c++; if (x < l) l = x; if (x > r) r = x; } if (c > 2) { if (y < b1) b1 = y; b2 = y; if (l < a1) a1 = l; if (r > a2) a2 = r; } }
           const g_ = Math.round(Math.max(w, h) * 0.05); a1 = Math.max(0, a1 - g_); b1 = Math.max(0, b1 - g_); a2 = Math.min(w, a2 + g_); b2 = Math.min(h, b2 + g_);
@@ -297,7 +297,7 @@ const CUTOUT = { model: [], engine: "", wasm: "", light: "", sharp: "" };
         // The second look is closer, only on what was found: the hair, the straps and the gaps come out finer
         let x1 = w, y1 = h, x2 = 0, y2 = 0; for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (m[y * w + x] > 0.4) { if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; if (y > y2) y2 = y; }
         const gap = Math.round(Math.max(w, h) * 0.05); x1 = Math.max(0, x1 - gap); y1 = Math.max(0, y1 - gap); x2 = Math.min(w, x2 + gap); y2 = Math.min(h, y2 + gap);
-        if (!once && x2 - x1 > 60 && y2 - y1 > 60 && (x2 - x1) * (y2 - y1) < w * h * 2) { const near = await look(x1, y1, x2 - x1, y2 - y1, 896); for (let i = 0; i < near.length; i++) m[i] = m[i] > 0.9 && near[i] > 0.35 ? Math.max(near[i], 0.75) : near[i]; }
+        if (!once && x2 - x1 > 60 && y2 - y1 > 60 && (x2 - x1) * (y2 - y1) < w * h * 2) { const near = await look(x1, y1, x2 - x1, y2 - y1, data.lite ? 320 : 896); for (let i = 0; i < near.length; i++) m[i] = m[i] > 0.9 && near[i] > 0.35 ? Math.max(near[i], 0.75) : near[i]; }
         if (m.some(Number.isNaN)) throw new Error("no result");
         if (!clean(im.data, m, w, h, data.lite && !white_, keep_)) return postMessage({ key, blob: null });
         for (let i = 3; i < before.length; i += 4) if (before[i] < 255) im.data[i] = Math.min(im.data[i], before[i]); // what was already see-through stays so
@@ -352,10 +352,12 @@ const CUTOUT = { model: [], engine: "", wasm: "", light: "", sharp: "" };
     w.postMessage({ on: "wasm", wasm: engines.engine.wasm, light: CUTOUT.light }); CUTOUT.light = ""; CUTOUT.works = true; return w;
   })());
   // Gives a picture (bitmap) without its background, or null
+  // On a phone only the small model works, for every photo: the big one needs more memory than a phone gives
+  const phone_ = matchMedia("(pointer: coarse)").matches || (navigator.deviceMemory || 8) < 4, late = (p) => (phone_ ? Promise.race([p, new Promise((ok) => setTimeout(() => ok({ blob: null, error: "late" }), 90000))]) : p);
   CUTOUT.cut = async (image) => {
-    const w = await quick(), f = Math.min(1, 2200 / Math.max(image.naturalWidth, image.naturalHeight)), key = ++count, done = new Promise((ok) => waiting.set(key, ok)), bitmap = await createImageBitmap(image, { resizeWidth: Math.round(image.naturalWidth * f), resizeHeight: Math.round(image.naturalHeight * f), resizeQuality: "high" });
-    w.postMessage({ bitmap, key, lite: true }, [bitmap]); const r = await done;
-    if (r.error) console.warn(r.error); return r.need || r.error ? CUTOUT.careful(image) : r.blob;
+    const w = await quick(), f = Math.min(1, (phone_ ? 1300 : 2200) / Math.max(image.naturalWidth, image.naturalHeight)), key = ++count, done = new Promise((ok) => waiting.set(key, ok)), bitmap = await createImageBitmap(image, { resizeWidth: Math.round(image.naturalWidth * f), resizeHeight: Math.round(image.naturalHeight * f), resizeQuality: "high" });
+    w.postMessage({ bitmap, key, lite: true, only: phone_ }, [bitmap]); const r = await late(done);
+    if (r.error) console.warn(r.error); if (phone_) return r.blob; return r.need || r.error ? CUTOUT.careful(image) : r.blob;
   };
   // The big model, for a photo with a real background behind
   CUTOUT.careful = (image) => ask(async () => {
