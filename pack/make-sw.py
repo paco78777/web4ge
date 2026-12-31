@@ -1,5 +1,5 @@
-# Makes sw.js: the list of the files of Web4ge that stay on the device of the visitor, with a mark for each version.
-# To run after ANY change of a file of Web4ge, last (after make-pack.py). sw.js must be uploaded with the changed files.
+# Makes sw.js: the list of the files of WebForge that stay on the device of the visitor, with a mark for each version.
+# To run after ANY change of a file of WebForge, last (after make-pack.py). sw.js must be uploaded with the changed files.
 import re,os,glob,json,hashlib
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 PAGES=['index.html','dashboard.html','editor.html','code.html','soon.html','privacy.html','terms.html']

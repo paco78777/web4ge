@@ -1,4 +1,4 @@
-// ---------- The AI of Web4ge: a sentence comes in, the editor does it ----------
+// ---------- The AI of WebForge: a sentence comes in, the editor does it ----------
 // It is small, it works without internet, and it was trained only for this website (French, English, Arabic, Tunisian).
 // What it learned is in ai-brain.js. Here: how it reads a sentence, what each action does, and the box where people write.
 const AI = only ? null : (() => {
@@ -326,7 +326,7 @@ const AI = only ? null : (() => {
   }
   // ----- The chat: a round button on the right, the messages, and the box to write and to add files -----
   const ICON = { plus: "M12 5v14M5 12h14", send: "M12 19V5M6 11l6-6 6 6", stop: "M8 8h8v8H8z", shut: "M6 6l12 12M18 6L6 18", chat: "M4 12a8 7.500 0 1 1 3.600 6.300L4 19.500l1.100-3.400A7.300 7.300 0 0 1 4 12zM9 12h.01M12 12h.01M15 12h.01", file: "M7 3h7l4 4v14H7zM14 3v4h4" }, ic = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
-  const round_ = make("button", { type: "button", className: "airound_", title: "Ctrl + K", ariaLabel: t("Ask Web4ge"), innerHTML: ic("chat") }), box = make("section", { className: "ai_", id: "ai", hidden: true, ariaLabel: t("Ask Web4ge") }), says = make("div", { className: "aisay_", role: "log", ariaLive: "polite" });
+  const round_ = make("button", { type: "button", className: "airound_", title: "Ctrl + K", ariaLabel: t("Ask WebForge"), innerHTML: ic("chat") }), box = make("section", { className: "ai_", id: "ai", hidden: true, ariaLabel: t("Ask WebForge") }), says = make("div", { className: "aisay_", role: "log", ariaLive: "polite" });
   const field = make("textarea", { rows: 1, maxLength: 4000, spellcheck: false, dir: "auto", placeholder: t("Say what you want…"), ariaLabel: t("Say what you want…") }), plus = make("button", { type: "button", className: "aiplus_", title: t("Add photos and files"), ariaLabel: t("Add photos and files"), innerHTML: ic("plus") }), go_ = make("button", { type: "submit", className: "aigo_", ariaLabel: t("Send"), innerHTML: ic("send"), disabled: true }), given = make("div", { className: "aifiles_", hidden: true }), chose = make("input", { type: "file", multiple: true, hidden: true, accept: "image/*,.pdf,.html,.htm,.zip,.css,.svg,.txt,.md,.json,.js,.jsx,.tsx" });
   const form = make("form", { className: "aibox_" }, given, field, make("div", { className: "airow_" }, plus, go_), chose), shut = make("button", { type: "button", className: "aishut_", title: t("Close"), ariaLabel: t("Close"), innerHTML: ic("shut") });
   box.append(shut, says, form, make("div", { className: "aidrop_", textContent: t("Drop your files here") })); document.body.append(round_, box); round_.setAttribute("aria-controls", "ai");

@@ -1,4 +1,4 @@
-# Web4ge
+# WebForge
 
 Create your own website or online shop with a template, code or drag and drop. In French, Arabic and English.
 
@@ -29,7 +29,7 @@ Write the Project URL and the **publishable** key of Supabase in `account-keys.j
 
 Keep this repository **private**. Cloudflare Pages runs `npm run build` (`build.mjs`) after each change and shows only the folder `online/`: compressed code, no notes, no old versions.
 
-`first.js` and the line `Content-Security-Policy` of each page stop scripts that are not files of Web4ge. Do not write `<script>` with code inside in these pages: put it in a file.
+`first.js` and the line `Content-Security-Policy` of each page stop scripts that are not files of WebForge. Do not write `<script>` with code inside in these pages: put it in a file.
 
 ## After changing the editor
 

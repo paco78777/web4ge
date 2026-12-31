@@ -531,7 +531,7 @@ const LIVE = {
   },
   forge(p, box) {
     box.style.color = p.c1;
-    box.append(make("span", { className: "forge", innerHTML: document.querySelector(".home svg").outerHTML }, "Powered by Web4ge 2027"));
+    box.append(make("span", { className: "forge", innerHTML: document.querySelector(".home svg").outerHTML }, "Powered by WebForge 2027"));
     return {};
   },
 };

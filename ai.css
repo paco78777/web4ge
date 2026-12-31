@@ -1,4 +1,4 @@
-/* The chat of Web4ge: a round button on the right, the messages, the box to write and to add files */
+/* The chat of WebForge: a round button on the right, the messages, the box to write and to add files */
 .airound_{position:fixed;z-index:880;right:24px;bottom:24px;width:58px;height:58px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#15181a;color:#fff;box-shadow:0 10px 28px rgb(0 0 0/.28);cursor:pointer;transition:scale .15s,background .15s}
 .airound_:hover{background:#e8602c;scale:1.05}.airound_:active{scale:.96}.airound_[hidden]{display:none}.airound_:focus-visible{outline:3px solid #FFD8B5;outline-offset:3px}
 .airound_ svg{width:28px;height:28px;stroke-width:1.700}

@@ -392,7 +392,7 @@ document.addEventListener("keydown", (e) => {
 $("setPerson").addEventListener("input", () => { me().name = $("setPerson").value.trim(); save(); drawNames(); });
 function drawPrefs() { const p = prefs(); all("[data-pref]").forEach((e) => (e.matches("select") ? (e.value = p[e.dataset.pref], e.show?.()) : e.setAttribute("aria-checked", Boolean(p[e.dataset.pref])))); }
 all("[data-pref]:not(select)").forEach((e) => e.addEventListener("click", () => { setPref(e.dataset.pref, prefs()[e.dataset.pref] ? 0 : 1); drawPrefs(); }));
-// The lists open in a small box of Web4ge, with a tick on the chosen line
+// The lists open in a small box of WebForge, with a tick on the chosen line
 const FACES = { arial: "Arial,Arimo,sans-serif", system: "system-ui,sans-serif", round: 'ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,"Trebuchet MS",sans-serif', serif: 'Georgia,Cambria,"Times New Roman",serif' };
 let shutList = () => {};
 all("select[data-pref]").forEach((select) => {
@@ -465,7 +465,7 @@ $("copyOut").addEventListener("click", async () => {
   }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify({ webforge: 1, sites })], { type: "application/json" }));
-  a.download = `web4ge-${new Date().toISOString().slice(0, 10)}.web4ge`;
+  a.download = `webforge-${new Date().toISOString().slice(0, 10)}.webforge`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   note.textContent = "";
@@ -474,7 +474,7 @@ $("copyIn").addEventListener("click", () => { $("copyFile").value = ""; $("copyF
 $("copyFile").addEventListener("change", async () => {
   const note = $("copyNote"); let copy = null;
   try { copy = JSON.parse(await $("copyFile").files[0].text()); } catch {}
-  if (copy?.webforge !== 1 || !Array.isArray(copy.sites)) { note.textContent = t("This file is not a Web4ge copy."); return; }
+  if (copy?.webforge !== 1 || !Array.isArray(copy.sites)) { note.textContent = t("This file is not a WebForge copy."); return; }
   let n = 0;
   for (const s of copy.sites) try {
     const id = SITES.create(String(s.name).slice(0, 30), s.design, data.now), swap = (text) => text.replaceAll(`${s.id}/`, `${id}/`);

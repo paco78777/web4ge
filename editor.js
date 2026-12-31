@@ -577,7 +577,7 @@ async function sharpOf(o, strong = false) { // strong: with the second model, sl
 let first_ = null; // first_: the photo someone is waiting for
 const status_ = (text) => { $("state").textContent = text; $("state").classList.toggle("loud", Boolean(text)); $("state").classList.toggle("calm_", Boolean(text)); };
 const toCut = ({ o, person, trim }) => (o.fine || 0) < 6 && !o.hand && o.raw && (o.want || o.cut || (prefs().cut !== "never" && o.key === o.raw && !o.clear && (person || (trim && prefs().cut === "all"))));
-const drawPhotos = () => { const top = desk.scrollTop; items().filter((p) => LIVE[p.k] || p.k === "image").forEach(redraw); desk.scrollTop = top; steps[at] = JSON.stringify(site); store(); if (!document.querySelector(".fix_")) refresh(); };
+const drawPhotos = () => { const top = desk.scrollTop; items().filter((p) => LIVE[p.k] || p.k === "image").forEach(redraw); desk.scrollTop = top; MINI.soon(); steps[at] = JSON.stringify(site); store(); if (!document.querySelector(".fix_")) refresh(); };
 const calm = async () => { while (drag || editing || writing) await new Promise((ok) => setTimeout(ok, 400)); }; // never while someone writes or moves something
 // While a photo is being worked on: a word, and a thin line that turns. When it is ready the line closes into a circle and a tick draws itself
 let busy = false;
@@ -608,7 +608,7 @@ async function polish() {
         const { raw } = next.o, name = `${raw}${next.trim}`; if (!waited && !cleaned.has(name)) { await new Promise((ok) => setTimeout(ok, 900)); await new Promise((ok) => requestIdleCallback(ok, { timeout: 4000 })); }
         if (!cleaned.has(name)) {
           cutMarks();
-          const blob = await CUTOUT.cut(await loadPhoto(raw)); let made = null;
+          const asked_ = Boolean(next.o.want), slow_ = asked_ && setTimeout(() => status_(t(CUTOUT.works ? "Removing the background…" : "Removing the background… The first time takes longer.")), 500); let blob; try { blob = await CUTOUT.cut(await loadPhoto(raw)); } finally { if (asked_) { clearTimeout(slow_); status_(""); } } let made = null; if (!blob && asked_) say(t("The background of this photo could not be removed."));
           if (blob) { let c = asCanvas(blob); blob.close(); c = (next.trim && cutEdges(c)) || c; made = { from: c.from || null, cut: await saveCanvas(c), tint: tintOf(c, next.person), ratio: Math.round((c.width / c.height) * 1000) / 1000, canvas: c }; }
           cleaned.set(name, made);
         }
@@ -630,7 +630,7 @@ async function polish() {
     } catch (e) {
       console.warn(e);
       if (!CUTOUT.works) { unable = true; status_(""); say(t("The background remover could not start. The folder cutout is missing.")); break; }
-      if (next) { next.o.fine = 6; delete next.o.want; }
+      if (next) { if (next.o.want) say(t("The background of this photo could not be removed.")); next.o.fine = 6; delete next.o.want; drawPhotos(); $("pop").dataset.key = ""; drawPop(); }
     }
   }
   // A zoomed photo is shown at once; its best version is made quietly, one at a time, and takes its place
@@ -669,6 +669,7 @@ const heads_ = new Map(); function headOf(p) { const g = site.pages.find((x) => 
 const place = (e, p) => { e.style.left = `${p.x}px`; e.style.top = `${p.y}px`; e.style.width = p.k === "text" && p.auto && !p.st ? "max-content" : `${p.w}px`; e.style.height = AUTO.has(p.k) && !p.st ? "auto" : `${p.h}px`; e.style.rotate = p.r ? `${p.r}deg` : ""; e.style.opacity = p.o; if (p.o < 1) e.dataset.o = p.o; else delete e.dataset.o; };
 // iconSvg: see tables.js
 // ---------- Links: what a click opens ----------
+const ownClick = (k, e) => { const x = k.target?.closest?.("button,a,input,select,textarea,label,summary,[role=button],[data-product],[contenteditable=true]"); return Boolean(x && x !== e && e.contains(x)); }; // a button inside a thing that has a link does its own work
 const goTo = (go) => { if (!go || go === "web") return; if (go === "back") goBack(); else if (go === "bag") openBag(shopStyle()); else if (go === "side") openSideNow(); else if (go === "top") toTop(); else if (go[0] === "#") openShow(Math.max(site.pages.findIndex((x) => `#${x.id}` === go), 0), true); else if (/^(tel|mailto):/i.test(go)) location.href = go; else open(/^https?:\/\//i.test(go) ? go : `https://${go.replace(/^[a-z]+:/i, "")}`, "_blank", "noopener"); };
 // A new page with the same header as this one, ready to be filled
 function pageFrom(name) {
@@ -766,7 +767,7 @@ const nodeOf = (i) => art.querySelector(`[data-id="${i}"]`);
 // On a phone the page that is seen is the phone version (phoneedit.js); #art is under it
 const MINI = { on: false, soon() {}, sync() {}, size() {} }, seenNode = (i) => (MINI.on ? MINI.node(i) : nodeOf(i));
 let zoom = 1, fitted = true, chosen = [], editing = null, tab = "add";
-// "Powered by Web4ge": one fixed line on the right of the bottom of every page, on the colour that is there. It is not a part: nobody can move it or remove it
+// "Powered by WebForge": one fixed line on the right of the bottom of every page, on the colour that is there. It is not a part: nobody can move it or remove it
 const SIGN = 56, HEX = /^#[0-9a-f]{6}$/i, lightIs_ = (c) => [0.3, 0.59, 0.11].reduce((n, k, i) => n + (parseInt(c.slice(1 + i * 2, 3 + i * 2), 16) * k) / 255, 0);
 const boxAt = (g, y) => g.items.findLast((q) => q.k === "box" && !q.r && (q.o ?? 1) > 0.5 && HEX.test(q.color) && q.x <= 1160 && q.x + q.w >= 1400 && q.y <= y && q.y + q.h >= y + 24);
 // On the page of a dish, the line at the bottom takes the colour of the dish that is shown
@@ -776,15 +777,19 @@ function signSpot(g) {
   if (banded_(g)) return null; // next to the last small words of the page; when something is already on the right, the page gets a little longer
   const last = g.items.filter((p) => ["text", "slot"].includes(p.k) && p.h < 44 && p.y > g.h - 110 && p.y + p.h <= g.h).sort((a, b) => b.y - a.y)[0];
   const side = last && last.x >= 20 && last.x <= 120 ? last.x : 40, to = WIDE - side; // as far from the edge as the words on the left
-  for (const y of [last && last.y + last.h / 2 - 12, g.h - 42]) {
-    if (y === undefined || y + 24 > g.h) continue;
+  for (const y of [last && last.y + last.h / 2 > g.h - 42 && last.y + last.h / 2 - 12, g.h - 36]) { // low in the footer, next to the last words only when they are as low
+    if (!y || y + 24 > g.h) continue;
     const on = boxAt(g, y); if (!g.items.some((p) => p !== on && p.x < to + 2 && p.x + p.w > to - 212 && p.y < y + 28 && p.y + p.h > y - 4 && !(p.k === "box" && on && g.items.indexOf(p) < g.items.indexOf(on)))) return { y, side, color: on?.color || (HEX.test(g.bg) ? g.bg : "#ffffff") };
   }
-  return { y: g.h - 42, side: 40, color: boxAt(g, g.h - 42)?.color || (HEX.test(g.bg) ? g.bg : "#ffffff") }; // it stays there, over what was put on it
+  return { y: g.h - 36, side: 40, color: boxAt(g, g.h - 36)?.color || (HEX.test(g.bg) ? g.bg : "#ffffff") }; // it stays there, over what was put on it
 }
 // Only a few templates were made with a band under the page. Nothing that is moved or added makes one appear
 const BANDS_ = { manga: ["shop"], posy: ["home"], badhabit: ["thanks"], rekto: ["home"], gym: ["shop"], food: ["product"], tape: ["shop"], trip: ["home"], sencha: ["shop"], tech: ["home"], meuble: ["home"] };
 const banded_ = (g) => !g.free && Boolean(BANDS_[site.design]?.includes(g.role)), signRoom = (g) => (banded_(g) ? SIGN : 0);
+// On a phone, a short page: its footer and "Powered by" go down to the bottom of the screen
+function stretchPhone(g, el, end, least) {
+  const by = Math.round(least - end); if (!(by > 0)) return end; const f = footOf(g); if (f !== null) { const low = new Set(g.items.filter((p) => p.y >= f - 1).map((p) => p.id)); [...el.children].forEach((n) => { if (low.has(n.dataset.id)) n.style.top = `${parseFloat(n.style.top) + by}px`; }); } return end + by;
+}
 function signLine(g, end = g.h, phone = false) {
   const at_ = phone ? null : signSpot(g), color = at_?.color || bottomOf(g), e = make("div", { className: "sign_" }); LIVE.forge({ c1: lightIs_(color) < (dishAt(g) ? 0.648 : 0.45) ? "#ffffff" : "#15181a" }, e);
   e.style.paddingInline = `${phone ? 18 : at_?.side ?? 40}px`; e.style.top = `${at_ ? at_.y : end - 1}px`; e.style.height = `${at_ ? 24 : SIGN + 1}px`; if (!at_ && (phone || g.wall || color !== g.bg)) e.style.background = color; return e;
@@ -1014,7 +1019,10 @@ function target() {
 const hexOf = (c) => `#${(c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
 let pageAt = null; // where the empty page was clicked
 // On a phone the settings are at the bottom: the page goes up when they are over what was chosen
-function aboveBox(pop) { requestAnimationFrame(() => { if (MINI.on && MINI.float()) return; const r = (innerNode() || (chosen[0] && seenNode(chosen[0])))?.getBoundingClientRect(), d = desk.getBoundingClientRect(), low = pop.getBoundingClientRect().top - 14, high = d.top + 14; if (!r || pop.hidden || !r.height) return; const by = r.height > low - high ? (r.top > high && r.top < low - 90 && r.bottom < low ? 0 : r.top - high) : r.bottom > low ? r.bottom - low : r.top < high ? r.top - high : 0; if (Math.abs(by) > 4) desk.scrollBy({ top: by, behavior: "smooth" }); }); }
+let tapped_ = { y: 0, at: 0 }; document.addEventListener("pointerdown", (e) => { if (desk.contains(e.target)) tapped_ = { y: e.clientY, at: performance.now() }; }, true);
+function aboveBox(pop) { requestAnimationFrame(() => { if (MINI.on && MINI.float()) return;
+  if (performance.now() - tapped_.at < 1500) { const low = pop.getBoundingClientRect().top - 60; if (!pop.hidden && tapped_.y > low) desk.scrollBy({ top: tapped_.y - low, behavior: "smooth" }); return; } // it was touched on the page: the page stays there, it only goes up when the settings hide the place that was touched
+  const r = (innerNode() || (chosen[0] && seenNode(chosen[0])))?.getBoundingClientRect(), d = desk.getBoundingClientRect(), low = pop.getBoundingClientRect().top - 14, high = d.top + 14; if (!r || pop.hidden || !r.height) return; const by = r.height > low - high ? (r.top > high && r.top < low - 90 && r.bottom < low ? 0 : r.top - high) : r.bottom > low ? r.bottom - low : r.top < high ? r.top - high : 0; if (Math.abs(by) > 4) desk.scrollBy({ top: by, behavior: "smooth" }); }); }
 function drawPop() {
   const pop = $("pop"), list = parts();
   if (!drag && list.length) { art.querySelectorAll(".menu_.open_").forEach((e) => { if (list.length !== 1 || e.dataset.id !== chosen[0]) { e.classList.remove("open_"); e.style.zIndex = e.dataset.z || ""; } }); if (list.length === 1 && list[0].menu) { const e = nodeOf(list[0].id); e.classList.add("open_"); e.style.zIndex = 990; } } // the list is seen while it is changed
@@ -1028,10 +1036,11 @@ function drawPop() {
   if (roundOpen && (!roundPart(list) || list[0].id !== roundOpen || inner)) roundOpen = null;
   if (roundOpen) { if (pop.dataset.key !== "round") { pop.dataset.key = "round"; pop.classList.remove("org_"); pop.replaceChildren(roundBar(list[0])); } }
   const key = roundOpen ? "round" : [chosen.join(), list[0].obj, list[0].own?.key, inner?.arrow, list[0].to, list[0].tl, Boolean(list[0].arr), Boolean(list[0].bk), inner?.piece, inner?.side, inner?.mi, inner?.shot, inner?.shot !== undefined && list[0].shots?.[inner.shot]?.key, Boolean(list[0].mv), placeKey(list), popMore, list[0].menu?.length, Boolean(list[0].go), bgOpen, inner?.tx, inner?.look, inner?.pic, inner?.product, inner?.photo, paintAll, list[0].k, list[0].k === "gallery" ? list[0].n : "", list[0].k === "grid" ? `${productsOf(list[0]).length}/${list[0].cols}` : "", list[0].k === "album" ? `${list[0].n}${list[0].look}` : ""].join("|");
+  const who_ = JSON.stringify([chosen, inner && [inner.id, inner.tx, inner.product, inner.look, inner.side, inner.arrow, inner.piece]]), stays_ = isPhone() && !pop.hidden && pop.dataset.who === who_ ? pop.scrollTop : -1; pop.dataset.who = who_;
   const held_ = popHold?.of === chosen.join() && popMore !== "menu" && !roundOpen && Number.isFinite(popHold.left) ? popHold : null, down_ = held_ ? pop.scrollTop : 0;
   const fresh_ = pop.dataset.key !== key; if (fresh_) { pop.dataset.key = key; const made_ = choiceBars(list, [placeBar(list), ...popup(list), buttonColours(list), iconColours(list), cornerBar(list), borderBar(list), opacityBar(list)]), neat = !bgOpen; pop.classList.toggle("org_", neat); pop.replaceChildren(...(neat ? orderPopup(list, made_) : made_.filter(Boolean))); const same = everyBar(list); if (same) neat && pop.firstChild ? pop.firstChild.after(same) : pop.append(same); }
   pop.hidden = false; if (held_ && down_) pop.scrollTop = down_;
-  if (isPhone()) { pop.style.cssText = ""; pop.classList.add("up"); if (fresh_) { if (MINI.on && list.length === 1 && !roundOpen) pop.append(MINI.bar(list[0])); pop.scrollTop = 0; aboveBox(pop); } return; } // on a phone it sits at the bottom (editor.css)
+  if (isPhone()) { pop.style.cssText = ""; pop.classList.add("up"); if (fresh_) { if (MINI.on && list.length === 1 && !roundOpen) pop.append(MINI.bar(list[0])); if (stays_ >= 0) pop.scrollTop = stays_; else { pop.scrollTop = 0; aboveBox(pop); } } return; } // on a phone it sits at the bottom (editor.css)
   const n = roundOpen ? nodeOf(roundOpen)?.querySelector(".f_disc.f_words") : smBurger() && board ? board : list.length === 1 && list[0].menu && !editing ? nodeOf(list[0].id)?.querySelector(".sub_>div") : innerNode(), a = art.getBoundingClientRect(), r = n?.getBoundingClientRect();
   const x1 = r ? r.left - a.left : Math.min(...list.map((p) => p.x)) * zoom, y1 = r ? r.top - a.top : Math.min(...list.map((p) => p.y)) * zoom, x2 = r ? r.right - a.left : Math.max(...list.map((p) => p.x + p.w)) * zoom, y2 = r ? r.bottom - a.top : Math.max(...list.map((p) => p.y + p.h)) * zoom;
   const h = pop.offsetHeight, w = pop.offsetWidth, topEdge = desk.scrollTop - $("hold").offsetTop, seen = topEdge + desk.clientHeight, y = y1 - h - 14 > topEdge ? y1 - h - 14 : y2 + h + 20 < seen ? y2 + 14 : topEdge + 14;
@@ -1208,9 +1217,7 @@ function popupOf(list) {
   if (!inner && one && !LIVE[one.k]) row_.append(...[["Behind", false], ["In front", true]].map(([l, f]) => { const b = make("button", { type: "button", className: "say_ plain_", textContent: t(l) }); const w_ = walkOf(one, items()); if (w_) b.setAttribute("aria-pressed", String(f ? !one.mid : Boolean(one.mid))); b.addEventListener("click", () => order(f)); return b; }));
   if (!inner && one?.net) { const f = netBar(one); if (f) out.unshift(f); }
   if (!inner && one && one.k !== "slot" && !LIVE[one.k] && !one.net) { // where a click goes, and the list under a text
-    const b = make("button", { type: "button", className: "say_ plain_", innerHTML: svg("link"), ariaPressed: String(popMore === "link" || Boolean(one.go)) }, t("Link")); b.addEventListener("click", () => { popMore = popMore === "link" ? "" : "link"; refresh(); }); row_.append(b);
     if (one.k === "text" && !one.bg) { const m = make("button", { type: "button", className: "say_ plain_", innerHTML: svg("down"), ariaPressed: String(Boolean(one.menu)) }, t("SM_sub")); m.addEventListener("click", () => (one.menu?.length ? menuOff(one) : menuOn(one))); row_.append(m); }
-    if (popMore === "link") out.push(make("div", { className: "bar_ linkbar_" }, orderFields(one)));
     if (one.menu) out.push(menuBox(one));
   }
   if (!inStudio() && !inner && one && (one.k === "image" || (one.k === "slot" && one.kind === "i"))) out.push(outfitBar(one, () => keep()));
@@ -1811,10 +1818,12 @@ const titleOf = (p) => (p.k === "album" && p.sl && p.look === "swipe" ? "Slides"
 const linksOn = (list) => openMain === "Links" && list.length === 1 && Boolean(list[0].net) && !inStudio() && !isPhone(); // the logos stay there, to put several of them
 function drawSide() {
   if (drag) return; MINI.sync();
+  const sheet_ = $("side").querySelector(":scope>.sheet_"), sheetAt = sheet_ ? [sheet_.dataset.of, sheet_.scrollTop] : null;
   const side = $("side"), top = side.scrollTop, list = parts(), of = `${chosen.join()}|${inner?.tx || inner?.product || inner?.look || (inner?.arrow ? "arrow" : "")}`, same = side.dataset.of === of;
   if (!same) { fontsOpen = null; sheetUp = false; }
   side.dataset.of = of;
   side.replaceChildren(...(fontsOpen ? fontList() : list.length && !layersOn() && !linksOn(list) ? chosenSide(list) : home()));
+  { const s_ = side.querySelector(":scope>.sheet_"); if (s_) { s_.dataset.of = openMain || ""; if (sheetAt && sheetAt[0] === s_.dataset.of) s_.scrollTop = sheetAt[1]; } }
   side.scrollTop = same || layersOn() || linksOn(list) ? top : 0; wornAgain(); if (layersOn()) layerSeen();
 }
 // A part of the settings that folds; it stays as the person left it
@@ -2437,7 +2446,7 @@ function openShow(i, forward = false) {
       if (far && window.ScrollTimeline) e.animate([{ translate: "0 0", offset: 0 }, { translate: `0 ${far}px`, offset: Math.min(far / all_, 1) }, { translate: `0 ${far}px`, offset: 1 }], { timeline: new ScrollTimeline({ source: $("show") }), fill: "both" });
       else if (far) $("show").onscroll = () => { e.style.translate = `0 ${Math.min($("show").scrollTop / z, far)}px`; }; }
     if (p.k === "image" && wearsAll(p).length) { e.classList.add("dressed_"); e.tabIndex = 0; e.setAttribute("role", "button"); e.ariaLabel = t("The outfit"); const open_ = () => openOutfit(outfitLook(), { photo: p, wears: p.wears, tone: p.tone }, q.bg); e.addEventListener("click", open_); e.addEventListener("keydown", (k) => { if (k.key === "Enter") open_(); }); }
-    else if (p.menu?.length) menuLive(e, p); else if (p.go && p.go !== "web") { e.classList.add("goes"); e.tabIndex = 0; e.addEventListener("click", () => goTo(p.go)); e.addEventListener("keydown", (k) => { if (k.key === "Enter") goTo(p.go); }); } return e; };
+    else if (p.menu?.length) menuLive(e, p); else if (p.go && p.go !== "web") { e.classList.add("goes"); e.tabIndex = 0; e.addEventListener("click", (k) => { if (!ownClick(k, e)) goTo(p.go); }); e.addEventListener("keydown", (k) => { if (k.key === "Enter" && k.target === e) goTo(p.go); }); } return e; };
   const f = make("div", { className: `art${small ? " tiny" : ""}` }, ...(small ? [] : q.items.filter((p) => p.k !== "slot" || emptyPlace(q, p)).map(build)));
   // The page that was seen stays under the new one until its photos are ready: no white in between
   const old_ = leaves_;
@@ -2445,7 +2454,7 @@ function openShow(i, forward = false) {
   if (small) back.className = "round_";
   s.replaceChildren(sheet, only ? "" : make("div", { className: "tools_" }, small ? null : make("span", { className: "duo" }, ...["Computer", "Phone_"].map((k, n) => { const b = withFace(word(t(k), () => onPhone(Boolean(n))), n ? "phone" : "computer"); b.setAttribute("aria-pressed", String(!n)); return b; })), back));
   s.hidden = false; s.scrollTop = 0;
-  const body_ = small ? phonePage(q, f, build) : dish_ ? dish_.y + high_ : q.h, high = body_ + (small || dish_ ? SIGN : signRoom(q)); f.append(signLine(q, body_, small || Boolean(dish_)));
+  const body_ = small ? stretchPhone(q, f, phonePage(q, f, build), innerHeight / z - SIGN) : dish_ ? dish_.y + high_ : q.h, high = body_ + (small || dish_ ? SIGN : signRoom(q)); f.append(signLine(q, body_, small || Boolean(dish_)));
   f.style.cssText = `width:${small ? PHONE : WIDE}px;height:${high}px;background:${q.bg};transform:scale(${z})`;
   const under_ = q.wall && wallLayer({ long: high > 2200, ...q.wall }); if (under_) f.append(under_);
   sheet.style.height = `${high * z}px`;
@@ -2496,7 +2505,7 @@ function sidePage(q0, s, leaves_ = null) {
   const spot = (p) => { if (p === first) return { ...p, x: 0, w: W0, h: PH }; const n = Math.max(0, Math.min(N - 1, Math.floor((p.y + p.h / 2) / PH))); return { ...p, x: (n ? W0 + (n - 1) * WIDE : 0) + p.x, y: p.y - n * PH }; }, pan = (n) => { to = Math.min(far(), n ? (W0 + (n - 1) * WIDE) * z : 0); if (!frame) frame = requestAnimationFrame(run); };
   const build = (p) => { const e = drawPart(p, true), press = (f) => { e.tabIndex = 0; e.addEventListener("click", f); e.addEventListener("keydown", (k) => { if (k.key === "Enter") f(); }); };
     if (p.k === "image" && wearsAll(p).length) { e.classList.add("dressed_"); e.setAttribute("role", "button"); e.ariaLabel = t("The outfit"); press(() => openOutfit(outfitLook(), { photo: p, wears: p.wears, tone: p.tone }, q.bg)); }
-    else if (p.menu?.length) menuLive(e, p); else if (p.pan !== undefined) { e.classList.add("goes"); press(() => pan(p.pan)); } else if (p.go && p.go !== "web") { e.classList.add("goes"); press(() => (p.go === `#${q.id}` ? pan(0) : goTo(p.go))); } return e; };
+    else if (p.menu?.length) menuLive(e, p); else if (p.pan !== undefined) { e.classList.add("goes"); press(() => pan(p.pan)); } else if (p.go && p.go !== "web") { e.classList.add("goes"); press((k) => { if (k && ownClick(k, e)) return; if (p.go === `#${q.id}`) pan(0); else goTo(p.go); }); } return e; };
   const list = q.items.filter((p) => p.k !== "slot" || emptyPlace(q, p)), body = list.filter((p) => !top_(p)).map(spot), head = list.filter(top_).map((p) => (p.w >= WIDE - 2 ? { ...p, x: 0, w: W0 } : { ...p, x: p.x + p.w / 2 > 800 ? p.x + W0 - WIDE : p.x + p.w / 2 > 480 ? p.x + (W0 - WIDE) / 2 : p.x }));
   const f = make("div", { className: "art" }, ...body.map(build)), bar = make("div", { className: "art sidehead_" }, ...head.map(build)), sheet = make("div", { className: "sheet" }, f), again = !s.hidden, back = only ? "" : withFace(word(t("Back to editing"), closeShow, "return"), "pencil");
   f.style.cssText = `width:${wide}px;height:${PH}px;background:${q.bg};transform:scale(${z})`; { const u = q.wall && wallLayer(q.wall); if (u) f.append(u); } sheet.style.cssText = `width:${wide * z}px;height:${innerHeight}px;overflow:hidden`; bar.style.cssText = `position:fixed;left:0;top:0;width:${W0}px;height:72px;z-index:5;background:none;transform:scale(${z})`;

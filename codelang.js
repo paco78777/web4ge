@@ -16,7 +16,7 @@ async function readyFor() { // everything the project needs is here; gives the m
   return BUILD.prepare(files, ui.tailwind);
 }
 
-// ----- The programs: each language works apart, in a closed frame, so that nothing it does reaches Web4ge -----
+// ----- The programs: each language works apart, in a closed frame, so that nothing it does reaches WebForge -----
 const BROKER = `<script>(${function () {
   const works = {}; addEventListener("message", (e) => {
     if (e.source !== parent) return; const d = e.data, say = (o) => parent.postMessage({ wfl: d.lang, ...o }, "*"); if (d.kill) { works[d.lang]?.terminate(); delete works[d.lang]; return; }

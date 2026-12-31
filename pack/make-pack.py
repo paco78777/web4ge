@@ -2,7 +2,7 @@
 # To run again after each change of editor.html, or of one of its .js / .css files. Needs node with esbuild (first argument: its command).
 import re,os,sys,json,gzip,base64,subprocess,glob
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); ES=sys.argv[1] if len(sys.argv)>1 else 'npx esbuild'
-ONLY_HERE=('first.js','sitefolder.js','account-keys.js','account.js','cloud.js') # the editor of Web4ge, never a downloaded website
+ONLY_HERE=('first.js','sitefolder.js','account-keys.js','account.js','cloud.js') # the editor of WebForge, never a downloaded website
 h=open('pack/pages/editor.html').read(); JS=[f for f in re.findall(r'<script src="([\w/.-]+\.js)"',h) if f not in ONLY_HERE]; CSS=re.findall(r'<link rel="stylesheet" href="([\w-]+\.css)"',h)
 def swap(s,a,b):
     assert s.count(a)==1,(s.count(a),a); return s.replace(a,b)

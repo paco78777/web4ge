@@ -1,4 +1,4 @@
-// ---------- From a real design (HTML and CSS) to the elements of Web4ge ----------
+// ---------- From a real design (HTML and CSS) to the elements of WebForge ----------
 // gauge() looks at a design that is drawn on the screen and writes down each thing: where it is, its shape, its colours, its words.
 // It is also sent, as text, inside a closed frame for the templates that people upload: it must not use anything from outside.
 function gauge(root, W) {
@@ -123,7 +123,7 @@ const BUILD = only ? null : (() => {
   // A design made by the AI: drawn apart, measured, thrown away
   async function fromHtml(html, o) { const host = make("div", { className: "aioff_" }), box = host.attachShadow({ mode: "open" }), page_ = make("div"); page_.style.cssText = "position:relative;width:1440px;overflow:hidden;font-family:Inter,sans-serif;color:#15181a;line-height:1.3"; page_.append(...clean(html).childNodes); box.append(make("style", { textContent: BASE }), page_); document.body.append(host); const names = new Set(); page_.querySelectorAll("*").forEach((e) => { const f = fontOf(getComputedStyle(e).fontFamily, ""); names.add(f[0]); }); await Promise.all([...names].map((f) => needFont(f).then(() => document.fonts.load(`700 40px "${f}"`)).catch(() => {}))); await document.fonts.ready; await new Promise((r) => requestAnimationFrame(r)); const h = page_.getBoundingClientRect().height, list = gauge(page_, window); host.remove(); return { h, list: await parts(list, o) }; }
   const BASE = "*,*::before,*::after{box-sizing:border-box}h1,h2,h3,h4,p,figure,ul,ol{margin:0;padding:0}ul,ol{list-style:none}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;border:0;background:none;padding:0}img[data-crop]{background:#d9dedc}[data-wf=photo]{background:#d9dedc}";
-  // ----- A template that the person uploads: it runs in a closed frame, with no way to reach Web4ge -----
+  // ----- A template that the person uploads: it runs in a closed frame, with no way to reach WebForge -----
   const u8 = (b) => new DataView(b.buffer, b.byteOffset, b.byteLength), TYPE = { html: "text/html", htm: "text/html", css: "text/css", js: "text/javascript", mjs: "text/javascript", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", avif: "image/avif", woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", otf: "font/otf", json: "application/json" }, ext = (n) => n.split(/[?#]/)[0].split(".").pop().toLowerCase();
   async function unzip(file) {
     const b = new Uint8Array(await file.arrayBuffer()), v = u8(b); let i = b.length - 22; while (i >= 0 && v.getUint32(i, true) !== 0x06054b50) i--; if (i < 0) throw { why: "zip" }; const n = v.getUint16(i + 10, true); let at_ = v.getUint32(i + 16, true), whole = 0; const out = new Map();

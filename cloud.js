@@ -1,5 +1,5 @@
 // ---------- The websites follow the account: the same ones on every computer and phone ----------
-// Web4ge keeps working in the browser as before (sites.js, shopdata.js). CLOUD copies what changed to Supabase
+// WebForge keeps working in the browser as before (sites.js, shopdata.js). CLOUD copies what changed to Supabase
 // (table "kept" and private files "sites": supabase/setup.sql) and brings what was changed somewhere else.
 // localStorage "cloud": { uid, at (the last change received), sum: { key: [mark of the text, hour] }, files: { group: { file: [version, type, size] } }, have: { file: version }, dirty: { file: 1 }, gone: [ids] }
 Object.assign(WORDS, {

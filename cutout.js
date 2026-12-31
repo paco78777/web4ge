@@ -354,10 +354,11 @@ const CUTOUT = { model: [], engine: "", wasm: "", light: "", sharp: "" };
   // Gives a picture (bitmap) without its background, or null
   // On a phone only the small model works, for every photo: the big one needs more memory than a phone gives
   const phone_ = matchMedia("(pointer: coarse)").matches || (navigator.deviceMemory || 8) < 4, late = (p) => (phone_ ? Promise.race([p, new Promise((ok) => setTimeout(() => ok({ blob: null, error: "late" }), 90000))]) : p);
+  const smaller_ = async (image, f) => { const W = Math.round(image.naturalWidth * f), H = Math.round(image.naturalHeight * f), c = document.createElement("canvas"); if (!phone_) return createImageBitmap(image, { resizeWidth: W, resizeHeight: H, resizeQuality: "high" }); c.width = W; c.height = H; const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(image, 0, 0, W, H); const b = await createImageBitmap(c); c.width = c.height = 0; return b; };
   CUTOUT.cut = async (image) => {
-    const w = await quick(), f = Math.min(1, (phone_ ? 1300 : 2200) / Math.max(image.naturalWidth, image.naturalHeight)), key = ++count, done = new Promise((ok) => waiting.set(key, ok)), bitmap = await createImageBitmap(image, { resizeWidth: Math.round(image.naturalWidth * f), resizeHeight: Math.round(image.naturalHeight * f), resizeQuality: "high" });
+    const w = await quick(), f = Math.min(1, (phone_ ? 1300 : 2200) / Math.max(image.naturalWidth, image.naturalHeight)), key = ++count, done = new Promise((ok) => waiting.set(key, ok)), bitmap = await smaller_(image, f);
     w.postMessage({ bitmap, key, lite: true, only: phone_ }, [bitmap]); const r = await late(done);
-    if (r.error) console.warn(r.error); if (phone_) return r.blob; return r.need || r.error ? CUTOUT.careful(image) : r.blob;
+    if (r.error) console.warn(r.error); if (phone_) { CUTOUT.bad = r.error || ""; return r.blob; } return r.need || r.error ? CUTOUT.careful(image) : r.blob;
   };
   // The big model, for a photo with a real background behind
   CUTOUT.careful = (image) => ask(async () => {

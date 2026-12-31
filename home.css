@@ -1,4 +1,4 @@
-/* Web4ge welcome page */
+/* WebForge welcome page */
 @font-face{font-family:Arimo;src:url(fonts/arimo-latin-wght-normal.woff2);font-weight:400 700;font-display:swap} /* same shapes as Arial, for phones without it */
 @font-face{font-family:"Inter Tight";src:url(fonts/inter-tight-latin-300-normal.woff2);font-weight:300;font-display:swap} /* headline */
 @font-face{font-family:Readex;src:url(fonts/readex-pro-arabic-wght-normal.woff2);font-weight:160 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF} /* Arabic */

@@ -5,11 +5,26 @@
 Object.assign(WORDS, {
   "Phone version": ["Version téléphone", "نسخة الهاتف"], "Computer version": ["Version ordinateur", "نسخة الحاسوب"], "On the phone": ["Sur le téléphone", "على الهاتف"], "Its first place": ["Sa place de départ", "مكانه الأول"], "Hide it here": ["Cacher ici", "إخفاء هنا"], "Show what is hidden on the phone ({n})": ["Montrer ce qui est caché sur le téléphone ({n})", "إظهار المخفي على الهاتف ({n})"],
   "Hidden on the phone. The background of the page brings it back.": ["Caché sur le téléphone. Touchez le fond de la page pour le remettre.", "مخفي على الهاتف. المس خلفية الصفحة لإعادته."], "This page is empty": ["Cette page est vide", "هذه الصفحة فارغة"], "Name of the page": ["Nom de la page", "اسم الصفحة"], "Rename the page": ["Renommer la page", "إعادة تسمية الصفحة"], "Save_": ["Enregistrer", "حفظ"],
+  "This part is empty": ["Cette partie est vide", "هذا الجزء فارغ"], "Removing the background… The first time takes longer.": ["Détourage de la photo… La première fois est plus longue.", "جارٍ إزالة الخلفية… المرة الأولى أطول."], "The background of this photo could not be removed.": ["Le fond de cette photo n’a pas pu être enlevé.", "تعذّرت إزالة خلفية هذه الصورة."],
 });
 Object.assign(ENGLISH_, { "Save_": "Save" });
 {
   const hold = $("hold"), wanted = () => !only && !example && isPhone() && prefs().edit !== "computer" && !inStudio() && openMain !== "Draw_";
   let mini = null, high = 0, z = 1, timer = 0, page_ = "", last = 0, fly = null;
+  // A custom page is cut in three on the phone too: the header, the body and the footer (zones.js). What is empty keeps a place, with its button. "Powered by" is always at the bottom of the screen, or lower
+  let bands_ = [];
+  function bands(q, el, end) {
+    const seen = desk.clientHeight / (desk.clientWidth / PHONE) - SIGN; bands_ = []; if (!q.free) return stretchPhone(q, el, end, seen);
+    const kids = () => [...el.children].filter((n) => n.dataset.id), of = (z) => { const ids = new Set(zoneThings(z, q).map((p) => p.id)); return kids().filter((n) => ids.has(n.dataset.id)); }, down_ = (y, by) => { [...el.children].forEach((n) => { const v = parseFloat(n.style.top); if (v >= y - 1) n.style.top = `${v + by}px`; }); end += by; }, foot_ = (l) => Math.max(...l.map((n) => n.offsetTop + n.offsetHeight));
+    const H = of("Header"), B = of("Body"), D = of("Footer"); let a = 96; if (H.length) a = Math.round(foot_(H) + 10); else down_(0, a); if (!B.length) { if (D.length) down_(a, 300); else end = Math.max(end, a + 300); } else if (H.length) { const y = Math.min(...B.map((n) => n.offsetTop)); if (y < a) a = Math.max(0, y); }
+    let c = D.length ? Math.min(...D.map((n) => n.offsetTop)) - 10 : end + (B.length ? 24 : 0); if (!D.length) end = c + 110; const more = seen - end; if (more > 0) { if (D.length) down_(c, more); else end += more; c += more; }
+    bands_ = [["Header", 0, a, H.length], ["Body", a, c, B.length], ["Footer", c, end, D.length]]; return end;
+  }
+  const bandMarks = () => (page().free ? bands_ : []).map(([name, a, b, full]) => {
+    const go = (n, f) => { n.addEventListener("pointerdown", (e) => e.stopPropagation()); n.addEventListener("click", (e) => { e.stopPropagation(); f(); }); return n; }, tab = go(make("button", { type: "button", className: "mz_tab", textContent: t(name) }), () => { choose([]); openMain = name; drawSide(); });
+    const e = make("div", { className: "mz_" }, tab); e.style.top = `${a * z}px`; e.style.height = `${(b - a) * z}px`; if (chosen.length) tab.hidden = true;
+    if (!full) e.append(make("div", { className: "mz_none" }, make("p", { textContent: t("This part is empty") }), go(make("button", { type: "button", textContent: t(name === "Body" ? "Add a section" : `Ready-made ${name.toLowerCase()}`) }), () => zoneReady(name)))); return e;
+  });
   const box_ = () => hold.getBoundingClientRect(), num = (v) => Math.round(v * 100) / 100;
   const pageItem = (i) => items().find((p) => p.id === i);
   Object.assign(MINI, {
@@ -24,14 +39,14 @@ Object.assign(ENGLISH_, { "Save_": "Save" });
     draw() {
       clearTimeout(timer); timer = 0; if (!MINI.on) return; if (editing || writing || fly || drag) { timer = setTimeout(MINI.draw, 250); return; }
       const q = page(), old = mini, el = make("div", { className: "art tiny mini_", id: "mini" }); el.style.visibility = "hidden"; hold.insertBefore(el, over); mini = el;
-      const body_ = phonePage(q, el, (p) => { const e = drawPart(p), own = pageItem(p.id); e.k_ = own?.size ? p.size / own.size : 1; return e; }); high = Math.round(body_ + SIGN); el.append(signLine(q, body_, true)); el.querySelectorAll("img").forEach((i) => { i.decoding = "sync"; });
+      const body_ = phonePage(q, el, (p) => { const e = drawPart(p), own = pageItem(p.id); e.k_ = own?.size ? p.size / own.size : 1; return e; }); const low_ = bands(q, el, body_); high = Math.round(low_ + SIGN); el.append(signLine(q, low_, true)); el.querySelectorAll("img").forEach((i) => { i.decoding = "sync"; });
       el.style.background = q.bg; el.style.height = `${high}px`; const w = q.wall && wallLayer({ long: high > 2200, ...q.wall }); if (w) el.append(w);
-      if (!shownIn(q).length) { const b = word(t("Add a section"), () => openSections(), "dark"); el.append(make("div", { className: "mempty_" }, make("p", { textContent: t("This page is empty") }), b)); }
+      if (!q.free && !shownIn(q).length) { const b = word(t("Add a section"), () => openSections(), "dark"); el.append(make("div", { className: "mempty_" }, make("p", { textContent: t("This page is empty") }), b)); }
       if (page_ !== q.id) desk.scrollTop = 0; page_ = q.id; MINI.size(); const top = desk.scrollTop; el.style.visibility = ""; old?.remove(); desk.scrollTop = top; drawFloat(); last = performance.now(); drawOver(); const id = chosen[0]; if (id && old && !old.querySelector(`.it[data-id="${CSS.escape(id)}"]`)) aboveBox($("pop"));
     },
     over() { // the frames, around what is seen
       const a = box_(), list = parts(); [mini, floats].forEach((x) => x?.querySelectorAll(".held_").forEach((e) => e.classList.remove("held_", "tall_")));
-      over.replaceChildren(...list.map((p) => {
+      over.replaceChildren(...bandMarks(), ...list.map((p) => {
         const n = MINI.node(p.id); if (!n) return ""; n.classList.add("held_"); if (tall(n)) n.classList.add("tall_"); if (isFloat(p)) return ""; const r = n.getBoundingClientRect(), f = make("div", { className: `frame${p.lock ? " locked" : ""}${editing === p.id ? " writing" : ""}` });
         f.style.cssText = `left:${r.left - a.left}px;top:${r.top - a.top}px;width:${r.width}px;height:${r.height}px`;
         if (list.length === 1 && !p.lock && !inner) { const b = make("i", { className: "grip mgrip_" }); b.addEventListener("pointerdown", (e) => bigger(e, p, n)); f.append(b); }
@@ -69,7 +84,7 @@ Object.assign(ENGLISH_, { "Save_": "Save" });
 
   // ----- With a finger: a tap chooses, pulling scrolls. What is chosen is pulled at once, the rest after a long press -----
   function down(e) {
-    if (e.target.closest(".grip")) return true; if (editing && MINI.node(editing)?.contains(e.target)) return true;
+    if (e.target.closest(".grip,.mempty_ button,.mz_ button")) return true; if (editing && MINI.node(editing)?.contains(e.target)) return true;
     if (document.activeElement !== document.body) document.activeElement?.blur?.();
     const hit = aim(e), n = hit && MINI.node(hit), mine = hit && chosen.length === 1 && chosen[0] === hit; let long = 0, on = false;
     const x0 = e.clientX, y0 = e.clientY, far = (m) => Math.hypot(m.clientX - x0, m.clientY - y0);

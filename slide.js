@@ -24,7 +24,7 @@
     document.querySelectorAll("#look").forEach((l) => { l.disabled = true; l.media = "not all"; });
     root.classList.remove("acc_"); // the account page is closed
     const title = document.querySelector("title");
-    title.dataset.t = "Dashboard | Web4ge";
+    title.dataset.t = "Dashboard | WebForge";
     document.body.className = "app";
     document.body.innerHTML = DASHBOARD;
     scrollTo(0, 0);
@@ -52,7 +52,7 @@
   // Where the welcome shows its big W (same sums as in welcome.js)
   function place() {
     const probe = document.createElement("span");
-    probe.textContent = "Web4ge";
+    probe.textContent = "WebForge";
     probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font:700 24px Arial,Arimo,sans-serif;letter-spacing:-.045em";
     document.body.append(probe);
     const width = 31 + 9 + probe.getBoundingClientRect().width;

@@ -130,11 +130,11 @@ const ACCOUNT = (() => {
   function enter() { history.replaceState(null, "", location.pathname + location.search); document.getElementById("enter").click(); }
   function open(v, bad) {
     draw(v, bad); if (shown) return; shown = true; box.hidden = false; void box.offsetWidth; root.classList.add("acc_"); from = document.activeElement;
-    [bar.querySelector("nav"), bar.querySelector(".burger"), document.querySelector(".copy .cta")].forEach((e) => { e.inert = true; }); document.title = `${t(v === "login" ? "Sign in" : "Create an account")} | Web4ge`; requestAnimationFrame(line);
+    [bar.querySelector("nav"), bar.querySelector(".burger"), document.querySelector(".copy .cta")].forEach((e) => { e.inert = true; }); document.title = `${t(v === "login" ? "Sign in" : "Create an account")} | WebForge`; requestAnimationFrame(line);
     if (matchMedia("(hover:hover)").matches) setTimeout(() => shown && body.querySelector("input")?.focus({ preventScroll: true }), calm() ? 0 : 700);
   }
   function close() {
-    if (!shown) return; shown = false; root.classList.remove("acc_"); [bar.querySelector("nav"), bar.querySelector(".burger"), document.querySelector(".copy .cta")].forEach((e) => { e.inert = false; }); document.title = t("Web4ge: create your own website"); from?.focus?.({ preventScroll: true });
+    if (!shown) return; shown = false; root.classList.remove("acc_"); [bar.querySelector("nav"), bar.querySelector(".burger"), document.querySelector(".copy .cta")].forEach((e) => { e.inert = false; }); document.title = t("WebForge: create your own website"); from?.focus?.({ preventScroll: true });
     setTimeout(() => { if (!shown) box.hidden = true; }, calm() ? 0 : 750);
   }
   const look = () => { if (!document.contains(box)) return; const v = location.hash.slice(1); if (["signup", "login", "forgot"].includes(v)) { if (v !== view || !shown) open(v); } else if (!recovery) close(); };

@@ -467,7 +467,7 @@ input[type=range]:focus-visible{outline:none}
 .has_photo .s_water{mix-blend-mode:soft-light}.has_photo .tv_stick{background:none}.scene_.has_photo .tr_flat{background:none!important}.has_photo .tr_ground:has(>.tr_flat) .tr_veil{display:block}
 .quick .ground_bar:has(.gpart_){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;max-width:none}.gpart_{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;min-width:300px}.gpart_+.gpart_{padding-top:12px;border-top:1px solid var(--edge)}.gpart_>h4{grid-column:1/-1;margin:0 0 4px;font-size:13px;font-weight:600;color:var(--soft)}.gpart_>.gphoto_{grid-column:1/-1;display:block;margin-top:6px}.quick .gpart_>.gphoto_ .say_{display:block;width:100%;height:38px!important;margin:0}.quick .gpart_ .lab_{min-width:0}.quick .gpart_ .lab_ span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gname_{margin:12px 0 2px;font-size:13px;font-weight:600;color:var(--soft)}.gname_:first-child{margin-top:0}
 .gpart_>.gcell_:last-child:nth-child(even){grid-column:1/-1}.gpart_>.gcell_:last-child:nth-child(even) .off_{margin-inline-start:12px!important}
-/* the buttons of the preview are on the left: "Powered by Web4ge" is on the right */
+/* the buttons of the preview are on the left: "Powered by WebForge" is on the right */
 .show:not(.held)>.tools_,.show:not(.held)>.tools_.low_{left:20px;right:auto;bottom:16px;translate:none}
 
 /* in Arabic too, the page starts at the left edge of the screen */

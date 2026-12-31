@@ -49,7 +49,7 @@
   if (!there || there.w !== innerWidth) there = null; // the height can change on a phone (address bar)
 
   let home, middle, small, name;
-  const words = t("Welcome to Web4ge").replace("Web4ge", "").trim(), hello = cut(words);
+  const words = t("Welcome to WebForge").replace("WebForge", "").trim(), hello = cut(words);
   function set() {
     // The real logo starts big in the middle, then goes home
     home = logo.getBoundingClientRect();
@@ -66,7 +66,7 @@
     small = `scale(${1 / big})`;
     hi.style.top = `${y - parseFloat(getComputedStyle(hi).fontSize) * 1.9}px`;
 
-    name = cut("Web4ge");
+    name = cut("WebForge");
     const plain = document.createRange(), holder = document.createElement("span"), inside = document.createElement("span");
     plain.selectNodeContents(logo.lastChild);
     holder.className = "big";

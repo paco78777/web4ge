@@ -12,7 +12,7 @@ const ntiles_ = (list, now, face, change) => { const box = make("div", { classNa
 const KIND_FACE = { Custom: "brush", Empty: "zone2", Header: "zone1", Banner: "image", Slideshow: "wand", Products_: "bag", Photos: "album", Text: "text", Footer: "zone3" };
 // A row of words that goes to a second line
 const rowsSeen = new ResizeObserver((l) => l.forEach(({ target: e }) => { if (!e.isConnected) return rowsSeen.unobserve(e); if (e.classList.contains("nrows_") || !e.offsetWidth) return; const k = [...e.children]; if (k.length > 1 && k.at(-1).offsetTop > k[0].offsetTop + 8) e.classList.add("nrows_", ...(k.length < 4 ? ["nsolo_"] : [])); }));
-// The buttons under the preview: they go up when a button of the website, or "Powered by Web4ge", is under them
+// The buttons under the preview: they go up when a button of the website, or "Powered by WebForge", is under them
 let liftSoon = 0;
 function liftTools(wait = 160) { clearTimeout(liftSoon); liftSoon = setTimeout(() => {
   const s = $("show"), T = s.querySelector(":scope>.tools_"); if (!T || s.hidden || s.classList.contains("held")) return; const r = { w: T.offsetWidth, h: T.offsetHeight, x: T.offsetLeft, y: T.offsetTop }, low = (s.classList.contains("sideways_") ? s.scrollLeft + s.clientWidth > s.scrollWidth - 420 : s.scrollTop + s.clientHeight > s.scrollHeight - 74) ? 46 : 0;

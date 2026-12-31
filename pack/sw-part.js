@@ -1,4 +1,4 @@
-// Made by pack/make-sw.py. Keeps the files of Web4ge on the device: they are asked to the internet only when they changed
+// Made by pack/make-sw.py. Keeps the files of WebForge on the device: they are asked to the internet only when they changed
 const V = "core-__V__", REST = "rest-__REST__", CORE = __CORE__;
 const pathOf = (url) => decodeURIComponent(url.pathname.slice(new URL(self.registration.scope).pathname.length)) || "index.html";
 self.addEventListener("install", (e) => e.waitUntil((async () => {
