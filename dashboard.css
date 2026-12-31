@@ -432,3 +432,17 @@ html:has(.app){overflow:hidden} /* the page never scrolls, only its middle: no s
 .app footer .me .who_ #meMore:not(:empty){display:block!important;color:var(--soft);font-weight:400}.app footer .me .who_ #meMore::before{content:"· "}
 /* On a phone and a tablet the three ways start right under the logo, next to the Back arrow */
 @media (max-width:860px) and (min-height:481px){#main:has(.choices:not([hidden])){align-items:start;padding-top:12px!important}.choices h1{padding-inline:40px;margin-bottom:clamp(16px,2.600vh,30px)}}
+
+/* ---------- The profile popup (profile.js) ---------- */
+#panel-profiles{width:min(620px,100vw - 32px)}#panel-profiles .pbody{padding-bottom:18px}
+#panel-profiles .mine_{align-items:flex-start;padding:26px 0 24px}#panel-profiles .mine_ input[type=text]{height:38px;margin:0;padding:0;border:0;border-bottom:1px solid var(--edge);border-radius:0}#panel-profiles .mine_ input[type=text]:focus{border-color:#F08A45}
+#faceMore:empty{display:none}#faceMore{overflow-wrap:anywhere}#panel-profiles .hues{gap:8px;margin-top:14px;padding:0;border:0}#panel-profiles .hues button:not(.text_){position:relative;width:22px;height:22px}#panel-profiles .hues button:not(.text_)::after{content:"";position:absolute;inset:-4px}
+.sums_{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0;padding:16px 0;border-block:1px solid var(--edge)}.sums_ dt{font-size:14px;color:var(--soft)}.sums_ dd{margin:2px 0 0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#panel-profiles .set_ small{overflow-wrap:anywhere}#panel-profiles .set_{min-height:58px;padding:10px 0}#panel-profiles .act{border-radius:4px}#panel-profiles .act:hover:not(:disabled){background:#FFD8B5;color:#10231E}.act:disabled{opacity:.6}
+#panel-profiles .told_{min-height:0;padding:0}#panel-profiles .told_:not(:empty){padding-top:12px}
+.fill_{display:grid;gap:14px;padding:16px 0 18px;border-bottom:1px solid var(--edge)}.fill_ label span{display:block;font-size:14px;color:var(--soft)}.panel .fill_ input{width:100%;height:38px;margin:0;padding:0;font:400 16px/1.3 var(--font);color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);border-radius:0}.panel .fill_ input:focus{outline:0;border-color:#F08A45}.panel .fill_ .error{margin:0}.fill_ .error:empty{display:none}
+.fillgo_{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px}.fillgo_ .text_{margin:0;margin-inline-end:auto}
+#panel-profiles #newForm input{padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0}#panel-profiles #newForm input:focus{border-color:#F08A45}#panel-profiles #newForm .act{height:38px}
+#panel-profiles .people small{font-size:14px;color:var(--soft)}#panel-profiles .people .who_{display:grid}
+.leave_{display:flex;align-items:center;gap:10px;width:100%;margin-top:22px;padding:16px 0 10px;font-size:16px;text-align:start;color:var(--bad);background:none;border:0;border-top:1px solid var(--edge)}.leave_[hidden]{display:none}.leave_ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}.leave_:hover span{text-decoration:underline;text-underline-offset:4px}[dir=rtl] .leave_ svg,[dir=rtl] .options #logOut svg{scale:-1 1}
+@media (max-width:480px){.sums_{grid-template-columns:1fr 1fr}#panel-profiles .mine_{gap:16px}#panel-profiles .bigface .pface{width:76px;height:76px}}

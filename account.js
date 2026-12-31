@@ -14,7 +14,7 @@ Object.assign(WORDS, {
 const ACCOUNT = (() => {
   const K = typeof ACCOUNT_KEYS === "undefined" ? {} : ACCOUNT_KEYS, on = Boolean(K.url && K.key), base = String(K.url || "").replace(/\/+$/, "") + "/auth/v1/", online = /^https?:$/.test(location.protocol);
   const now = () => { try { const a = JSON.parse(localStorage.getItem("account")); return on && a?.trial ? null : a; } catch { return null; } }; // a trial is not an account once the real ones are connected
-  const WHY = { invalid_credentials: "Wrong email or password.", user_already_exists: "This email already has an account. Sign in.", email_exists: "This email already has an account. Sign in.", email_not_confirmed: "Open the link we sent to your email first.", over_request_rate_limit: "Too many tries. Wait a little.", over_email_send_rate_limit: "Too many tries. Wait a little.", weak_password: "This password is too easy to guess.", email_address_invalid: "Write a full email, like name@example.com.", validation_failed: "Write a full email, like name@example.com." };
+  const WHY = { invalid_credentials: "Wrong email or password.", user_already_exists: "This email already has an account. Sign in.", email_exists: "This email already has an account. Sign in.", email_not_confirmed: "Open the link we sent to your email first.", over_request_rate_limit: "Too many tries. Wait a little.", over_email_send_rate_limit: "Too many tries. Wait a little.", weak_password: "This password is too easy to guess.", same_password: "This is already your password.", reauthentication_needed: "Log out, sign in again, then change it.", email_address_invalid: "Write a full email, like name@example.com.", validation_failed: "Write a full email, like name@example.com." };
   async function ask(path, body, token, method = "POST") {
     let r, j = {};
     try { r = await fetch(base + path, { method, headers: { apikey: K.key, "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body && JSON.stringify(body) }); } catch { throw new Error("No internet. Check your connection and try again."); }
@@ -41,7 +41,7 @@ const ACCOUNT = (() => {
       const good = () => { const a = on && now(); return a?.token && a.until > Date.now() + 60000 ? a.token : ""; }; if (good()) return good(); if (!on || !now()?.again) return "";
       const renew = async () => {
         if (good()) return good(); const a = now(); if (!a?.again) return "";
-        try { const j = await ask("token?grant_type=refresh_token", { refresh_token: a.again }); keep(a.name, a.email, j); return j.access_token; }
+        try { const j = await ask("token?grant_type=refresh_token", { refresh_token: a.again }); keep(a.name, j.user?.email || a.email, j); return j.access_token; }
         catch (e) { if (e.status !== 400 && e.status !== 401 && e.status !== 403) throw e; if (now()?.again !== a.again) return good(); try { localStorage.removeItem("account"); } catch {} return ""; } // the account has to log in again
       };
       return navigator.locks ? navigator.locks.request("web4ge-token", renew) : renew();
@@ -55,6 +55,14 @@ const ACCOUNT = (() => {
     },
     async enter(email, password) { if (!on) return keep("", email); const j = await ask("token?grant_type=password", { email, password }); return keep(...who(j.user, email), j); },
     async forgot(email) { if (!on) throw new Error("This part will work once the accounts are connected."); await ask(`recover${back()}`, { email }); return "sent"; },
+    // Changes of somebody already signed in (profile.js). ways: how this account can come in ("email", "google")
+    ways() { try { const a = now(), m = JSON.parse(atob(a.token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).app_metadata || {}; return m.providers || [m.provider]; } catch { return []; } },
+    async newPassword(old, password) {
+      let a = now(), s; if (old !== null) { try { s = await ask("token?grant_type=password", { email: a.email, password: old }); } catch (e) { throw e.message === WHY.invalid_credentials ? new Error("The current password is wrong.") : e; } }
+      const tk = s?.access_token || (await this.token()); if (!tk) throw new Error("Sign in again first."); await ask("user", { password }, tk, "PUT"); if (s) keep(a.name, a.email, s);
+    },
+    async newEmail(email) { const tk = await this.token(); if (!tk) throw new Error("Sign in again first."); await ask(`user${back()}`, { email }, tk, "PUT"); },
+    async others() { const tk = await this.token(); if (!tk) throw new Error("Sign in again first."); let r; try { r = await fetch(`${base}logout?scope=others`, { method: "POST", headers: { apikey: K.key, Authorization: `Bearer ${tk}` } }); } catch { throw new Error("No internet. Check your connection and try again."); } if (!r.ok) throw new Error("It didn’t work. Try again."); },
     async change(password, s) { const u = await ask("user", { password }, s.access_token, "PUT"); return keep(...who(u, ""), s); },
     async google() {
       if (!on) throw new Error("This part will work once the accounts are connected."); if (!online) throw new Error("Google only works on the online website, not from the folder.");

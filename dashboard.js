@@ -130,8 +130,8 @@ function drawPeople() {
   }), ...(me().photo ? [(() => { const b = document.createElement("button"); b.type = "button"; b.className = "text_"; b.textContent = t("Remove the photo"); b.addEventListener("click", () => { delete me().photo; save(); drawNames(); }); return b; })()] : []));
   $("people").replaceChildren(...data.people.map((p, i) => {
     const row = document.createElement("li"), b = document.createElement("button");
-    b.type = "button"; b.innerHTML = `${faceHtml(p)}<span class="who_"><bdi></bdi></span>`;
-    b.querySelector("bdi").textContent = nameOf(p);
+    b.type = "button"; b.innerHTML = `${faceHtml(p)}<span class="who_"><bdi></bdi><small></small></span>`;
+    b.querySelector("bdi").textContent = nameOf(p); const n_ = mySites(i).length; b.querySelector("small").textContent = t(n_ === 1 ? "1 website" : "{n} websites", { n: n_ });
     if (i === data.now) { b.setAttribute("aria-current", "true"); const on = document.createElement("em"); on.textContent = t("Active"); b.append(on); }
     b.addEventListener("click", () => i !== data.now && use(i)); row.append(b);
     if (data.people.length > 1) {
@@ -145,6 +145,7 @@ function drawPeople() {
     }
     return row;
   }));
+  window.drawAccount?.(); // profile.js
 }
 const still = () => !prefs().motion || matchMedia("(prefers-reduced-motion: reduce)").matches;
 // From one step to the next: the old one fades, then the pieces of the new one rise (dashboard.css)
