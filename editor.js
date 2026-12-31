@@ -2560,7 +2560,14 @@ addEventListener("message", (e) => { const f = document.querySelector(".panel_")
 {
   drawWho();
   $("meList").querySelectorAll("[data-panel]").forEach((b) => b.addEventListener("click", () => openPanel(b.dataset.panel)));
-  const open = (yes) => { $("meList").hidden = !yes; $("me").setAttribute("aria-expanded", yes); };
+  // Log out (or sign in), as in the dashboard. What was just changed is saved first
+  const out_ = $("logOut"), drawOut = () => { if (typeof ACCOUNT === "undefined") return void (out_.hidden = true); const who = ACCOUNT.now(); out_.lastElementChild.textContent = t(who ? "Log out" : "Sign in"); out_.title = who?.email || ""; out_.hidden = false; };
+  out_.addEventListener("click", async () => {
+    if (editing) stopEdit(); keep(); write(); const who = ACCOUNT.now(); if (!who) return void (location.href = "index.html#login"); out_.disabled = true;
+    if (typeof CLOUD !== "undefined" && !(await CLOUD.leave((text) => confirm(text)))) { out_.disabled = false; return; }
+    gone_ = true; ACCOUNT.out(); location.replace("index.html");
+  });
+  const open = (yes) => { if (yes) drawOut(); $("meList").hidden = !yes; $("me").setAttribute("aria-expanded", yes); };
   $("me").addEventListener("click", () => open($("meList").hidden));
   document.addEventListener("click", (e) => { if (!e.target.closest("#me,.tongue")) open(false); });
   document.addEventListener("languagechange", () => { keep(); write(); location.reload(); });
