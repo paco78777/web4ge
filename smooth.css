@@ -1,4 +1,4 @@
 /* ---------- What is not seen does not work: see smooth.js ---------- */
-body:has(>#show:not([hidden]))>#desk{visibility:hidden}body:has(>#show:not([hidden]))>#desk *{animation-play-state:paused!important}
+body.showing_>#desk{visibility:hidden}body.showing_>#desk *{animation-play-state:paused!important}
 #show .far_,#show .far_ *,#show .far_ ::before,#show .far_ ::after{animation-play-state:paused!important}
-.win_.on~*{pointer-events:auto}#show:has(>.win_.w_bk.on) .it.scene_ *{animation-play-state:paused!important}
+.win_.on~*{pointer-events:auto}#show.bookwin_ .it.scene_ *{animation-play-state:paused!important}

@@ -15,14 +15,25 @@ const iconButton = (n, label, click) => { const b = make("button", { className: 
 
 // ---------- Fonts: a file of fonts/library is loaded only when one of its fonts is needed ----------
 const packs = {}, kindOf = Object.fromEntries(FONTS.map(([n, kind, pack]) => [n, { kind, pack }]));
-function fontPack(list) {
-  for (const [name, faces] of list) for (const [sub, weight, data] of faces) {
-    const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
-    document.fonts.add(new FontFace(name, bytes, { weight, ...(sub === "arabic" ? { unicodeRange: "U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF" } : {}) }));
-  }
+// A font is unpacked only when it is used: a whole file of them froze a phone for two seconds
+const waitingFonts = {}, ARAB_ = { unicodeRange: "U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF" };
+function fontPack(list) { for (const [name, faces] of list) waitingFonts[name] = faces; }
+function unpack_(name) { const faces = waitingFonts[name]; if (!faces) return; delete waitingFonts[name]; for (const [sub, weight, data] of faces) document.fonts.add(new FontFace(name, Uint8Array.from(atob(data), (c) => c.charCodeAt(0)), { weight, ...(sub === "arabic" ? ARAB_ : {}) })); settleSoon(); }
+let settling_ = 0; const settleSoon = () => { if (!settling_) settling_ = requestAnimationFrame(() => { settling_ = 0; settle(); }); };
+// Online: only the piece of this font (fonts.bin), kept on the device for the next time
+const online_ = /^https?:$/.test(location.protocol) && !window.WF_OUT && typeof FONT_AT !== "undefined", asked_ = {};
+async function piece_(name, arab) {
+  const rows = FONT_AT[name].filter((r) => r[0] === arab); if (!rows.length) return; const from = rows[0][2], size = rows.reduce((n, r) => n + r[3], 0), key = `fonts/library/${encodeURIComponent(name)}-${arab}.piece`; let kept = null, data = null;
+  try { kept = await caches.open(`fonts-${FONT_BIN.split("=")[1]}`); const had = await kept.match(key); if (had) data = await had.arrayBuffer(); } catch {}
+  if (data?.byteLength !== size) { const r = await fetch(FONT_BIN, { headers: { Range: `bytes=${from}-${from + size - 1}` } }); if (!r.ok) throw new Error(name); data = await r.arrayBuffer(); if (r.status !== 206) data = data.slice(from, from + size); if (data.byteLength !== size) throw new Error(name); kept?.put(key, new Response(data.slice(0))).catch(() => {}); }
+  for (const [, weight, start, n] of rows) document.fonts.add(new FontFace(name, data.slice(start - from, start - from + n), { weight, ...(arab ? ARAB_ : {}) })); settleSoon();
 }
-const loadPack = (n) => (packs[n] ??= new Promise((done) => { const s = make("script", { src: `fonts/library/${n}.js` }); s.onload = s.onerror = () => { done(); requestAnimationFrame(settle); }; document.head.append(s); }));
-const needFont = (name) => (kindOf[name] ? loadPack(kindOf[name].pack) : Promise.resolve());
+const loadPack = (n) => (packs[n] ??= new Promise((done) => { const s = make("script", { src: `fonts/library/${n}.js` }); s.onload = s.onerror = () => done(); document.head.append(s); }));
+const fromPack_ = (name) => loadPack(kindOf[name].pack).then(() => unpack_(name));
+const needFont = (name) => (!kindOf[name] ? Promise.resolve() : (asked_[name] ??= !online_ || !FONT_AT[name] ? fromPack_(name) : piece_(name, 0).then(() => { const more = () => piece_(name, 1).catch(() => {}); return lang === "ar" ? more() : void setTimeout(more, 900); }).catch(() => fromPack_(name))));
+// The sections also have fonts of their own, written in their style: what is on the page is read, and its fonts are asked
+function fontsOn(root) { const l = new Set(), see = (e) => { for (const n of getComputedStyle(e).fontFamily.split(",").slice(0, 2)) { const f = n.trim().replace(/^["']|["']$/g, ""); if (kindOf[f] && !asked_[f]) l.add(f); } }; if (root?.nodeType !== 1) return []; see(root); for (const e of root.querySelectorAll("*")) if (e.firstChild?.nodeType === 3 || e.matches("input,select,textarea")) see(e); return [...l].map(needFont); }
+{ let news = [], due = 0; new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n.nodeType === 1) news.push(n); if (news.length && !due) due = setTimeout(() => { due = 0; const all = news.filter((e) => e.isConnected); news = []; const more = all.filter((e) => !all.some((o) => o !== e && all.length < 40 && o.contains(e))).flatMap(fontsOn); if (more.length) Promise.all(more).then(() => { if (writing || editing || drag || !$("show").hidden) return; if (!only) redrawAll((p) => p.k === "scene" || p.k === "dish"); }); }, 60); }).observe(document.documentElement, { childList: true, subtree: true }); }
 const family = (name) => `"${name}", Readex, Arial, sans-serif`;
 
 // ---------- The website ----------
@@ -114,6 +125,7 @@ if (!example && !site.ph) {
   }));
 }
 document.documentElement.classList.toggle("ph_", Boolean(site.ph)); // the photos of the template are not on it (blank.css)
+function upToDate() {
 if (site.design === "studio") site.design = "street"; site.pages.forEach((g) => g.items.forEach((p) => { if (["n_studio", "n_walker", "n_fabric"].includes(p.sc)) p.sc = "n_rip"; if (p.look === "studio") p.look = "street"; if (p.stg) { delete p.stg; p.rpg = 1; } })); // the template in 3D was replaced
 site.products ??= []; newOff = site.off || [];
 // The model switch was taller than most screens: it is lowered once, and what was under it goes up
@@ -220,6 +232,8 @@ if (site.v < 17) { // the special sections open a window to choose and to put in
   site.pages.forEach((g) => g.items.forEach((p) => { if (p.k === "scene" && p.page) p.page = 0; }));
   site.v = 17;
 }
+}
+upToDate();
 // What fills the top of a page (the slideshow, a big photo, the photos of a product) stays against its edges: a small slip of the mouse leaves no white strip
 function dock(g) {
   return g.items.filter((p) => { if (p.r || p.h < 200 || Math.abs(p.x) > 40 || Math.abs(p.y) > 40 || (!p.x && !p.y) || !["walk", "box", "gallery", "thanks", "image", "video", "album"].includes(p.k) || !(p.w >= WIDE - 2 || (p.k === "gallery" && p.w > 600))) return false; p.x = 0; p.y = 0; return true; });
@@ -779,7 +793,7 @@ function drawSign() { art.querySelector(":scope>.sign_")?.remove(); art.append(s
 function drawPage() {
   editing = null;
   art.style.background = page().bg;
-  art.replaceChildren(...items().map((p) => drawPart(p))); drawWall();
+  art.replaceChildren(...items().filter((p) => !only || AUTO.has(p.k)).map((p) => drawPart(p))); drawWall(); // the website alone: only what gives its height is drawn here, nobody sees it
   measure(); drawSign(); MINI.soon();
 }
 const redrawAll = (kind) => { const top = desk.scrollTop; items().filter((p) => (kind ? kind(p) : LIVE[p.k])).forEach(redraw); desk.scrollTop = top; drawOver(); };
@@ -2111,7 +2125,7 @@ function ingCells(q, after) {
     const face = photoBox("Photo", x.photo, (v) => { x.photo = v; after(); }, () => { delete x.photo; after(); }); face.querySelectorAll("small").forEach((e) => e.remove());
     return make("div", { className: "ing_" }, face, n, iconButton("bin", t("Delete"), () => { q.ing.splice(i, 1); after(); })); });
 }
-function ingButtons(q, after) { return make("div", { className: "vnew_" }, word(t("Add an ingredient"), () => { newIng(q); after(); }, "wide"), manyButton(() => pickMany((m) => { newIng(q, m); after(); }, true), "Add several photos", "wide shots_")); }
+function ingButtons(q, after) { return make("div", { className: "vnew_ many_" }, word(t("Add an ingredient"), () => { newIng(q); after(); }, "wide"), manyButton(() => pickMany((m) => { newIng(q, m); after(); }, true), "Add several photos", "wide shots_")); }
 const ingBar = (q) => { const after = () => { redrawAll(); keep(); refresh(); }; return make("div", { className: "ingbar_" }, make("span", { className: "lab_", textContent: t("Ingredients") }), make("div", { className: "ingrow_" }, ...ingCells(q, after)), ingButtons(q, after)); };
 // ---------- The menu on the side: its logo, its links and its buttons ----------
 const burgerOf = (g) => g.items.find((p) => p.k === "burger");
@@ -2543,7 +2557,7 @@ addEventListener("message", (e) => { const f = document.querySelector(".panel_")
   document.addEventListener("languagechange", () => { keep(); write(); location.reload(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
 }
-const mine = new Set(site.pages.flatMap((q) => q.items.flatMap((p) => (p.k === "text" ? [p.font, ...usedFonts(p)] : [p.f1, p.f2, p.wf].filter(Boolean)))));
+const fontsOf_ = () => new Set(site.pages.flatMap((q) => q.items.flatMap((p) => (p.k === "text" ? [p.font, ...usedFonts(p)] : [p.f1, p.f2, p.wf].filter(Boolean))))), mine = fontsOf_();
 // Refreshing the page comes back to the same place: page, height, zoom, side bar, preview
 function remember() {
   if (only) return;
@@ -2556,7 +2570,7 @@ function comeBack() {
   if (only && !example) phoneMover();
   if (only) {
     openShow(startPage ? Number(startPage) : Math.max(site.pages.findIndex((q) => q.role === "home"), 0));
-    if (example && parent !== window) { const pics = [...document.querySelectorAll("#show img")].filter((e) => e.getBoundingClientRect().top < innerHeight).slice(0, 16); Promise.race([Promise.all(pics.map((e) => e.decode().catch(() => {}))), new Promise((ok) => setTimeout(ok, 2500))]).then(() => requestAnimationFrame(() => parent.postMessage("webforge:drawn", "*"))); } // the page of the templates takes its picture away
+    if (example && parent !== window) demoDrawn();
     return;
   }
   if (!before) return;
@@ -2564,7 +2578,17 @@ function comeBack() {
   desk.scrollTop = before.top * zoom; desk.scrollLeft = before.left; $("side").scrollTop = before.side;
   if (before.show && site.pages[before.show.i]) { openShow(before.show.i); $("show").scrollTop = before.show.top; }
 }
+// The page of the templates takes its picture away when the store is really drawn
+function demoDrawn(again) { const k = site.design, more = again ? [] : fontsOn($("show")); if (more.length) return void Promise.all(more).then(() => { if (site.design !== k) return; openShow(shown); demoDrawn(true); }); // the fonts of its sections came: they are drawn with them
+  const pics = [...document.querySelectorAll("#show img")].filter((e) => e.getBoundingClientRect().top < innerHeight).slice(0, 16); Promise.race([Promise.all(pics.map((e) => e.decode().catch(() => {}))), new Promise((ok) => setTimeout(ok, 2500))]).then(() => requestAnimationFrame(() => { if (site.design === k) { parent.postMessage("webforge:drawn", "*"); parent.postMessage({ drawn: k }, "*"); } })); }
+// Another template in the same page: nothing is started again (it took more than ten seconds on a phone)
+function showDemo(k, name) {
+  if (!BLANKS[k]) return; quiet = true; site = { id: "example", name: name || t("Shop name"), design: k, ...fromBlank(k, name, true) }; upToDate(); site.pages.forEach(dock); site.pages.forEach((g) => { g.items = g.items.filter((p) => p.k !== "forge"); }); const st = site.pages.findIndex((g) => g.role === "studio"); if (st > -1) site.pages.splice(st, 1);
+  steps.splice(0, steps.length, JSON.stringify(site)); at = 0; heads_.clear(); for (const x in state) delete state[x]; inner = null; chosen = []; document.querySelectorAll(".win_,.drawer").forEach((e) => e.remove()); $("show").hidden = true; $("show").replaceChildren();
+  Promise.all([...fontsOf_()].map((n) => needFont(n).then(() => document.fonts.load(`20px "${n}"`)).catch(() => {}))).then(() => { if (site.design !== k) return; drawPage(); comeBack(); });
+}
+if (example && parent !== window) addEventListener("message", (e) => { if (e.source === parent && typeof e.data?.demo === "string") showDemo(e.data.demo, e.data.name || ""); });
 document.body.classList.toggle("only", only);
-drawTabs(); drawSide();
+if (!only) { drawTabs(); drawSide(); }
 if (!only) setTimeout(() => improve().then(polish).then(() => prefs().cut !== "never" && requestIdleCallback(CUTOUT.warm)), 1500);
 Promise.all([...mine].map((n) => needFont(n).then(() => document.fonts.load(`20px "${n}"`)).catch(() => {}))).then(() => { drawPage(); if (!only && fresh_) store(); settled(); $("undo").disabled = at === 0; $("redo").disabled = at === steps.length - 1; comeBack(); setTimeout(() => { quiet = false; }, 1500); });

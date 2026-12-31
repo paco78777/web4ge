@@ -182,7 +182,7 @@ function draw(step, focus, keepStore) {
   clearTimeout(waiting);
   $("main").scrollTop = 0;
   if (step === "templates" && !keepStore) hold(designs[0]); // always starts with the first one
-  if (step === "templates" && !keepStore) later(1100, prepareAll); // the stores load behind once the templates have arrived
+  if (step === "ways") later(900, prepareAll); if (step === "templates" && !keepStore) later(1100, prepareAll); // the stores load behind once the templates have arrived
   if (focus) (step === "name" ? $("siteName") : step === "add" ? $("add") : document.querySelector(`[data-step=${step}] h1`)).focus({ preventScroll: true });
 }
 $("domGo").addEventListener("click", () => { openSide(false); location.hash = "domain"; });
@@ -296,9 +296,18 @@ function fill(box, design, name = "", extra = "") {
   page.title = name || design.querySelector("b").textContent;
   const which = design.dataset.design; // the first two are pages of their own, the others are drawn by the editor
   page.src = SHOPS_[which] ? `collection/shops/${SHOPS_[which]}/index.html` : ["badhabit", "runway"].includes(which) ? `templates/${which}/index.html?name=${encodeURIComponent(name)}&lang=${lang}${extra}` : `editor.html?demo=${which}&name=${encodeURIComponent(name)}`;
-  page.done = new Promise((done) => { const on = () => { removeEventListener("message", told); page.classList.add("ready"); done(); }, told = (e) => { if (e.source === page.contentWindow && e.data === "webforge:drawn") on(); }; addEventListener("message", told); page.addEventListener("load", on, { once: true }); }); // it is drawn, or all of it has arrived
-  box.append(page);
+  page.done = new Promise((done) => { const on = () => { removeEventListener("message", told); page.classList.add("ready"); done(); }, told = (e) => { if (e.source === page.contentWindow && e.data === "webforge:drawn") on(); }; addEventListener("message", told); if (page.src.includes("editor.html")) setTimeout(on, 15000); else page.addEventListener("load", on, { once: true }); }); // it is drawn, or all of it has arrived
+  box.append(page); if (page.src.includes("editor.html")) { page.boot = page.done; engines.push(page); }
   return page;
+}
+// The templates that the editor draws share one or two pages that are already running: only the drawing changes
+const engines = [], MOST = matchMedia("(pointer:coarse),(max-width:860px)").matches ? 1 : 2, alone_ = (d) => SHOPS_[d.dataset.design] || ["badhabit", "runway"].includes(d.dataset.design);
+function reuse(design) {
+  const free = engines.length < MOST ? null : engines.find((p) => !p.classList.contains("shown") && !p.classList.contains("going")) || engines.find((p) => !p.classList.contains("shown")) || engines[0]; if (!free) return null;
+  const which = design.dataset.design; for (const [d, p] of stores) if (p === free) stores.delete(d);
+  free.classList.remove("ready"); free.title = design.querySelector("b").textContent; free.contentWindow?.postMessage("webforge:rest", "*");
+  free.done = new Promise((done) => { const told = (e) => { if (e.source !== free.contentWindow || e.data?.drawn !== which) return; removeEventListener("message", told); if (stores.get(design) === free) free.classList.add("ready"); done(); }; addEventListener("message", told); });
+  free.boot.then(() => stores.get(design) === free && free.contentWindow.postMessage({ demo: which }, "*")); return free;
 }
 // A store is heavy to load: it only starts once nothing moves any more, so the movement stays smooth
 function later(ms, load) { clearTimeout(waiting); waiting = setTimeout(load, still() ? 0 : ms); }
@@ -306,7 +315,7 @@ function later(ms, load) { clearTimeout(waiting); waiting = setTimeout(load, sti
 const showAll = (page) => { stores.forEach((s) => s.contentWindow?.postMessage(s === page && isOpen() ? "webforge:tour" : "webforge:rest", "*")); tour(page && isOpen() ? chosen : null); }; // its small picture on the side goes down with it
 const stores = new Map(); // the example stores already loaded
 function prepare(design) {
-  if (!stores.has(design)) stores.set(design, fill($("store"), design, "", "&still"));
+  if (!stores.has(design)) stores.set(design, (!alone_(design) && reuse(design)) || fill($("store"), design, "", "&still"));
   return stores.get(design);
 }
 // While it loads, its picture is there (on a slow phone it can take several seconds)
@@ -317,9 +326,9 @@ function waitFor(design, page) {
 }
 // One after the other, the one in the middle first
 async function prepareAll() {
-  for (const d of [chosen, designs[0]].filter((d, i, l) => l.indexOf(d) === i)) await prepare(d).done; // the others load when they are opened
+  for (const d of [chosen, ...designs].filter((d, i, l) => !alone_(d) && l.indexOf(d) === i).slice(0, MOST)) if (engines.length < MOST && !stores.has(d)) { await prepare(d).done; await new Promise((ok) => setTimeout(ok, 400)); } // the page that draws them starts in advance
 }
-document.addEventListener("languagechange", () => { stores.clear(); $("store").replaceChildren(); });
+document.addEventListener("languagechange", () => { stores.clear(); engines.length = 0; $("store").replaceChildren(); });
 async function openStore(design) {
   if (isOpen()) { // the side shows all the templates: a click goes from one to the other
     if (design === chosen) return;
@@ -327,7 +336,7 @@ async function openStore(design) {
     designs.forEach((d) => d.classList.toggle("chosen", d === design));
     const page = prepare(design), late = waitFor(design, page);
     const old = [...stores.values()].find((s) => s.classList.contains("shown"));
-    if (chosen !== design || old === page) return;
+    if (chosen !== design) return; if (old === page) return void page.done.then(() => chosen === design && showAll(page)); // the same page draws it
     stores.forEach((s) => { if (s !== old && s !== page) s.classList.remove("shown", "going"); });
     page.classList.add("shown"); page.classList.remove("going"); old?.classList.remove("shown"); setTimeout(() => chosen === design && page.done.then(() => showAll(page)), old && !still() ? 780 : 0);
     if (still() || !old || late) return;

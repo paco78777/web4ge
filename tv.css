@@ -45,7 +45,7 @@
 @media(prefers-reduced-motion:reduce){.show .tv_noise::before,.show .tv_swirl{animation:none}}
 .tv_title.tv_let.s_title{background:none}.scene_ .tv_let .tv_w>span{background:linear-gradient(currentColor,color-mix(in srgb,currentColor 64%,#000));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}.hud_ :is(.hud_a,.hud_b,.hud_d,.hud_e){margin:-5px -8px;padding:5px 8px;border-radius:3px;background:rgb(0 0 0/.62)}
 .win_.w_tv .sizes button{border:1px solid rgb(214 255 245/.55);border-radius:3px}.win_.w_tv .sizes button:is([aria-pressed=true],[aria-checked=true],.on){background:#d6fff5;color:#04100e}
-body:has(#show .hud_on) .side_menu:not(.sm_own){background:#030706!important;color:#d6fff5;border-inline-end:1px solid rgb(214 255 245/.4)}body:has(#show .hud_on) .side_menu:not(.sm_own) :is(button,a){color:#d6fff5!important;border-color:rgb(214 255 245/.4)!important}body:has(#show .hud_on) .side_menu:not(.sm_own) :is(button,a):hover{background:#d6fff5;color:#04100e!important}
+.side_menu.on_tv_:not(.sm_own){background:#030706!important;color:#d6fff5;border-inline-end:1px solid rgb(214 255 245/.4)}.side_menu.on_tv_:not(.sm_own) :is(button,a){color:#d6fff5!important;border-color:rgb(214 255 245/.4)!important}.side_menu.on_tv_:not(.sm_own) :is(button,a):hover{background:#d6fff5;color:#04100e!important}
 .tiny .tv_foot{padding:14px 0;background:radial-gradient(closest-side,rgb(0 0 0/.82),rgb(0 0 0/.6) 60%,transparent)}
 .tv_rest .tv_noise::before,.tv_rest .tv_swirl{animation-play-state:paused!important}
 /* an empty place has no colour */

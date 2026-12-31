@@ -20,7 +20,7 @@
 .aichip_ button{position:absolute;top:-7px;inset-inline-end:-7px;width:22px;height:22px;padding:0;display:grid;place-items:center;border:1px solid var(--edge);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer}.aichip_ button svg{width:11px;height:11px;stroke-width:2.500}
 .aidrop_{position:absolute;inset:8px;z-index:3;display:none;place-items:center;border:2px dashed #e8602c;border-radius:16px;background:color-mix(in srgb,var(--paper) 92%,transparent);font-size:16px;pointer-events:none}.drop_ .aidrop_{display:grid}
 @media (min-width:1101px){.chat_ .desk{margin-right:412px}}
-.only .ai_,.only .airound_,body:has(#show:not([hidden])) :is(.ai_,.airound_),body:has(.panel_) :is(.ai_,.airound_){visibility:hidden}
+.only .ai_,.only .airound_,body.showing_ :is(.ai_,.airound_),body:has(.panel_) :is(.ai_,.airound_){visibility:hidden}
 @media (max-width:699px){.ai_{inset:auto 8px 8px;top:64px;width:auto}.airound_{right:16px;bottom:84px}}
 /* The design that is being built */
 .aibusy_{pointer-events:none}.aidraw_{position:absolute;left:0;top:0;width:1440px;min-height:300px;overflow:hidden;z-index:870}

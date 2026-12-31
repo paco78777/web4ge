@@ -414,6 +414,12 @@ html:has(.app){overflow:hidden} /* the page never scrolls, only its middle: no s
   .three{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.choice{display:flex;flex-direction:column;align-items:stretch}.choice img{margin-bottom:14px}.choice b{align-self:auto;font-size:17px}.choice span{align-self:auto;font-size:15px}
 }
 @media (max-width:360px){.choices h1{font-size:25px}.choice{grid-template-columns:38% 1fr;gap:0 13px}.choice b{font-size:17px}.choice span{font-size:14.5px;line-height:1.4}}
+/* The three ways take the room there is: big pictures, big words */
+.choices{width:100%;max-width:min(1640px,100%)}.choices h1{font-size:clamp(30px,3.300vw,60px)}
+@media (min-width:861px){.choices .three{gap:clamp(20px,2.200vw,40px)}.choices .choice{line-height:1.4}.choices .choice img{aspect-ratio:1.180;object-fit:cover;max-height:58vh;border-radius:20px;margin-bottom:clamp(16px,1.500vw,26px)}.choices .choice b{font-size:clamp(23px,1.750vw,32px)}.choices .choice span{font-size:clamp(17px,1.200vw,21px)}}
+@media (max-width:599px) and (min-height:481px){.choices .three{gap:18px}.choices .choice{grid-template-columns:49% 1fr;gap:0 18px}.choices .choice img{aspect-ratio:1.120;object-fit:cover;max-height:23vh;width:100%;border-radius:16px}.choices .choice b{font-size:clamp(20px,5.900vw,25px)}.choices .choice span{font-size:clamp(16px,4.400vw,18px);line-height:1.35}}
+@media (min-width:600px) and (max-width:860px) and (min-height:481px){.choices .three{grid-template-columns:1fr;gap:24px}.choices .choice{display:grid;grid-template-columns:47% 1fr;gap:0 30px;align-items:center}.choices .choice img{aspect-ratio:1.350;object-fit:cover;max-height:24vh;width:100%;margin:0}.choices .choice b{align-self:end;font-size:28px}.choices .choice span{align-self:start;font-size:19px}}
+.choices .choice:first-child img{object-position:64% 50%}
 /* A phone on its side: what is around the page is smaller */
 @media (max-height:480px){
   .shelved .back{top:4px}#main:has(.choices:not([hidden])){align-items:start}.choices .three{max-width:640px;margin-inline:auto}

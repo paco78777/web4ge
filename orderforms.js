@@ -14,7 +14,8 @@ Object.assign(ENGLISH_, { OF_cash: "Cash on delivery", OF_card: "Card payment", 
   const payUrl = () => { try { const u = new URL(site.paylink); return u.protocol === "https:" ? u.href : ""; } catch { return ""; } };
   LIVE.payform = (p, box, live) => {
     const list = site.products.filter((q) => !isSold(q)), all = list.length ? list : site.products, fixed = all.find((q) => q.id === p.pid); let q = fixed || all[0], count = 1, how = p.pay === "card" ? "card" : "cash", size = null;
-    box.classList.add("sell", "payform_"); if (p.solid !== 0) box.classList.add("solid"); box.style.cssText += `;${styleOf(p)};background:${p.bg || "#ffffff"}`;
+    box.classList.add("sell", "payform_"); if (p.solid !== 0) box.classList.add("solid"); const bg_ = HEX.test(p.bg) ? p.bg : "#ffffff", ink_ = HEX.test(p.c1) ? p.c1 : "#15181a", seen_ = Math.abs(lightIs_(bg_) - lightIs_(ink_)) > 0.32 ? p : { ...p, c1: lightIs_(bg_) > 0.5 ? "#15181a" : "#ffffff" }; // words of the colour of their paper cannot be read
+    box.style.cssText += `;${styleOf(seen_)};background:${p.bg || "#ffffff"}`;
     const top = make("div", { className: "ofm_top" }), sums_ = () => box.querySelector(".sums")?.replaceChildren(...sums(lines(), p)), lines = () => (q ? [{ id: q.id, size: size?.size?.() || "", opt: "", shot: "", count }] : []);
     const choose_ = make("select", { ariaLabel: t("Product_") }, ...all.map((x) => make("option", { value: x.id, textContent: x.name }))); choose_.addEventListener("input", () => { q = all.find((x) => x.id === choose_.value); fill(); sums_(); });
     const n = make("b", { textContent: "1" }), step = (by, label, sign) => { const b = make("button", { type: "button", ariaLabel: t(label), textContent: sign }); b.addEventListener("click", () => { count = Math.max(1, Math.min(99, count + by)); n.textContent = count; sums_(); }); return b; };

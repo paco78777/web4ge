@@ -15,6 +15,13 @@ const SMOOTH = (() => {
   const thrift = (cv, W, H, q) => { let k = q, late = 0, n = 0; return (dt) => { if (++n < 12) return false; late = late * 0.92 + dt * 0.08; if (n > 30 && late > 0.024 && k > 0.42) { k = Math.max(0.42, k * 0.76); cv.width = Math.round(W * k); cv.height = Math.round(H * k); n = 0; late = 0; return true; } return false; }; };
   return { thrift };
 })();
+// What the page is doing is written on it as a simple word. (A rule like "the page that has…" made the browser read two thousand elements again at each text that was placed)
+(() => {
+  const show = document.getElementById("show"); if (!show) return; const seen = new WeakSet(), say = () => { document.body.classList.toggle("showing_", !show.hidden); show.classList.toggle("bookwin_", Boolean(show.querySelector(":scope>.win_.w_bk.on"))); };
+  const look = new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n.classList?.contains("win_") && !seen.has(n)) { seen.add(n); look.observe(n, { attributes: true, attributeFilter: ["class"] }); } say(); });
+  look.observe(show, { childList: true, attributes: true, attributeFilter: ["hidden"] }); say();
+  new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) for (const e of n.nodeType !== 1 ? [] : n.matches(".side_menu") ? [n] : n.querySelectorAll(".side_menu")) { e.classList.toggle("on_trip_", Boolean(show.querySelector(".tr_on"))); e.classList.toggle("on_tv_", Boolean(show.querySelector(".hud_on"))); } }).observe(document.body, { childList: true });
+})();
 
 // ---------- The wheel: the page starts softly, glides, and stops softly. In a part that holds the screen it goes slower, so that people see the whole animation ----------
 (() => {

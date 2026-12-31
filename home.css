@@ -1,19 +1,19 @@
 /* Web4ge welcome page */
 @font-face{font-family:Arimo;src:url(fonts/arimo-latin-wght-normal.woff2);font-weight:400 700;font-display:swap} /* same shapes as Arial, for phones without it */
-@font-face{font-family:"Inter Tight";src:url(fonts/inter-tight-latin-300-normal.woff2);font-weight:300;font-display:swap} /* headline */
+@font-face{font-family:"Inter Tight";src:url(fonts/inter-tight-latin-wght.woff2);font-weight:100 900;font-display:swap} /* headline */
+@font-face{font-family:Anton;src:url(fonts/anton-latin.woff2);font-display:block} /* the giant words */
+@font-face{font-family:Lalezar;src:url(fonts/lalezar-arabic-400-normal.woff2);font-display:block;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:Readex;src:url(fonts/readex-pro-arabic-wght-normal.woff2);font-weight:160 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF} /* Arabic */
-:root{--font:Readex,Arial,Arimo,sans-serif;--wall:#0D1C19;--menu:#1A302B;--ink:#0B1816;--seat:#E9824C;--bar:76px;
-  --ar:1.7778;                                          /* video width / height */
-  --w:max(100.6vw,(100svh - var(--bar))*var(--ar))}     /* stage width: always covers the screen */
+:root{--font:Readex,Arial,Arimo,sans-serif;--wall:#F3E8D0;--menu:#F8F0DE;--ink:#17110D;--bar:76px} /* paper, and ink */
 *{box-sizing:border-box;margin:0}
-body{font:400 18px/1.4 var(--font);color:#fff;background:var(--wall);overflow-x:hidden}
+body{font:400 18px/1.4 var(--font);color:var(--ink);background:var(--wall) url(media/hello/paper.webp) 0 0/420px;overflow-x:hidden}
 a{color:inherit}
-:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:4px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:4px}
 
 /* Header: the menu is plain words next to the logo */
-.bar{position:relative;z-index:5;height:var(--bar);display:flex;align-items:center;gap:clamp(28px,2.600vw,50px);padding:0 clamp(20px,5.900vw,152px);background:var(--wall)}
+.bar{position:relative;z-index:5;height:var(--bar);display:flex;align-items:center;gap:clamp(28px,2.600vw,50px);padding:0 clamp(20px,3.200vw,90px);background:var(--wall) url(media/hello/paper.webp) 0 0/420px;border-bottom:2px solid var(--ink)}
 .logo{display:inline-flex;align-items:center;gap:9px;direction:ltr;font-size:27px;font-weight:700;letter-spacing:-.045em;line-height:1;text-decoration:none}
-.logo svg{width:1.300em;height:1.300em;fill:#fff}
+.logo svg{width:1.300em;height:1.300em;fill:var(--ink)}
 nav{flex:1;display:flex;align-items:center;gap:clamp(24px,2.300vw,44px)}
 nav a,.drop>button{font:inherit;color:inherit;text-decoration:none;background:none;border:0;padding:8px 0;cursor:pointer;white-space:nowrap}
 #langNow{display:inline-block;min-width:1.550em;text-align:center}
@@ -25,8 +25,8 @@ nav:has(>a:hover,.drop>button:hover,[aria-expanded=true]) .drop>button:not(:hove
 .chev{width:11px;margin-inline-start:5px;fill:none;stroke:currentColor;stroke-width:1.700}
 .drop{position:relative}
 .drop>button{vertical-align:top;line-height:1.4}
-.panel{display:none;position:absolute;top:calc(100% + 14px);inset-inline-start:-16px;min-width:210px;padding:8px;background:var(--menu);border-radius:8px}
-.panel a,.panel button{display:block;padding:11px 12px;border-radius:5px}.panel a:hover,.panel button:hover{background:rgb(255 255 255/.12)}
+.panel{display:none;position:absolute;top:calc(100% + 14px);inset-inline-start:-16px;min-width:210px;padding:8px;background:var(--menu);border:2px solid var(--ink)}
+.panel a,.panel button{display:block;padding:11px 12px;border-radius:0}.panel a:hover,.panel button:hover{background:#FFD8B5}
 .panel button{width:100%;font:inherit;color:inherit;background:none;border:0;text-align:start;cursor:pointer}
 .panel [aria-pressed=true]::after{content:"✓";float:inline-end}
 [aria-expanded=true]+.panel{display:block}[aria-expanded=true] .chev{transform:rotate(180deg)}
@@ -42,58 +42,70 @@ nav:has(>a:hover,.drop>button:hover,[aria-expanded=true]) .drop>button:not(:hove
   .drop>[data-keep]::before,.drop>[data-keep]::after{padding-inline-end:21px}
 }
 
-/* The carriage */
-.hero{position:relative;overflow:hidden;height:calc(100svh - var(--bar));min-height:480px}
-.stage{position:absolute;top:0;left:50%;width:var(--w);aspect-ratio:var(--ar);transform:translateX(-49.700%)}
-.stage::before{content:"";position:absolute;z-index:2;inset:0 0 auto;height:5%;background:linear-gradient(var(--wall),rgb(13 28 25/0));pointer-events:none}
-.stage{background:url(media/journey.jpg) center/100% 100%}
-#film{display:block;width:100%;height:100%;object-fit:fill;opacity:0;pointer-events:none}#film.on{opacity:1}
-/* Soft shade in the bottom left corner only, behind the text */
-.hero::after{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:radial-gradient(90% 115% at 0 100%,rgb(7 20 26/.78),rgb(7 20 26/.6) 45%,rgb(7 20 26/0))}
-
-/* Text, bottom left */
-.copy{position:absolute;z-index:2;inset-inline-start:clamp(20px,5.900vw,152px);bottom:clamp(26px,5.700vh,62px)}
-h1{font-family:"Inter Tight",Readex,var(--font);font-weight:300;font-size:clamp(42px,min(6vw,13.200vh),140px);line-height:1.04;letter-spacing:-.035em;margin-inline-start:-.04em;white-space:nowrap;text-shadow:0 0 .35em rgb(7 20 26/.45)}
+/* The giant fennec in the middle, the giant words on its two sides */
+.hero{position:relative;overflow:hidden;height:calc(100svh - var(--bar));min-height:480px;--h:max(480px,100svh - var(--bar));--art:min(calc(var(--h)*1.140),calc(56vw*1.200));--pad:clamp(20px,3.200vw,90px)}
+.stage{position:absolute;z-index:2;left:50%;top:max(6px,calc((var(--h) - var(--art))*.5));height:var(--art);aspect-ratio:900/1080;translate:-50% 0;pointer-events:none;transition:translate .75s cubic-bezier(.3,.7,.1,1)}
+.art,.art img{position:absolute;inset:0;width:100%;height:100%}.art img{user-select:none;-webkit-user-drag:none}
+.a_lids{opacity:0}
 .say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-/* The last word rolls up to the next one */
-.roll{display:grid;justify-items:start;overflow:hidden;height:1.200em;margin-bottom:-.18em}
-.roll>span{grid-area:1/1;transform:translateY(115%);visibility:hidden}
-.roll>.now{transform:none;visibility:visible;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.roll>.gone{transform:translateY(-115%);visibility:hidden;transition:transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s .7s}
-.copy p{margin:clamp(18px,3.200vh,34px) 0 clamp(20px,3.400vh,36px);font-size:clamp(17px,1.520vw,30px);line-height:1.3;letter-spacing:-.02em}
-.cta{display:inline-block;padding:clamp(14px,1.050vw,21px) clamp(28px,1.750vw,36px);border-radius:99px;background:#fff;color:#0B1816;font-size:clamp(17px,1.120vw,21px);font-weight:700;line-height:1.3;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;transition:background-color .6s ease}
-.cta:hover{background:#F47A3C}
+.copy{position:absolute;margin:0;font-weight:400}
+/* A giant word: its box is exactly the height of its letters (home.js) */
+.gl{display:block;position:relative;overflow:clip;overflow-clip-margin:2px;direction:inherit}.gl b{position:absolute;inset-inline-start:0;top:0;font:400 100px/1 Anton,Lalezar,Impact,sans-serif;white-space:nowrap;transform-origin:0 0}[dir=rtl] .gl b{transform-origin:100% 0}
+.c_big{z-index:1;inset-inline-start:var(--pad);top:calc(var(--h)*.075)}.c_big .gl+.gl{margin-top:calc(var(--h)*.026)}
+.c_roll{z-index:1;inset-inline-end:var(--pad);top:calc(var(--h)*.075);display:grid;overflow:clip;overflow-clip-margin:2px}
+.c_roll>span{grid-area:1/1;align-self:end;justify-self:end;visibility:hidden;transform:translateY(104%)}
+.c_roll>.now{visibility:visible;transform:none;transition:transform .95s cubic-bezier(.2,.75,.15,1)}.c_roll>.gone{transform:translateY(-104%);transition:transform .95s cubic-bezier(.2,.75,.15,1),visibility 0s .95s}
+.c_say{z-index:3;inset-inline-start:var(--pad);bottom:clamp(26px,6.500vh,64px);max-width:24vw;font-size:clamp(16px,1.300vw,25px);line-height:1.35;letter-spacing:-.015em}.c_say br{display:none}
+.c_go{z-index:3;inset-inline-end:var(--pad);bottom:clamp(26px,6.500vh,64px)}
+.cta{display:inline-block;padding:clamp(14px,1.050vw,21px) clamp(28px,1.750vw,36px);border-radius:0;background:var(--ink);color:#FFF6E6;font-size:clamp(17px,1.120vw,21px);font-weight:700;line-height:1.3;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;transition:background-color .6s ease}
+.cta:hover{background:#FFD8B5;color:var(--ink)}
 
 @media (max-width:1080px){
   :root{--bar:66px}
   .bar{justify-content:space-between}
-  .burger{display:block;font:700 17px var(--font);color:#fff;background:none;border:1px solid rgb(255 255 255/.55);border-radius:4px;padding:9px 16px;cursor:pointer}
-  nav{display:none;position:absolute;top:100%;left:12px;right:12px;padding:12px 20px 16px;background:var(--menu);border-radius:8px;font-size:20px}
+  .burger{display:block;font:700 17px var(--font);color:var(--ink);background:none;border:2px solid var(--ink);border-radius:0;padding:9px 16px;cursor:pointer}
+  nav{display:none;position:absolute;top:100%;left:12px;right:12px;padding:12px 20px 16px;background:var(--menu);border:2px solid var(--ink);font-size:20px}
   .burger[aria-expanded=true]+nav{display:block}
   nav>a{display:block}nav a,.drop>button{padding:11px 0;width:100%;text-align:start}
-  .panel{position:static;padding:0 0 6px;padding-inline-start:16px;background:none}
+  .panel{position:static;padding:0 0 6px;padding-inline-start:16px;background:none;border:0}
 }
 /* Arabic: right to left, joined letters need normal spacing and more height */
 [dir=rtl] :is(h1,p,a,button,span):not(.logo){letter-spacing:0}
-[dir=rtl] h1{line-height:1.3;font-size:clamp(40px,min(5.200vw,11.500vh),122px)}
-[dir=rtl] .roll{height:1.500em;margin-bottom:-.24em}
-[dir=rtl] .hero::after{background:radial-gradient(90% 115% at 100% 100%,rgb(7 20 26/.78),rgb(7 20 26/.6) 45%,rgb(7 20 26/0))}
-/* Tall screens: the whole window on top, text below it */
-@media (max-aspect-ratio:1/1){
-  :root{--w:min(196vw,max(560px,(100svh - var(--bar) - 250px)*var(--ar)))}
-  .stage::after{content:"";position:absolute;z-index:1;inset:auto 0 0;height:24%;background:linear-gradient(rgb(13 28 25/0),var(--wall))}
-  .hero::after{background:linear-gradient(to top,var(--wall) 22%,rgb(13 28 25/0) 58%)}
-  .copy{inset-inline-end:20px}
-  h1,[dir=rtl] h1{font-size:clamp(38px,11.600vw,94px)}
-  [dir=rtl] .hero::after{background:linear-gradient(to top,var(--wall) 22%,rgb(13 28 25/0) 58%)}
+/* Tall screens: the words, the fennec under them, then the button */
+@media (max-aspect-ratio:6/5){
+  .hero{display:grid;grid-template:auto auto minmax(185px,1fr) auto auto/minmax(0,1fr);height:auto;min-height:calc(100svh - var(--bar));padding:clamp(14px,2.400vh,30px) var(--pad) clamp(20px,3.400vh,44px)}
+  .copy{position:relative;inset:auto}.c_big{grid-row:1}.c_big .gl+.gl{margin-top:0}.c_roll{grid-row:2;margin-top:clamp(8px,1.300vh,16px);justify-self:start}.c_roll>span{justify-self:start}
+  .stage{grid-row:3;position:relative;left:auto;top:auto;translate:none;height:auto;aspect-ratio:auto;width:100%;margin-top:clamp(4px,1vh,14px)}.art{inset:0;margin:auto;width:auto;height:100%;max-width:100%;aspect-ratio:900/1080}.art img{object-fit:contain}
+  .c_say{grid-row:4;max-width:none;margin-top:clamp(12px,2vh,24px);font-size:clamp(16px,4.300vw,26px)}.c_say br{display:inline}.c_go{grid-row:5;margin-top:clamp(12px,1.900vh,22px)}
 }
+
+/* ---------- The arrival: slow and soft. The paper is empty, the fennec comes up, its ears open, the shop lands, the words rise ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .art img,.gl b,.c_say,.c_go,.c_roll{animation-play-state:paused}
+  .go_ :is(.art img,.gl b,.c_say,.c_go,.c_roll){animation-play-state:running}
+  .a_sun{transform-origin:50% 28%;animation:sun_ 1.800s .1s cubic-bezier(.2,.8,.2,1) backwards}
+  .a_head,.a_fur,.a_lids{animation:up_ 1.700s .25s cubic-bezier(.16,.84,.24,1) backwards}
+  .a_earl,.a_earr{--y:62%;transform-origin:31% 44%;animation:up_ 1.700s .25s cubic-bezier(.16,.84,.24,1) backwards,earl_ 1.500s .75s cubic-bezier(.3,1.350,.4,1) backwards}
+  .a_earr{transform-origin:69% 44%;animation-name:up_,earr_}
+  .a_shop{animation:land_ 1.350s 1.350s cubic-bezier(.3,.9,.3,1) backwards}
+  .a_girl{transform-origin:45.400% 21.600%;animation:pop_ 1s 2.350s cubic-bezier(.25,1.300,.4,1) backwards}
+  .a_airl,.a_airr{animation:air_ 1.400s 2.300s ease-out backwards,float_ 7s 3.700s ease-in-out infinite}.a_airr{animation-delay:2.500s,3.900s;animation-duration:1.400s,8.500s}
+  .done_ .a_lids{animation:blink_ 5.600s 1s linear infinite}
+  .done_ .a_earl{animation:twitch_ 9s 2s ease-in-out infinite}.done_ .a_earr{animation:twitch_ 11s 5s ease-in-out infinite reverse}
+  .c_say,.c_go{animation:soft_ 1.200s 2.100s cubic-bezier(.2,.8,.2,1) backwards}.c_go{animation-delay:2.300s}
+  .gl{animation:rise_ 1.300s calc(.55s + var(--n,0)*.16s) cubic-bezier(.16,.84,.24,1) backwards;animation-play-state:paused}.go_ .gl{animation-play-state:running}
+  .c_roll .gl{animation:none}.c_roll{animation:rise_ 1.300s .87s cubic-bezier(.16,.84,.24,1) backwards}
+}
+@keyframes up_{from{translate:0 74%}}@keyframes sun_{from{scale:.3;opacity:0}}@keyframes earl_{from{rotate:-34deg}}@keyframes earr_{from{rotate:34deg}}
+@keyframes land_{0%{translate:0 -70%}58%{translate:0 1.300%}78%{translate:0 -.7%}100%{translate:0 0}}@keyframes pop_{from{scale:0}}@keyframes air_{from{opacity:0;scale:.86}}@keyframes float_{50%{translate:0 -1.700%}}
+@keyframes soft_{from{opacity:0;translate:0 26px}}@keyframes rise_{from{clip-path:inset(0 0 100% 0);translate:0 60%}to{clip-path:inset(0 0 0 0)}}
+@keyframes blink_{0%,95.600%{opacity:0}96.200%,98%{opacity:1}98.600%,100%{opacity:0}}@keyframes twitch_{0%,90%,100%{rotate:0deg}93%{rotate:-3deg}96%{rotate:1.200deg}}
 
 @media (max-width:1080px){.burger{min-height:42px}nav{max-height:calc(100dvh - var(--bar) - 12px);overflow:auto;overscroll-behavior:contain}}
 /* A phone on its side: everything fits in the height */
 @media (max-height:480px) and (min-aspect-ratio:1/1){
-  :root{--bar:54px}.hero{min-height:0}h1,[dir=rtl] h1{font-size:clamp(30px,12vh,52px)}.copy{bottom:20px}.copy p{margin:10px 0 14px;font-size:15px}.cta{padding:11px 24px;font-size:15px}.logo{font-size:22px}
+  :root{--bar:54px}.hero{min-height:0;--h:calc(100svh - var(--bar))}.c_say{font-size:14px;bottom:16px}.c_go{bottom:16px}.cta{padding:10px 20px;font-size:15px}.logo{font-size:22px}
 }
-@media (max-width:380px){.copy p{font-size:16px}}
 /* On a phone and a tablet, "Log in" is next to the menu, not inside it */
 .near_{display:none}
 @media (max-width:1080px){.near_{display:inline-flex;align-items:center;min-height:42px;margin-inline-start:auto;font-size:17px;text-decoration:none;white-space:nowrap}nav>.login{display:none!important}.bar{gap:22px}}

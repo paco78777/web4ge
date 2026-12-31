@@ -22,7 +22,7 @@ function dim(photo, cls) {
   return c;
 }
 // The same photo at the size where it is drawn: what draws it many times (a white edge, a shape) reads the big one only once
-const unseen_ = (e) => typeof MINI !== "undefined" && MINI.on && Boolean(e.closest("#art")); // on a phone, the computer version is there but nobody sees it
+const unseen_ = (e) => typeof MINI !== "undefined" && (MINI.on || only) && Boolean(e.closest("#art")); // on a phone, the computer version is there but nobody sees it
 const atSize = (img, w, h) => { const W = Math.max(1, Math.round(w)), H = Math.max(1, Math.round(h)); if (img.naturalWidth <= W * 1.2) return img; const c = make("canvas", { width: W, height: H }), x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, W, H); return c; };
 // A photo, or an empty square with its name. photo: { key, white } (white: its white background disappears)
 function pic(photo, label, cls = "") {
