@@ -132,7 +132,7 @@ function drawPeople() {
     const row = document.createElement("li"), b = document.createElement("button");
     b.type = "button"; b.innerHTML = `${faceHtml(p)}<span class="who_"><bdi></bdi><small></small></span>`;
     b.querySelector("bdi").textContent = nameOf(p); const n_ = mySites(i).length; b.querySelector("small").textContent = t(n_ === 1 ? "1 website" : "{n} websites", { n: n_ });
-    if (i === data.now) { b.setAttribute("aria-current", "true"); const on = document.createElement("em"); on.textContent = t("Active"); b.append(on); }
+    if (i === data.now) b.setAttribute("aria-current", "true"); const on = document.createElement("i"), said = document.createElement("span"); on.className = "dot_"; if (i === data.now) { said.className = "say"; said.textContent = t("Active"); on.append(said); } b.append(on); // green: the profile in use, grey: the others
     b.addEventListener("click", () => i !== data.now && use(i)); row.append(b);
     if (data.people.length > 1) {
       const x = document.createElement("button"); x.type = "button"; x.className = "away"; x.innerHTML = icon("away"); x.ariaLabel = t("Delete {page}", { page: nameOf(p) });
