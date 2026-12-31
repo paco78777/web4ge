@@ -23,8 +23,7 @@
 @media (max-width:760px){#acc{top:var(--bar);width:100%;height:auto}.accwrap{padding:18px 20px 28px}.accin{margin:0 auto;padding-top:22px}#acc input{font-size:16px;height:40px}}
 @media (prefers-reduced-motion:reduce){#acc,#acc *{transition:none!important}}
 
-.copy{transition:opacity .4s ease}.acc_ .copy{opacity:0;pointer-events:none}@media (min-aspect-ratio:6/5) and (min-width:761px){.acc_ .stage{translate:calc(-50% - 21vw) 0}[dir=rtl].acc_ .stage,[dir=rtl] .acc_ .stage{translate:calc(-50% + 21vw) 0}}
-@media (max-width:1180px){.acc_ .copy{opacity:0;pointer-events:none}}
+@media (max-width:1180px){.copy{transition:opacity .35s ease}.acc_ .copy{opacity:0;pointer-events:none}}
 .accback,.acclost{position:relative}.accback::after,.acceye::after,.acclost::after{content:"";position:absolute;inset:-12px -10px}.acceye{position:relative}.acclost{z-index:1}
 @media (max-width:760px){.accwrap{padding-top:16px}.accin{width:min(400px,100%)}#acc .accgoogle,#acc .accgo{height:46px}}
 .accrules{display:flex;gap:18px;margin-top:22px;font-size:13px}.accrules a{color:var(--soft);text-underline-offset:3px}.accrules a:hover{color:var(--ink)}

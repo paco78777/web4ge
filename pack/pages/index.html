@@ -9,8 +9,8 @@
 <title data-t>Web4ge: create your own website</title>
 <link rel="icon" href="media/favicon.svg">
 <meta name="description" content="Create your own website or online shop with a template, code or drag and drop.">
-<meta name="theme-color" content="#F3E8D0">
-<link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#EE5A18">
+<link rel="preload" href="fonts/inter-tight-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="account.css">
 </head>
@@ -33,28 +33,20 @@
 </header>
 
 <main class="hero">
-  <!-- The giant fennec with a shop on its head: each piece is a picture of its own, so that they arrive one after the other (home.css) -->
-  <div class="stage" aria-hidden="true"><div class="art">
-    <picture><source media="(max-aspect-ratio: 6/5) and (max-width: 700px)" srcset="media/hello/sun-s.webp"><img class="a_sun" src="media/hello/sun.webp" alt="" decoding="async" fetchpriority="low"></picture>
-    <picture><source media="(max-aspect-ratio: 6/5) and (max-width: 700px)" srcset="media/hello/earl-s.webp"><img class="a_earl" src="media/hello/earl.webp" alt="" decoding="async" fetchpriority="low"></picture>
-    <picture><source media="(max-aspect-ratio: 6/5) and (max-width: 700px)" srcset="media/hello/earr-s.webp"><img class="a_earr" src="media/hello/earr.webp" alt="" decoding="async" fetchpriority="low"></picture>
-    <picture><source media="(max-aspect-ratio: 6/5) and (max-width: 700px)" srcset="media/hello/head-s.webp"><img class="a_head" src="media/hello/head.webp" alt="" decoding="async" fetchpriority="low"></picture>
-    <picture><source media="(max-aspect-ratio: 6/5) and (max-width: 700px)" data-srcset="media/hello/lids-s.webp"><img class="a_lids" data-src="media/hello/lids.webp" alt="" decoding="async" fetchpriority="low"></picture>
-    <picture><source media="(max-aspect-ratio: 6/5) and (max-width: 700px)" srcset="media/hello/shop-s.webp"><img class="a_shop" src="media/hello/shop.webp" alt="" decoding="async" fetchpriority="low"></picture>
-    <picture><source media="(max-aspect-ratio: 6/5) and (max-width: 700px)" srcset="media/hello/fur-s.webp"><img class="a_fur" src="media/hello/fur.webp" alt="" decoding="async" fetchpriority="low"></picture>
-    <picture><source media="(max-aspect-ratio: 6/5) and (max-width: 700px)" srcset="media/hello/girl-s.webp"><img class="a_girl" src="media/hello/girl.webp" alt="" decoding="async" fetchpriority="low"></picture>
-    <picture><source media="(max-aspect-ratio: 6/5) and (max-width: 700px)" srcset="media/hello/airl-s.webp"><img class="a_airl" src="media/hello/airl.webp" alt="" decoding="async" fetchpriority="low"></picture>
-    <picture><source media="(max-aspect-ratio: 6/5) and (max-width: 700px)" srcset="media/hello/airr-s.webp"><img class="a_airr" src="media/hello/airr.webp" alt="" decoding="async" fetchpriority="low"></picture>
-  </div></div>
-  <h1 class="copy c_big"><span class="say" data-t>Forge your next website</span><span class="src" data-t hidden>Forge your next</span><span class="lines" aria-hidden="true"></span></h1>
-  <div class="copy c_roll" id="roll" aria-hidden="true"><span class="now"><i data-t hidden>website</i></span><span><i data-t hidden>shop</i></span><span><i data-t hidden>brand</i></span><span><i data-t hidden>big idea</i></span></div>
-  <p class="copy c_say"><span data-t>Dream big and build fast on Web4ge.</span> <br><span data-t>Tunisia’s best commerce platform.</span></p>
-  <div class="copy c_go"><a class="cta" href="#signup" data-t>Start for free</a><a id="enter" href="dashboard.html" data-slide hidden></a></div>
+  <!-- The sun of dots behind the words (glow.js) -->
+  <canvas id="glow" aria-hidden="true"></canvas>
+  <div class="copy">
+    <h1><span class="say" data-t>Forge your next website</span><span aria-hidden="true"><span data-t>Forge your next</span><br><span class="roll" id="roll"><span class="now" data-t>website</span><span data-t>shop</span><span data-t>brand</span><span data-t>big idea</span></span></span></h1>
+    <p><span data-t>Dream big and build fast on Web4ge.</span><br><span data-t>Tunisia’s best commerce platform.</span></p>
+    <a class="cta" href="#signup" data-t>Start for free</a>
+    <a id="enter" href="dashboard.html" data-slide hidden></a>
+  </div>
 </main>
 <!-- The account page (account.js): create an account, log in -->
 <section class="acc" id="acc" aria-label="Web4ge" hidden><div class="accwrap"><button type="button" class="accback" data-t>Back</button><div class="accin"></div></div></section>
 <script src="lang.js"></script>
 <script src="menu.js"></script>
+<script src="glow.js"></script>
 <script src="home.js"></script>
 <script src="dashboard-page.js"></script>
 <script src="slide.js"></script>
