@@ -88,5 +88,17 @@ const BLANKS = {
       ["thanks", "", 0, 110, 1440, 760, {"f1": "Inter", "f2": "Inter", "c1": "#000000", "zoom": 1, "solid": 1, "look": "center", "bg": "#ffffff"}],
     ]],
   ] },
-  empty: { products: 0, pages: [["Home", "home", 1100, []]] },
+  // A custom website: the home page is empty; the page to buy and the page that says thank you are ready, and simple
+  empty: { products: 3, items: [{ sizes: [] }, { sizes: [] }, { sizes: [] }], pages: [["Home", "home", 1100, []],
+    ["Product", "product", 1180, [
+      ["text", "", 80, 30, 700, 34, {"word": "{shop}", "font": "Inter", "size": 24, "weight": 600, "ls": -0.02, "lh": 1.4, "color": "#15181a", "go": "@home", "fit": 640, "hdr": 1}],
+      ["bag", "", 1312, 24, 48, 48, {"f1": "Inter", "f2": "Inter", "c1": "#15181a", "zoom": 1, "solid": 1, "hdr": 1}],
+      ["gallery", "", 80, 120, 700, 720, {"pad": 9, "look": "tiles", "cell": "#eceeed"}],
+      ["buy", "", 860, 120, 500, 1000, {"f1": "Inter", "f2": "Inter", "c1": "#15181a", "zoom": 1, "solid": 1}],
+    ]],
+    ["Thank you", "thanks", 860, [
+      ["text", "", 80, 30, 700, 34, {"word": "{shop}", "font": "Inter", "size": 24, "weight": 600, "ls": -0.02, "lh": 1.4, "color": "#15181a", "go": "@home", "fit": 640, "hdr": 1}],
+      ["thanks", "", 0, 100, 1440, 700, {"f1": "Inter", "f2": "Inter", "c1": "#15181a", "zoom": 1, "solid": 1, "look": "center", "bg": "#ffffff"}],
+    ]],
+  ] },
 };

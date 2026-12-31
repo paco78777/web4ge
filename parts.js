@@ -429,7 +429,7 @@ const LIVE = {
   thanks(p, box, live) {
     const top_ = productOf(((live && shop.order?.lines) || [])[0]?.id) || nowProduct(); box.style.cssText += `;${styleOf(p)};--room:${p.fix || tinted(p, top_?.front, p.bg)}`;
     box.classList.add(p.look === "center" ? "mid" : "half");
-    const first = nowProduct(), o = (live && shop.order) || { lines: first ? [{ id: first.id, size: "M", count: 1 }] : [], who: { name: "Amal", phone: "22 333 444" }, many: false };
+    const first = nowProduct(), o = (live && shop.order) || { lines: first ? [{ id: first.id, size: first.sizes?.length ? "M" : "", count: 1 }] : [], who: { name: "Amal", phone: "22 333 444" }, many: false };
     const seen = [...new Set(o.lines.map((l) => l.id))].map(productOf).filter(Boolean), size = (l) => lineSays(l, l.count > 1 ? ` × ${l.count}` : "");
     if (o.many) box.classList.add("haul");
     const left = make("div", { className: "bought" }, ...(o.many ? seen.map((q) => { const same = o.lines.filter((l) => l.id === q.id); return make("figure", {}, pic(q.front, q.name), make("figcaption", {}, q.name, make("small", { textContent: same.map(size).join(" / ") }), money(cents(priceOf(q) * same.reduce((n, l) => n + l.count, 0))))); }) : seen.map((q) => pic(linePhoto(o.lines.find((l) => l.id === q.id), q), q.name))));

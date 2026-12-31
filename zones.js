@@ -30,8 +30,8 @@ function zoneFit(p, y) {
 function zoneMoved(list) { const g = page(); if (!g.free) return; list.forEach((p) => { if (p.lock) return; if (zoneAt(p.y + p.h / 2) === "Header") p.hdr = 1; else delete p.hdr; }); } // the page keeps its size: nothing is pushed, no empty band appears
 // The first products bring the page to order and the page that says thank you
 function sellPages() {
-  if (site.pages.some((g) => g.role === "product")) return; const st = shopStyle(), one = (name, role, k, more) => ({ id: newId(), name: t(name), role, h: 656, bg: "#ffffff", items: [{ ...base(k, 0, 0, WIDE, 600), ...st, zoom: 1, paper: "#ffffff", ...more }] });
-  site.pages.push(one("Product", "product", "dish", { look: "lens", top: 26, bg: "#ffffff" }), one("Thank you", "thanks", "thanks", { look: "lens", bg: "#eceeed" })); drawTabs(); say(t("The order page and the thank you page are ready, at the top."));
+  if (site.pages.some((g) => g.role === "product")) return; const st = shopStyle(), home = (site.pages.find((g) => g.role === "home") || site.pages[0]).id, made = fromBlank("empty", site.name).pages.filter((g) => g.role !== "home" && !site.pages.some((x) => x.role === g.role));
+  made.forEach((g) => g.items.forEach((p) => { if (/^#/.test(p.go || "")) p.go = `#${home}`; if (["bag", "gallery", "buy", "thanks"].includes(p.k)) for (const k of ["f1", "f2", "c1"]) if (st?.[k]) p[k] = st[k]; })); site.pages.push(...made); drawTabs(); say(t("The order page and the thank you page are ready, at the top."));
 }
 function zoneClear(z) { const gone = new Set(zoneThings(z).map((p) => p.id)); page().items = items().filter((p) => !gone.has(p.id)); choose([]); drawPage(); keep(); drawSide(); }
 const zoneReady = (z) => { openSections(z === "Body" ? undefined : 0); document.querySelector(`.skinds_ [data-k="${z === "Body" ? "Banner" : z}"]`)?.click(); };
