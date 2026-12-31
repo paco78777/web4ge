@@ -99,7 +99,7 @@ function siteRow(s) {
 // The website itself, alive, or its dashboard, its analytics, its orders (webboard.js)
 function drawWeb() {
   const { id, part } = place(), s = SITES.list().find((x) => x.id === id);
-  $("webName").textContent = s.name; keepSeen(id, { part });
+  $("webName").textContent = s.name; if (typeof NET !== "undefined") NET.mark(id); keepSeen(id, { part });
   try { localStorage.setItem("last", id); } catch {}
   $("screen").hidden = part !== "view"; $("board").hidden = part === "view";
   $("webNav").replaceChildren(...PLACES.map(([p, w]) => { const a = document.createElement("a"); a.href = `#site/${id}/${p}`; a.textContent = t(w); if (p === part) a.setAttribute("aria-current", "page"); return a; })); WEB.slide($("webNav"), "nav");

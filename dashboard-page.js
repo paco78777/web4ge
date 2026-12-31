@@ -102,7 +102,7 @@ const DASHBOARD = `
     <div id="domOut" aria-live="polite"></div>
   </section>
   <section class="step web" data-step="web" hidden>
-    <div class="top"><h1 tabindex="-1" id="webName"></h1><nav class="wnav" id="webNav"></nav></div>
+    <div class="top"><h1 tabindex="-1" id="webName"></h1><a class="weblink" id="webLink" dir="ltr" target="_blank" rel="noopener" hidden></a><nav class="wnav" id="webNav"></nav></div>
     <div class="screen" id="screen"></div>
     <div class="board" id="board" hidden></div>
   </section>

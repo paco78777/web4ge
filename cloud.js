@@ -11,7 +11,7 @@ Object.assign(ENGLISH_, { "No internet_": "Offline", "Saved in your account": "S
 const CLOUD = (() => {
   const K = typeof ACCOUNT_KEYS === "undefined" ? {} : ACCOUNT_KEYS, on = typeof ACCOUNT !== "undefined" && ACCOUNT.on, base = String(K.url || "").replace(/\/+$/, "");
   const inside = self !== top; // a website shown in a frame: it only reads
-  const KINDS = ["site", "orders", "count", "visits", "stock", "goods", "seo"], ALONE = ["profiles", "customs"], BIG = 50 * 1024 * 1024;
+  const KINDS = ["site", "orders", "count", "visits", "stock", "goods", "seo", "net"], ALONE = ["profiles", "customs"], BIG = 50 * 1024 * 1024;
   const MINE = new RegExp(`^(?:(?:${KINDS.join("|")})-.+|sites|${ALONE.join("|")})$`);
   const L = localStorage, get = (k) => L.getItem(k), json = (k, none) => { try { return JSON.parse(get(k)) ?? none; } catch { return none; } };
   const fresh = (uid) => ({ uid, at: "", sum: {}, files: {}, have: {}, dirty: {}, gone: [] });
@@ -70,6 +70,7 @@ const CLOUD = (() => {
       if (kind === "count") return JSON.stringify(Math.max(a, b));
       if (kind === "customs") return JSON.stringify(byId(a, b, "id", (x) => x));
       if (kind === "profiles") return a.people.length > b.people.length ? here : there;
+      if (kind === "net") { const [o, n] = (a.when || 0) > (b.when || 0) ? [b, a] : [a, b], max = (x, y) => (x > y ? x : y); return JSON.stringify({ ...o, ...n, at: max(a.at || 0, b.at || 0), vat: max(a.vat || "", b.vat || ""), seen: [...new Set([...(a.seen || []), ...(b.seen || [])])].sort((x, y) => x - y).slice(-80) }); } // net.js
       if (kind === "goods") return there;
     } catch {}
     return here;
@@ -159,6 +160,10 @@ const CLOUD = (() => {
     for (const id of s.gone) {
       const files = Object.entries(s.files[id] || {}).map(([k, [v]]) => where(s.uid, k, v)); await upsert(["meta", "files", ...KINDS].map((k) => ({ owner: s.uid, key: `${k}-${id}`, value: null, gone: true })));
       for (let i = 0; i < files.length; i += 100) await call("/storage/v1/object/sites", { method: "DELETE", body: { prefixes: files.slice(i, i + 100) } });
+      try { // its shop goes offline too (net.js)
+        const at = `site=eq.${encodeURIComponent(id)}`, pics = await (await call("/storage/v1/object/list/shops", { method: "POST", body: { prefix: `${s.uid}/${id}`, limit: 1000 } })).json(); await call(`/rest/v1/shops?${at}`, { method: "DELETE" }); for (const k of ["shop_orders", "shop_visits"]) await call(`/rest/v1/${k}?${at}`, { method: "DELETE" });
+        if (pics.length) await call("/storage/v1/object/shops", { method: "DELETE", body: { prefixes: pics.map((f) => `${s.uid}/${id}/${f.name}`) } });
+      } catch (e) { if (e.kind !== "setup" && e.kind !== "bad") throw e; }
       edit((x) => { x.gone = x.gone.filter((g) => g !== id); for (const k of ["files", "meta", ...KINDS]) delete x.sum[`${k}-${id}`]; delete x.files[id]; for (const f in x.have) if (f.startsWith(`${id}/`)) delete x.have[f]; });
     }
     const now = local(); s = read();
@@ -250,5 +255,5 @@ const CLOUD = (() => {
       setTimeout(() => sync(), 0);
     }
   }
-  return { on, sync, leave, waiting, get state() { return state; } };
+  return { on, sync, leave, waiting, call, get state() { return state; } };
 })();

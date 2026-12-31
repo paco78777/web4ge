@@ -1,0 +1,6 @@
+/* The page of a published shop: while it opens, and while an order is sent */
+#boot_{position:fixed;inset:0;z-index:99999;display:grid;place-content:center;justify-items:center;gap:8px;padding:24px;text-align:center;font:400 16px/1.5 system-ui,sans-serif;color:#15181a;background:#fff}
+#boot_ i,.sending_ i{width:26px;height:26px;border:2px solid #d9dedc;border-top-color:#15181a;border-radius:50%;animation:boot_ .9s linear infinite}@keyframes boot_{to{rotate:360deg}}
+#boot_ b{font-size:22px;font-weight:600}#boot_ p{margin:0;color:#5a6965}#boot_ button,.sending_ button{height:44px;padding:0 20px;font:500 15px/1 system-ui,sans-serif;color:#15181a;background:#fff;border:1px solid #15181a;border-radius:0;cursor:pointer}#boot_ button{margin-top:12px}
+.sending_{position:fixed;inset:0;z-index:99998;display:grid;place-items:center;padding:20px;background:rgb(10 14 13/.45);font:400 16px/1.5 system-ui,sans-serif}.sending_>div{display:grid;justify-items:center;gap:10px;width:min(360px,100%);padding:28px 24px;text-align:center;color:#15181a;background:#fff}.sending_ p{margin:0}.sending_ b{font-size:18px}.sending_ div div{display:flex;gap:10px;margin-top:10px}.sending_ button:last-child{background:#15181a;color:#fff}.sending_ button:hover{background:#FFD8B5;color:#15181a}
+@media (prefers-reduced-motion:reduce){#boot_ i,.sending_ i{animation-duration:3s}}

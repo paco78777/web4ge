@@ -17,7 +17,7 @@ const SITES = {
   },
   remove(id) {
     this.write(this.list().filter((s) => s.id !== id));
-    localStorage.removeItem(`site-${id}`); localStorage.removeItem(`view-${id}`); for (const k of ["orders", "count", "visits", "live", "stock", "goods", "seo"]) localStorage.removeItem(`${k}-${id}`);
+    localStorage.removeItem(`site-${id}`); localStorage.removeItem(`view-${id}`); for (const k of ["orders", "count", "visits", "live", "stock", "goods", "seo", "net"]) localStorage.removeItem(`${k}-${id}`);
     this.files("readwrite").then((f) => { f.delete(IDBKeyRange.bound(`${id}/`, `${id}/~`)); this.dropShown(f, id); }).catch(() => {});
   },
   files(mode) {

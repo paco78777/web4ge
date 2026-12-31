@@ -448,3 +448,7 @@ html:has(.app){overflow:hidden} /* the page never scrolls, only its middle: no s
 @media (max-width:480px){.sums_{grid-template-columns:1fr 1fr}#panel-profiles .mine_{gap:16px}#panel-profiles .bigface .pface{width:76px;height:76px}}
 @media (hover:none){.people .away{opacity:1}}
 #panel-profiles .people .who_{justify-items:start}
+
+/* The link of a published website, after its name */
+.top h1:has(+.weblink:not([hidden])){flex:none;max-width:45%}.weblink{flex:1;min-width:0;font-size:14px;color:var(--soft);text-align:start;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.weblink:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+@media (max-width:860px){.top:has(.weblink:not([hidden])){flex-wrap:wrap}.top .weblink{flex:0 0 100%;order:1}}

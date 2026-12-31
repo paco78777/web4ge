@@ -21,7 +21,7 @@ function fontPack(list) { for (const [name, faces] of list) waitingFonts[name] =
 function unpack_(name) { const faces = waitingFonts[name]; if (!faces) return; delete waitingFonts[name]; for (const [sub, weight, data] of faces) document.fonts.add(new FontFace(name, Uint8Array.from(atob(data), (c) => c.charCodeAt(0)), { weight, ...(sub === "arabic" ? ARAB_ : {}) })); settleSoon(); }
 let settling_ = 0; const settleSoon = () => { if (!settling_) settling_ = requestAnimationFrame(() => { settling_ = 0; settle(); }); };
 // Online: only the piece of this font (fonts.bin), kept on the device for the next time
-const online_ = /^https?:$/.test(location.protocol) && !window.WF_OUT && typeof FONT_AT !== "undefined", asked_ = {};
+const online_ = /^https?:$/.test(location.protocol) && (!window.WF_OUT || WF_OUT.shop) && typeof FONT_AT !== "undefined", asked_ = {};
 async function piece_(name, arab) {
   const rows = FONT_AT[name].filter((r) => r[0] === arab); if (!rows.length) return; const from = rows[0][2], size = rows.reduce((n, r) => n + r[3], 0), key = `fonts/library/${encodeURIComponent(name)}-${arab}.piece`; let kept = null, data = null;
   try { kept = await caches.open(`fonts-${FONT_BIN.split("=")[1]}`); const had = await kept.match(key); if (had) data = await had.arrayBuffer(); } catch {}

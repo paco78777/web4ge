@@ -18,7 +18,7 @@ const SHOPDATA = {
   forget(id) { for (const k of ["orders", "count", "visits", "live", "stock"]) try { localStorage.removeItem(`${k}-${id}`); } catch {} },
   // Where a visitor comes from: the address of the page before, or the mark the ads leave in the link
   source() {
-    const q = new URLSearchParams(location.search), mark = `${q.get("utm_source") || ""} ${q.has("fbclid") ? "facebook" : ""} ${q.has("ttclid") ? "tiktok" : ""} ${q.has("gclid") ? "google" : ""} ${q.has("ScCid") ? "snapchat" : ""}`.toLowerCase(); let from = ""; try { from = document.referrer ? new URL(document.referrer).hostname : ""; } catch {}
+    const q = new URLSearchParams(window.WF_OUT?.search ?? location.search), mark = `${q.get("utm_source") || ""} ${q.has("fbclid") ? "facebook" : ""} ${q.has("ttclid") ? "tiktok" : ""} ${q.has("gclid") ? "google" : ""} ${q.has("ScCid") ? "snapchat" : ""}`.toLowerCase(); let from = ""; try { from = document.referrer ? new URL(document.referrer).hostname : ""; } catch {}
     const all = `${mark} ${from && from !== location.hostname ? from : ""}`.trim(); if (!all) return "direct"; for (const [re, n] of [[/insta|\big\b/, "instagram"], [/facebook|fb\.|\bfb\b|\bmeta\b/, "facebook"], [/tiktok/, "tiktok"], [/snap/, "snapchat"], [/whatsapp|wa\.me/, "whatsapp"], [/google|youtube|bing/, "google"]]) if (re.test(all)) return n; return "other";
   },
   // The country, from the hour of the computer (nothing is asked to the internet)
