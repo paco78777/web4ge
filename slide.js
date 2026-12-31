@@ -9,17 +9,19 @@
   // The logo is drawn in a square of 390 that starts at 50, 56. DEEP is its thickest point: the view closes around it
   const BOX = { x: 50, y: 56, size: 390 }, DEEP = { x: 162, y: 254, r: 53 };
   let busy = false;
+  // The look of the dashboard, asleep until it opens
+  window.dashLook = () => { if (document.querySelector("link.later")) return; const l = document.createElement("link"); l.rel = "stylesheet"; l.className = "later"; l.media = "not all"; l.href = "dash.pack.css"; document.head.append(l); const s = document.createElement("link"); s.rel = "prefetch"; s.href = "dash.pack.js"; document.head.append(s); };
 
   // Puts the dashboard in the place of the welcome page, behind the canvas that shows the W
   function open(a, canvas, first, where) {
-    const looks = [...document.querySelectorAll("link.later")];
+    dashLook(); const looks = [...document.querySelectorAll("link.later")];
     if (looks.some((l) => !l.sheet) || typeof DASHBOARD === "undefined") return void (location.href = a.href);
     dispatchEvent(new Event("filmstop")); // the W is black now: the video can stop
     window.cameFrom = where;
     root.classList.add("slide");
     root.classList.toggle("intro", first);
     looks.forEach((l) => { l.media = "all"; });
-    document.querySelectorAll('link[href="home.css"],link[href="account.css"]').forEach((l) => { l.disabled = true; });
+    document.querySelectorAll("#look").forEach((l) => { l.disabled = true; l.media = "not all"; });
     root.classList.remove("acc_"); // the account page is closed
     const title = document.querySelector("title");
     title.dataset.t = "Dashboard | Web4ge";
@@ -43,7 +45,7 @@
       document.body.append(s);
     });
     // The canvas only leaves once the real W is drawn under it
-    run("sites.js").then(() => Promise.all(["towns.js", "shopdata.js", "cloud.js", "seo.js", "webboard.js", "domain.js", "dashboard.js", "welcome.js"].map(run))).then(() => translatePage()).then(() => // again: some words come with these files
+    run("dash.pack.js").then(() => translatePage()).then(() => // again: some words come with these files
       requestAnimationFrame(() => requestAnimationFrame(() => canvas.remove())));
   }
 

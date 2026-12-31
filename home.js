@@ -22,7 +22,16 @@
   let at = 0, rolling = 0;
   const roll = () => { spots.forEach((w) => w.classList.remove("gone")); spots[at].classList.replace("now", "gone"); at = (at + 1) % spots.length; spots[at].classList.add("now"); };
   addEventListener("leaving", () => clearInterval(rolling)); // the page is about to change (slide.js)
-  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), ready = Promise.race([Promise.all([document.fonts.load(`100px Anton`), root.dir === "rtl" ? document.fonts.load("100px Lalezar", "ابن") : 0, ...[...document.querySelectorAll(".art img")].map((i) => i.decode().catch(() => {}))]), wait(4000)]);
-  ready.catch(() => {}).then(() => { last = ""; again(); document.fonts.ready.then(() => { last = ""; again(); }); requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add("go_"))); if (calm) return; setTimeout(() => hero.classList.add("done_"), 4200); setTimeout(() => { rolling = setInterval(roll, 3000); }, 2600); });
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), soon = (f) => requestAnimationFrame(() => requestAnimationFrame(f)), font = Promise.race([Promise.all([document.fonts.load("100px Anton"), root.dir === "rtl" ? document.fonts.load("100px Lalezar", "ابن") : 0]).catch(() => {}), wait(2500)]);
+  // The words do not wait for the pictures: they arrive first, and the fennec comes up as soon as it is here
+  font.then(() => { last = ""; again(); root.classList.add("on_"); document.fonts.ready.then(() => { last = ""; again(); }); soon(() => hero.classList.add("go_")); if (!calm) setTimeout(() => { rolling = setInterval(roll, 3000); }, 2600); });
+  const drawn = Promise.race([Promise.all([...document.querySelectorAll(".art img[src]")].map((i) => i.decode().catch(() => {}))), wait(12000)]);
+  Promise.all([font, drawn]).then(() => {
+    soon(() => hero.classList.add("seen_"));
+    // What is needed later comes now, when nothing else is waiting: the closed eyes, the look of the dashboard
+    document.querySelectorAll("[data-srcset]").forEach((e) => { e.srcset = e.dataset.srcset; }); const lids = document.querySelector(".a_lids"); lids.src = lids.dataset.src;
+    if (!calm) setTimeout(() => lids.decode().catch(() => {}).then(() => hero.classList.add("done_")), 3000);
+    window.dashLook?.();
+  });
   addEventListener("resize", again); document.addEventListener("languagechange", () => document.fonts.load("100px Lalezar", "ابن").finally(() => { last = ""; again(); }));
 })();

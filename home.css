@@ -42,10 +42,15 @@ nav:has(>a:hover,.drop>button:hover,[aria-expanded=true]) .drop>button:not(:hove
   .drop>[data-keep]::before,.drop>[data-keep]::after{padding-inline-end:21px}
 }
 
+/* Nothing is shown in the wrong language: the words wait for the first script */
+html:not(.on_) :is(nav,.near_,.burger,.copy){visibility:hidden}html:not(.on_) .c_roll>.now{visibility:hidden}.hero:not(.seen_) .stage{visibility:hidden}
+
 /* The giant fennec in the middle, the giant words on its two sides */
 .hero{position:relative;overflow:hidden;height:calc(100svh - var(--bar));min-height:480px;--h:max(480px,100svh - var(--bar));--art:min(calc(var(--h)*1.140),calc(56vw*1.200));--pad:clamp(20px,3.200vw,90px)}
 .stage{position:absolute;z-index:2;left:50%;top:max(6px,calc((var(--h) - var(--art))*.5));height:var(--art);aspect-ratio:900/1080;translate:-50% 0;pointer-events:none;transition:translate .75s cubic-bezier(.3,.7,.1,1)}
-.art,.art img{position:absolute;inset:0;width:100%;height:100%}.art img{user-select:none;-webkit-user-drag:none}
+.art{position:absolute;inset:0;width:100%;height:100%;container-type:size}.art img{position:absolute;left:var(--l);top:var(--t)}
+.a_sun{--l:16.39cqw;--t:0.2315cqh;width:67.222%;height:56.019%}.a_earl{--l:8.333cqw;--t:3.472cqh;width:30.833%;height:44.444%}.a_earr{--l:60.83cqw;--t:3.472cqh;width:30.556%;height:44.444%}.a_head{--l:10.56cqw;--t:34.95cqh;width:79.722%;height:61.111%}.a_lids{--l:25.56cqw;--t:49.07cqh;width:48.889%;height:11.574%}.a_shop{--l:26.94cqw;--t:8.333cqh;width:46.944%;height:34.954%}.a_fur{--l:25.28cqw;--t:34.49cqh;width:50.278%;height:9.9537%}.a_girl{--l:39.44cqw;--t:5.787cqh;width:16.944%;height:22.454%}.a_airl{--l:3.611cqw;--t:23.38cqh;width:13.056%;height:30.556%}.a_airr{--l:86.11cqw;--t:28.24cqh;width:9.7222%;height:32.176%}
+.art img{user-select:none;-webkit-user-drag:none}
 .a_lids{opacity:0}
 .say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .copy{position:absolute;margin:0;font-weight:400}
@@ -75,29 +80,29 @@ nav:has(>a:hover,.drop>button:hover,[aria-expanded=true]) .drop>button:not(:hove
 @media (max-aspect-ratio:6/5){
   .hero{display:grid;grid-template:auto auto minmax(185px,1fr) auto auto/minmax(0,1fr);height:auto;min-height:calc(100svh - var(--bar));padding:clamp(14px,2.400vh,30px) var(--pad) clamp(20px,3.400vh,44px)}
   .copy{position:relative;inset:auto}.c_big{grid-row:1}.c_big .gl+.gl{margin-top:0}.c_roll{grid-row:2;margin-top:clamp(8px,1.300vh,16px);justify-self:start}.c_roll>span{justify-self:start}
-  .stage{grid-row:3;position:relative;left:auto;top:auto;translate:none;height:auto;aspect-ratio:auto;width:100%;margin-top:clamp(4px,1vh,14px)}.art{inset:0;margin:auto;width:auto;height:100%;max-width:100%;aspect-ratio:900/1080}.art img{object-fit:contain}
+  .stage{grid-row:3;position:relative;left:auto;top:auto;translate:none;height:auto;aspect-ratio:auto;width:100%;margin-top:clamp(4px,1vh,14px)}.art{inset:0;margin:auto;width:auto;height:100%;max-width:100%;aspect-ratio:900/1080}
   .c_say{grid-row:4;max-width:none;margin-top:clamp(12px,2vh,24px);font-size:clamp(16px,4.300vw,26px)}.c_say br{display:inline}.c_go{grid-row:5;margin-top:clamp(12px,1.900vh,22px)}
 }
 
 /* ---------- The arrival: slow and soft. The paper is empty, the fennec comes up, its ears open, the shop lands, the words rise ---------- */
 @media (prefers-reduced-motion:no-preference){
   .art img,.gl b,.c_say,.c_go,.c_roll{animation-play-state:paused}
-  .go_ :is(.art img,.gl b,.c_say,.c_go,.c_roll){animation-play-state:running}
-  .a_sun{transform-origin:50% 28%;animation:sun_ 1.800s .1s cubic-bezier(.2,.8,.2,1) backwards}
-  .a_head,.a_fur,.a_lids{animation:up_ 1.700s .25s cubic-bezier(.16,.84,.24,1) backwards}
-  .a_earl,.a_earr{--y:62%;transform-origin:31% 44%;animation:up_ 1.700s .25s cubic-bezier(.16,.84,.24,1) backwards,earl_ 1.500s .75s cubic-bezier(.3,1.350,.4,1) backwards}
-  .a_earr{transform-origin:69% 44%;animation-name:up_,earr_}
-  .a_shop{animation:land_ 1.350s 1.350s cubic-bezier(.3,.9,.3,1) backwards}
-  .a_girl{transform-origin:45.400% 21.600%;animation:pop_ 1s 2.350s cubic-bezier(.25,1.300,.4,1) backwards}
-  .a_airl,.a_airr{animation:air_ 1.400s 2.300s ease-out backwards,float_ 7s 3.700s ease-in-out infinite}.a_airr{animation-delay:2.500s,3.900s;animation-duration:1.400s,8.500s}
+  .go_ :is(.gl b,.c_say,.c_go,.c_roll),.seen_ .art img{animation-play-state:running}
+  .a_sun{transform-origin:calc(50cqw - var(--l)) calc(28cqh - var(--t));animation:sun_ 1.500s 0s cubic-bezier(.2,.8,.2,1) backwards}
+  .a_head,.a_fur,.a_lids{animation:up_ 1.500s .1s cubic-bezier(.16,.84,.24,1) backwards}
+  .a_earl,.a_earr{transform-origin:calc(31cqw - var(--l)) calc(44cqh - var(--t));animation:up_ 1.500s .1s cubic-bezier(.16,.84,.24,1) backwards,earl_ 1.300s .5s cubic-bezier(.3,1.350,.4,1) backwards}
+  .a_earr{transform-origin:calc(69cqw - var(--l)) calc(44cqh - var(--t));animation-name:up_,earr_}
+  .a_shop{animation:land_ 1.100s .8s cubic-bezier(.3,.9,.3,1) backwards}
+  .a_girl{transform-origin:calc(45.400cqw - var(--l)) calc(21.600cqh - var(--t));animation:pop_ .9s 1.500s cubic-bezier(.25,1.300,.4,1) backwards}
+  .a_airl,.a_airr{animation:air_ 1.200s 1.600s ease-out backwards,float_ 7s 2.800s ease-in-out infinite}.a_airr{animation-delay:1.750s,3s;animation-duration:1.200s,8.500s}
   .done_ .a_lids{animation:blink_ 5.600s 1s linear infinite}
   .done_ .a_earl{animation:twitch_ 9s 2s ease-in-out infinite}.done_ .a_earr{animation:twitch_ 11s 5s ease-in-out infinite reverse}
-  .c_say,.c_go{animation:soft_ 1.200s 2.100s cubic-bezier(.2,.8,.2,1) backwards}.c_go{animation-delay:2.300s}
-  .gl{animation:rise_ 1.300s calc(.55s + var(--n,0)*.16s) cubic-bezier(.16,.84,.24,1) backwards;animation-play-state:paused}.go_ .gl{animation-play-state:running}
-  .c_roll .gl{animation:none}.c_roll{animation:rise_ 1.300s .87s cubic-bezier(.16,.84,.24,1) backwards}
+  .c_say,.c_go{animation:soft_ 1s .35s cubic-bezier(.2,.8,.2,1) backwards}.c_go{animation-delay:.5s}
+  .gl{animation:rise_ 1.300s calc(var(--n,0)*.13s) cubic-bezier(.16,.84,.24,1) backwards;animation-play-state:paused}.go_ .gl{animation-play-state:running}
+  .c_roll .gl{animation:none}.c_roll{animation:rise_ 1.300s .26s cubic-bezier(.16,.84,.24,1) backwards}
 }
-@keyframes up_{from{translate:0 74%}}@keyframes sun_{from{scale:.3;opacity:0}}@keyframes earl_{from{rotate:-34deg}}@keyframes earr_{from{rotate:34deg}}
-@keyframes land_{0%{translate:0 -70%}58%{translate:0 1.300%}78%{translate:0 -.7%}100%{translate:0 0}}@keyframes pop_{from{scale:0}}@keyframes air_{from{opacity:0;scale:.86}}@keyframes float_{50%{translate:0 -1.700%}}
+@keyframes up_{from{translate:0 74cqh}}@keyframes sun_{from{scale:.3;opacity:0}}@keyframes earl_{from{rotate:-34deg}}@keyframes earr_{from{rotate:34deg}}
+@keyframes land_{0%{translate:0 -70cqh}58%{translate:0 1.300cqh}78%{translate:0 -.7cqh}100%{translate:0 0}}@keyframes pop_{from{scale:0}}@keyframes air_{from{opacity:0;scale:.86}}@keyframes float_{50%{translate:0 -1.700cqh}}
 @keyframes soft_{from{opacity:0;translate:0 26px}}@keyframes rise_{from{clip-path:inset(0 0 100% 0);translate:0 60%}to{clip-path:inset(0 0 0 0)}}
 @keyframes blink_{0%,95.600%{opacity:0}96.200%,98%{opacity:1}98.600%,100%{opacity:0}}@keyframes twitch_{0%,90%,100%{rotate:0deg}93%{rotate:-3deg}96%{rotate:1.200deg}}
 

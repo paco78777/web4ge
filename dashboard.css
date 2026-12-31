@@ -430,3 +430,5 @@ html:has(.app){overflow:hidden} /* the page never scrolls, only its middle: no s
 @media (hover:none){.webs .away{opacity:1}.web_ .name{margin-inline-end:30px}}
 /* Next to the profile: a small word says if everything is saved in the account (cloud.js) */
 .app footer .me .who_ #meMore:not(:empty){display:block!important;color:var(--soft);font-weight:400}.app footer .me .who_ #meMore::before{content:"· "}
+/* On a phone and a tablet the three ways start right under the logo, next to the Back arrow */
+@media (max-width:860px) and (min-height:481px){#main:has(.choices:not([hidden])){align-items:start;padding-top:12px!important}.choices h1{padding-inline:40px;margin-bottom:clamp(16px,2.600vh,30px)}}

@@ -6,10 +6,10 @@ self.addEventListener("install", (e) => e.waitUntil((async () => {
   const one = async ([file, mark]) => {
     const key = `${file}?v=${mark}`; if (await now.match(key)) return;
     for (const n of names) { const had = await (await caches.open(n)).match(key); if (had) return now.put(key, had); } // it did not change
-    const r = await fetch(key, { cache: "no-cache" }); if (!r.ok) throw new Error(file); await now.put(key, r);
+    const r = await fetch(key, { cache: /\.pack\./.test(file) ? "default" : "no-cache", priority: "low" }); if (!r.ok) throw new Error(file); await now.put(key, r);
   };
   const turn = async () => { while (list.length) await one(list.shift()); };
-  await Promise.all([turn(), turn(), turn(), turn(), turn(), turn()]); await self.skipWaiting();
+  await Promise.all([turn(), turn(), turn()]); await self.skipWaiting();
 })()));
 self.addEventListener("activate", (e) => e.waitUntil((async () => { for (const n of await caches.keys()) if (/^(core|rest)-/.test(n) && n !== V && n !== REST) await caches.delete(n); await self.clients.claim(); })()));
 self.addEventListener("fetch", (e) => {
