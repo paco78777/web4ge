@@ -10,10 +10,11 @@ void main(){
   float sun=smoothstep(R*1.12,R*.70,d+w*.010),halo=exp(-max(d-R*.8,0.)*(3.3+w*.35)/R*.62);
   float near=exp(-pow(length(at-M/S.y)*4.6,2.))*A;
   float f=clamp(halo*(.62+w*.05)+sun*.6+near*.24+.045+w*.028,0.,1.);
-  vec3 wall=mix(vec3(.745,.204,.016),vec3(.945,.365,.10),D>1.5?smoothstep(1.02,.3,at.y):smoothstep(.12,1.05,length((vec2(D>.5?S.x/S.y-at.x:at.x,1.-at.y))*vec2(.62,1.))));
-  vec3 soft=mix(wall,vec3(1.,.56,.17),halo*.62);soft=mix(soft,vec3(1.,.80,.42),sun*.88);
+  vec3 wall=mix(vec3(.498,.353,.867),vec3(.722,.627,.969),D>1.5?smoothstep(1.02,.3,at.y):smoothstep(.12,1.05,length((vec2(D>.5?S.x/S.y-at.x:at.x,1.-at.y))*vec2(.62,1.))));
+  wall=mix(wall,vec3(.50,.35,.87),.60*smoothstep(.21,0.,at.y)); // a little darker behind the menu, so that it is easy to read
+  vec3 soft=mix(wall,vec3(.86,.76,1.),halo*.62);soft=mix(soft,vec3(.965,.92,1.),sun*.90);
   vec2 q=abs(fract(px/Z)-.5);float r=.09+.40*f,spot=1.-smoothstep(r-.7/Z,r+.7/Z,length(q));
-  vec3 ink=mix(wall*1.10+vec3(.05,.05,.01),vec3(1.,.70,.28),clamp(f*1.5,0.,1.));ink=mix(ink,vec3(1.,.93,.70),sun);
+  vec3 ink=mix(wall*1.08+vec3(.05),vec3(.93,.87,1.),clamp(f*1.5,0.,1.));ink=mix(ink,vec3(1.,.995,1.),sun);
   gl_FragColor=vec4(mix(soft,ink,spot*(.35+.65*f)),1.);}`;
   const part = (kind, text) => { const s = G.createShader(kind); G.shaderSource(s, text); G.compileShader(s); G.attachShader(P, s); }, P = G.createProgram();
   part(G.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"); part(G.FRAGMENT_SHADER, LOOK); G.linkProgram(P); if (!G.getProgramParameter(P, G.LINK_STATUS)) return;
