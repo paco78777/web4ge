@@ -226,19 +226,24 @@ function dock(g) {
 }
 site.pages.forEach(dock);
 site.pages.forEach((g) => { g.items = g.items.filter((p) => p.k !== "forge"); }); // it is a fixed line now
-{ const i = site.pages.findIndex((g) => g.role === "studio"); if (i > -1) { if (only) site.pages.splice(i, 1); else site.now = i; } } // a section that was being made: it is still there
+{ const i = site.pages.findIndex((g) => g.role === "studio"); if (i > -1) { if (only) site.pages.splice(i, 1); else site.now = i; } else if (!only) try { const n = site.pages.findIndex((g) => g.id === JSON.parse(sessionStorage.getItem(`view-${id}`) || localStorage.getItem(`view-${id}`))?.page); if (n > -1) site.now = n; } catch {} } // a section that was being made: it is still there. Otherwise, the page seen last on this device
 const page = () => site.pages[site.now] || site.pages[(site.now = 0)];
 const items = () => page().items, get = (i) => items().find((p) => p.id === i);
 
 // ---------- Undo, and saving by itself ----------
 const steps = [JSON.stringify(site)];
-let gone_ = false, at = 0, saving, keeping, polishing;
+let gone_ = false, at = 0, saving = 0, keeping, polishing;
+// The page that is open belongs to this device: it is not saved with the website (view-<id>, remember())
+const written = () => JSON.stringify({ ...site, now: 0 }), kept_ = () => localStorage.getItem(`site-${id}`);
+// What was only measured (the height of a text is not the same on each device) is not a change: nothing is saved for it
+const fresh_ = !only && written() !== kept_(); // a new website, or one that was brought up to date while opening
+let calm_ = ""; const settled = () => { steps[at] = JSON.stringify(site); if (!saving) calm_ = steps[at]; };
 // An empty section (zero: 1) is on the layer zero: whatever is done, it stays under everything of its page
 function ground_() {
   site.pages.forEach((g) => { const low = g.items.filter((p) => p.zero); if (!low.length || low.every((p, i) => g.items[i] === p)) return; g.items = [...low, ...g.items.filter((p) => !p.zero)]; if (g === page()) g.items.forEach((p) => { const e = nodeOf(p.id); if (e) art.append(e); }); });
 }
 function keep() { // after a change
-  clearTimeout(keeping); ground_(); MINI.soon();
+  clearTimeout(keeping); keeping = 0; ground_(); MINI.soon();
   const now = JSON.stringify(site);
   if (now === steps[at]) return;
   steps.splice(at + 1, steps.length, now);
@@ -255,7 +260,8 @@ function store() {
 }
 function write() {
   if (only || gone_) return;
-  try { SITES.save(site); } catch { say(t("This browser has no room left to save.")); }
+  saving = 0; if (JSON.stringify(site) === calm_ && kept_()) return; const now_ = written(); if (now_ === kept_()) return; calm_ = "";
+  try { SITES.save({ ...site, now: 0 }); } catch { say(t("This browser has no room left to save.")); }
 }
 function travel(by) {
   if (editing) stopEdit(); if (writing) stopWriting(); inner = null; $("pop").dataset.key = "";
@@ -270,13 +276,16 @@ site.products ??= []; newOff = site.off || [];
 }
 // The same website is open on another device: its changes come in here, without closing anything (cloud.js)
 const OPEN = {
-  busy: () => Boolean(editing || writing || drag || document.querySelector("dialog[open],.fix_") || document.activeElement?.matches("#side input,#side textarea,#pop input,#pop textarea")),
-  text: () => { keep(); return JSON.stringify(site); },
+  busy: () => Boolean(editing || writing || drag || document.querySelector("dialog[open],.fix_") || (performance.now() - typed_ < 4000 && document.activeElement?.matches("#side input,#side textarea,#pop input,#pop textarea"))),
+  text: () => { keep(); return !saving && JSON.stringify(site) === calm_ ? kept_() || written() : written(); },
   take(text) {
-    site = JSON.parse(text); site.products ??= []; newOff = site.off || []; if (!site.pages[site.now]) site.now = 0; steps.splice(at + 1, steps.length, JSON.stringify(site)); at = steps.length - 1;
-    chosen = chosen.filter(get); inner = null; $("pop").dataset.key = ""; const top = desk.scrollTop; drawPage(); drawTabs(); drawSide(); desk.scrollTop = top; store();
+    clearTimeout(saving); saving = 0; const here = page().id, seen = (s) => JSON.stringify({ ...s, now: 0, pages: s.pages.find((g) => g.id === here), names: s.pages.map((g) => [g.id, g.name]) }), was = seen(site);
+    site = JSON.parse(text); site.products ??= []; newOff = site.off || []; site.now = Math.max(0, site.pages.findIndex((g) => g.id === here)); steps.splice(at + 1, steps.length, JSON.stringify(site)); at = steps.length - 1; $("undo").disabled = at === 0; $("redo").disabled = true;
+    if (seen(site) === was) return settled(); // another page was changed: nothing moves here
+    chosen = chosen.filter(get); inner = null; $("pop").dataset.key = ""; const top = desk.scrollTop; drawPage(); drawTabs(); drawSide(); desk.scrollTop = top; settled();
   },
 };
+let typed_ = -1e6; for (const k of ["input", "keydown", "pointerdown"]) addEventListener(k, () => { typed_ = performance.now(); }, { capture: true, passive: true });
 document.addEventListener("visibilitychange", () => document.hidden && remember());
 addEventListener("pagehide", () => { if (editing) readText(); keep(); write(); remember(); });
 
@@ -288,9 +297,11 @@ async function link(key) {
     await (packs.plates ??= new Promise((done) => { const s = make("script", { src: "templates/food/plates.js" }); s.onload = s.onerror = done; document.head.append(s); })); return typeof PLATES === "undefined" ? "" : (known_[key] = PLATES[key.slice(15)] || "");
   }
   if (key?.startsWith("templates/")) return (known_[key] = key); // a photo of a template
-  if (!links.has(key)) links.set(key, SITES.getFile(key).then((f) => (f ? (known_[key] = URL.createObjectURL(f)) : "")).catch(() => ""));
+  if (!links.has(key)) links.set(key, SITES.getFile(key).then(async (f) => (f ? (known_[key] = URL.createObjectURL(await SITES.shown(key, f, (b) => { known_[key] = URL.createObjectURL(b); links.set(key, Promise.resolve(known_[key])); }))) : "")).catch(() => "")); // the copy for this screen
   return links.get(key);
 }
+// The photo itself, for the work on it
+async function whole(key) { if (key?.startsWith("templates/")) return link(key); const f = await SITES.getFile(key).catch(() => null); return f ? URL.createObjectURL(f) : link(key); }
 let wanted = null; // what the chosen file is for
 function pick(kind, then, trim = false, person = false, many = false) {
   wanted = { kind, then, trim, person, many }; if (kind === "image" && prefs().cut !== "never") CUTOUT.warm(); // ready by the time the photo is chosen
@@ -311,6 +322,7 @@ async function takeFile(file, kind, trim = false, person = false) {
   if (!file.type.startsWith(`${kind}/`)) { say(t(kind === "image" ? "This file is not an image." : "This file is not a video.")); return null; }
   const save = async (f) => { const k = `${site.id}/${newId()}`; await SITES.putFile(k, f); links.set(k, Promise.resolve((known_[k] = URL.createObjectURL(f)))); return k; };
   try {
+    if (kind === "image") file = await SITES.small(file); // a photo of 12 million points becomes the size of a big screen: it looks the same, and it is saved five times faster
     const l = kind === "image" && !batch ? loader(t("Adding the photo…")) : null; let good = false; try {
     const raw = `${site.id}/${newId()}`; links.set(raw, Promise.resolve((known_[raw] = URL.createObjectURL(file)))); const kept = SITES.putFile(raw, file); kept.catch(() => {}); const e = kind === "image" ? new Image() : document.createElement("video");
     const fine = await new Promise((done) => { e.onload = e.onloadedmetadata = () => done(true); e.onerror = () => done(false); e.src = known_[raw]; });
@@ -328,7 +340,7 @@ async function retouch(photo, trim, person, replace, shape = 1) {
     let left = false; const wait = make("div", { className: "fix_ wait_" }, make("p", {}, t("Removing the background…"))), no = make("button", { type: "button", className: "say_", textContent: t("Cancel") }); no.addEventListener("click", () => { left = true; }); wait.append(no); document.body.append(wait);
     first_ = photo.raw; polish(); const i = chosen.join(); while (!left && !unable && toCut({ o: photo, trim, person })) await new Promise((ok) => setTimeout(ok, 200)); first_ = null; wait.remove(); if (left || i !== chosen.join()) return;
   }
-  const load = async (key) => { const e = new Image(); e.src = await link(key); await e.decode(); return e; };
+  const load = async (key) => { const e = new Image(); e.src = await whole(key); await e.decode(); return e; };
   let raw, cut; try { raw = await load(photo.raw || photo.key); cut = photo.cut ? await load(photo.cut) : photo.key !== photo.raw && !photo.frame && photo.raw ? await load(photo.key) : null; } catch { return; }
   const less = Math.min(1, 2200 / Math.max(raw.naturalWidth, raw.naturalHeight));
   const [fx, fy, W, H] = photo.from || (cut ? [0, 0, cut.naturalWidth, cut.naturalHeight] : [0, 0, Math.round(raw.naturalWidth * less), Math.round(raw.naturalHeight * less)]);
@@ -528,7 +540,7 @@ function photos() { // every photo of the website, with what it is for
 // A photo as it is in its frame. room: where the thing is in the source; shape: width / height
 function inFrame(c, w, h, source, room, at_, k0 = 1) { const [bx, by, bw, bh] = room, k = Math.min(w / bw, h / bh) * at_.z; c.imageSmoothingQuality = "high"; c.drawImage(source, w / 2 + at_.x * w - (bx + bw / 2) * k, h / 2 + at_.y * h - (by + bh / 2) * k, source.width * k * k0, source.height * k * k0); }
 const saveCanvas = async (c, q = 0.94) => { const f = await new Promise((ok) => c.toBlob(ok, "image/webp", q)), k = `${site.id}/${newId()}`; await SITES.putFile(k, f); links.set(k, Promise.resolve((known_[k] = URL.createObjectURL(f)))); return k; };
-const loadPhoto = async (key) => { const u = await link(key); if (!u) throw new Error("no file"); const e = new Image(); e.src = u; await e.decode(); return e; };
+const loadPhoto = async (key) => { const u = await whole(key); if (!u) throw new Error("no file"); const e = new Image(); e.src = u; await e.decode(); return e; };
 const asCanvas = (e) => { const c = make("canvas", { width: e.naturalWidth || e.width, height: e.naturalHeight || e.height }); c.getContext("2d", { willReadFrequently: true }).drawImage(e, 0, 0); return c; };
 const shapeOf = (o) => (o.k === "image" ? o.w / o.h : 1);
 async function frameAgain(o, c) { // the background changed: the same zoom, on the new version
@@ -711,7 +723,7 @@ function drawPart(p, live = false) {
   if (p.clip && CLIPS[p.clip]) e.style.clipPath = CLIPS[p.clip];
   if (p.k === "image" || p.k === "video") {
     const m = make(p.k === "image" ? "img" : "video", p.k === "image" ? { alt: "", draggable: false } : { muted: !live || !p.sound, loop: p.loop !== 0, autoplay: true, playsInline: true });
-    link(p.hd && p.hdOf === p.key ? p.hd : p.key).then((u) => { m.src = u; });
+    const file_ = p.hd && p.hdOf === p.key ? p.hd : p.key; if (known_[file_]) m.src = known_[file_]; else link(file_).then((u) => { m.src = u; });
     m.style.cssText = `object-fit:${p.fit || "cover"};object-position:${p.px ?? 50}% ${p.py ?? 50}%;border-radius:${roundOf(p)};background:${p.bg || "none"}`;
     e.append(m); if (p.st) stretch(e, p); if (p.bw) edgeOn(e, p);
   }
@@ -798,8 +810,7 @@ function push(p, more) {
 // A font that arrives changes the width of its words: that is saved, but it is not a step to undo
 function settle() {
   if (drag || !art.childElementCount) return;
-  measure(); drawOver();
-  steps[at] = JSON.stringify(site); store();
+  measure(); drawOver(); settled();
 }
 document.fonts.addEventListener("loadingdone", settle);
 const sideWide = () => (innerWidth < 1000 ? 236 : 300); // the side bar is narrower on a tablet (editor.css)
@@ -1946,7 +1957,7 @@ function home() {
     mainRow("Links", "link", linkRows), mainRow("Products_", "bag", productRows)];
 }
 const freeName = () => { let n = 1, name = t("New page"); while (site.pages.some((q) => q.name === name)) name = `${t("New page")} ${++n}`; return name; };
-const openPage = (i) => { closeMove(); stopInk(false); if (editing) stopEdit(); site.now = i; chosen = []; inner = null; drawPage(); drawTabs(); drawSide(); desk.scrollTop = 0; };
+const openPage = (i) => { closeMove(); stopInk(false); if (editing) stopEdit(); keep(); site.now = i; chosen = []; inner = null; drawPage(); drawTabs(); drawSide(); desk.scrollTop = 0; settled(); };
 function addNewPage() { // with the header of this one; its name is ready to be written
   if (editing) stopEdit(); askName(t("Add a page"), freeName(), t("Add"), (name) => { pageFrom(name); openMain = "Page"; openPage(site.pages.length - 1); keep(); });
 }
@@ -1971,7 +1982,7 @@ async function deletePage(n) { // the page that is open, or the one of the cross
   openPage(g === here ? Math.max(0, i - 1) : site.pages.indexOf(here)); keep(); say(t("The page is deleted. The arrow at the top brings it back."));
 }
 function pageRows() {
-  const list = make("div", { className: "pagelist_" }, ...site.pages.map((q, i) => { if (q.role === "studio") return ""; const b = make("button", { type: "button", innerHTML: svg("slot") }, make("span", { textContent: q.name })); if (i === site.now) b.setAttribute("aria-current", "page"); b.addEventListener("click", () => { openPage(i); store(); }); return b; }));
+  const list = make("div", { className: "pagelist_" }, ...site.pages.map((q, i) => { if (q.role === "studio") return ""; const b = make("button", { type: "button", innerHTML: svg("slot") }, make("span", { textContent: q.name })); if (i === site.now) b.setAttribute("aria-current", "page"); b.addEventListener("click", () => openPage(i)); return b; }));
   return [group(t("Pages"), list, word(t("Add a page"), addNewPage, "wide dark")), make("section", { className: "group bgrow_" }, make("h3", { textContent: t("Page colour") }), ...bgFields()), group("", row(t("Page name"), change(make("input", { value: page().name, maxLength: 24, className: "pagename_" }), (v) => { page().name = v || t("Page"); drawTabs(); const b = $("side").querySelector(".pagelist_ [aria-current] span"); if (b) b.textContent = page().name; keepSoon(); })),
     slide(t("Page height"), page().h, 400, 12000, 10, (v) => { if (page().free) { zoneSize("Body", v - page().free.head - page().free.foot); return keepSoon(); } page().h = v; setZoom(); keepSoon(); }, 30000),
     site.pages.length > 1 ? word(t("Delete this page"), deletePage, "wide red") : null)];
@@ -2358,7 +2369,7 @@ $("side").addEventListener("pointerdown", (e) => { if ((editing || writing) && e
 
 // ---------- The bar at the top: pages, undo, zoom, preview ----------
 function drawTabs() {
-  if (document.activeElement !== $("siteName")) { $("siteName").value = site.name; fitName(); } drawWay(); syncStudio(); $("pages").replaceChildren(...site.pages.map((q, i) => { if (q.role === "studio") return ""; const b = word(q.name, () => { if (i === site.now && !chosen.length && !editing) return renamePage(q); closeMove(); if (editing) stopEdit(); site.now = i; chosen = []; drawPage(); drawTabs(); drawSide(); desk.scrollTop = 0; store(); }, "tab"); if (i === site.now) { b.setAttribute("aria-current", "page"); b.title = t("Rename the page"); } if (shopPages().length < 2) return b;
+  if (document.activeElement !== $("siteName")) { $("siteName").value = site.name; fitName(); } drawWay(); syncStudio(); $("pages").replaceChildren(...site.pages.map((q, i) => { if (q.role === "studio") return ""; const b = word(q.name, () => { if (i === site.now && !chosen.length && !editing) return renamePage(q); openPage(i); }, "tab"); if (i === site.now) { b.setAttribute("aria-current", "page"); b.title = t("Rename the page"); } if (shopPages().length < 2) return b;
     const x = make("button", { type: "button", className: "tabx_", innerHTML: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>`, title: `${t("Delete")}: ${q.name}`, ariaLabel: `${t("Delete")}: ${q.name}` }); x.addEventListener("click", () => { closeMove(); if (editing) stopEdit(); deletePage(i); }); return make("span", { className: "tabw_" }, b, x); }),
     iconButton("more", t("Add a page"), addNewPage));
 }
@@ -2536,7 +2547,7 @@ const mine = new Set(site.pages.flatMap((q) => q.items.flatMap((p) => (p.k === "
 // Refreshing the page comes back to the same place: page, height, zoom, side bar, preview
 function remember() {
   if (only) return;
-  try { const now_ = JSON.stringify({ top: desk.scrollTop / zoom, left: desk.scrollLeft, zoom: fitted ? 0 : zoom, main: openMain, side: $("side").scrollTop, show: $("show").hidden ? null : { i: shown, top: $("show").scrollTop } }); sessionStorage.setItem(`view-${id}`, now_); localStorage.setItem(`view-${id}`, now_); } catch {} // (the second one: for the next time the browser opens)
+  try { const now_ = JSON.stringify({ page: page().id, top: desk.scrollTop / zoom, left: desk.scrollLeft, zoom: fitted ? 0 : zoom, main: openMain, side: $("side").scrollTop, show: $("show").hidden ? null : { i: shown, top: $("show").scrollTop } }); sessionStorage.setItem(`view-${id}`, now_); localStorage.setItem(`view-${id}`, now_); } catch {} // (the second one: for the next time the browser opens)
 }
 let before = null;
 try { before = only ? null : JSON.parse(sessionStorage.getItem(`view-${id}`) || localStorage.getItem(`view-${id}`)); } catch {}
@@ -2556,4 +2567,4 @@ function comeBack() {
 document.body.classList.toggle("only", only);
 drawTabs(); drawSide();
 if (!only) setTimeout(() => improve().then(polish).then(() => prefs().cut !== "never" && requestIdleCallback(CUTOUT.warm)), 1500);
-Promise.all([...mine].map((n) => needFont(n).then(() => document.fonts.load(`20px "${n}"`)).catch(() => {}))).then(() => { drawPage(); store(); comeBack(); setTimeout(() => { quiet = false; }, 1500); });
+Promise.all([...mine].map((n) => needFont(n).then(() => document.fonts.load(`20px "${n}"`)).catch(() => {}))).then(() => { drawPage(); if (!only && fresh_) store(); settled(); $("undo").disabled = at === 0; $("redo").disabled = at === steps.length - 1; comeBack(); setTimeout(() => { quiet = false; }, 1500); });

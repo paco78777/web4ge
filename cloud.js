@@ -17,7 +17,8 @@ const CLOUD = (() => {
   const fresh = (uid) => ({ uid, at: "", sum: {}, files: {}, have: {}, dirty: {}, gone: [] });
   const read = () => json("cloud", null), write = (s) => L.setItem("cloud", JSON.stringify(s));
   const edit = (fn) => { const s = read(); if (!s) return null; fn(s); write(s); return s; }; // always from what is written: another window can work too
-  const mark = (t) => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36) + t.length.toString(36); };
+  const marks = new Map(), mark = (t) => { const had = marks.get(t.length); if (had?.[0] === t) return had[1]; const m = mark_(t); if (marks.size > 200) marks.clear(); marks.set(t.length, [t, m]); return m; }; // the same text is not counted again at each turn
+  const mark_ = (t) => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36) + t.length.toString(36); };
   let state = "", quiet = false, timer = 0, due = Infinity, running = null, again = false;
   const tell = (s) => { if (s === state) return; state = s; dispatchEvent(new CustomEvent("cloudstate")); };
   const failed = (kind) => Object.assign(new Error(kind), { kind });
@@ -118,7 +119,7 @@ const CLOUD = (() => {
         text = r.key.startsWith("site-") ? "" : both(r.key, had, r.value);
       }
       if (r.key.startsWith("site-")) {
-        const live = open === id && typeof OPEN !== "undefined" ? OPEN : null; if (live?.busy()) { later = true; continue; } // somebody is writing: it waits for the next turn
+        const live = open === id && typeof OPEN !== "undefined" ? OPEN : null; if (live?.busy()) { later = changed.later = true; continue; } // somebody is writing: it waits for the next turn
         const now = live ? live.text() : had; text = now === undefined || sum?.[0] === mark(now) ? r.value : JSON.stringify(merge(await getBase(id), JSON.parse(now), JSON.parse(r.value)));
         await setBase(id, r.value); put(r.key, text); if (live && text !== now) live.take(text); changed.add(id); edit((x) => { x.sum[r.key] = [sum_, r.changed]; });
         if (open === id && !live && text !== had) { stop(); location.reload(); return changed; } continue;
@@ -137,21 +138,22 @@ const CLOUD = (() => {
 
   // ---- Going out ----
   const where = (uid, key, v) => { const [g, ...rest] = key.split("/"); return `${uid}/${g}/${rest.join("/").replace(/[^\w.-]/g, (c) => `_${c.codePointAt(0).toString(16)}`)}-${v}`; };
-  async function sendFiles(group, text) {
+  async function sendFiles(group, text) { // three at a time
     const s = read(), known = s.files[group] || {}, keys = (await SITES.keys(group)).filter((k) => text.includes(k) && (!known[k] || s.dirty[k])); let big = false;
-    for (const key of keys) {
-      const f = await localFile(key); if (!f) continue; const blob = f instanceof Blob ? f : new Blob([f]); if (blob.size > BIG) { big ||= "big"; continue; }
+    const one = async (key) => {
+      const f = await localFile(key); if (!f) return; const blob = await SITES.small(f instanceof Blob ? f : new Blob([f])); if (blob.size > BIG) { big ||= "big"; return; }
       const v = Date.now().toString(36), old = known[key];
       edit((x) => { delete x.dirty[key]; });
       try { await call(`/storage/v1/object/sites/${where(s.uid, key, v)}`, { method: "POST", raw: true, body: blob, head: { "Content-Type": blob.type || "application/octet-stream", "Cache-Control": "max-age=31536000" } }); }
-      catch (e) { edit((x) => { x.dirty[key] = 1; }); if (e.kind === "big" || e.kind === "space") { big = big === "space" ? big : e.kind; continue; } throw e; }
+      catch (e) { edit((x) => { x.dirty[key] = 1; }); if (e.kind === "big" || e.kind === "space") { big = big === "space" ? big : e.kind; return; } throw e; }
       edit((x) => { (x.files[group] ??= {})[key] = [v, blob.type, blob.size]; x.have[key] = v; });
       if (old) (trash[group] ??= []).push(where(s.uid, key, old[0]));
-    }
+    };
+    const turn = async () => { while (keys.length) await one(keys.shift()); }; await Promise.all([turn(), turn(), turn()]);
     return big;
   }
   const trash = {};
-  async function push() {
+  async function push(wait = "") { // wait: a website that has news from another device, not taken yet
     let s = read(), big = false;
     // The deleted websites, with their photos
     for (const id of s.gone) {
@@ -167,7 +169,7 @@ const CLOUD = (() => {
       if (trash[g]) { await call("/storage/v1/object/sites", { method: "DELETE", body: { prefixes: trash[g] } }).catch(() => {}); delete trash[g]; }
     }
     // The website before its place in the list: another device never sees an empty one
-    const keys = Object.keys(now).filter((k) => s.sum[k]?.[0] !== mark(now[k])).sort((a, b) => a.startsWith("meta-") - b.startsWith("meta-"));
+    const keys = Object.keys(now).filter((k) => k !== wait && s.sum[k]?.[0] !== mark(now[k])).sort((a, b) => a.startsWith("meta-") - b.startsWith("meta-"));
     for (let i = 0; i < keys.length; ) {
       const part = []; let size = 0; while (i < keys.length && part.length < 40 && (!part.length || size + now[keys[i]].length < 500000)) { size += now[keys[i]].length; part.push(keys[i++]); }
       const pages = part.filter((k) => k.startsWith("site-")); if (pages.length) { const seen = await (await call(`/rest/v1/kept?select=key,changed&key=in.(${pages.join(",")})`)).json(); if (seen.some((r) => read().sum[r.key]?.[1] !== r.changed)) throw failed("again"); } // it has just changed somewhere else: first in, then out
@@ -192,7 +194,7 @@ const CLOUD = (() => {
         await belong(uid); const first = !read().at;
         tell(first ? "coming" : waiting() ? "saving" : state || "ok");
         const changed = await pull(); if (!first && !editing()) untwin(); if (changed.size || first) dispatchEvent(new CustomEvent("cloud", { detail: changed }));
-        if (waiting()) tell("saving"); const big = await push(); tell(big || "ok");
+        if (waiting()) tell("saving"); const big = await push(changed.later ? `site-${editing()}` : ""); if (changed.later) sync(3000); else tell(big || "ok");
         prefetch();
       } catch (e) { if (e.kind === "again") return void sync(300); if (!e.kind) console.error(e); tell(e.kind === "out" ? "" : e.kind || "bad"); if (e.kind !== "out") sync(e.kind === "offline" ? 20000 : 60000); }
     };
@@ -217,7 +219,7 @@ const CLOUD = (() => {
     if (waiting()) await Promise.race([sync(), new Promise((ok) => setTimeout(ok, 8000))]);
     const s = read(); if (state !== "ok" || waiting()) { if (!(await sure(t("Some changes are not saved online yet. They stay in this browser and come back when you sign in here. Log out?")))) return false; await aside(s.uid); return true; }
     const ids = SITES.list().map((x) => x.id); quiet = true; try { ours().forEach((k) => L.removeItem(k)); } finally { quiet = false; }
-    try { const f = await SITES.files("readwrite"); for (const g of [...ids, "customs"]) f.delete(IDBKeyRange.bound(`${g}/`, `${g}/~`)); ids.forEach((g) => f.delete(baseKey(g))); } catch {}
+    try { const f = await SITES.files("readwrite"); for (const g of [...ids, "customs"]) { f.delete(IDBKeyRange.bound(`${g}/`, `${g}/~`)); SITES.dropShown(f, g); } ids.forEach((g) => f.delete(baseKey(g))); } catch {}
     return true;
   }
 
@@ -240,7 +242,7 @@ const CLOUD = (() => {
     SITES.putFile = async (key, f) => { await putFile.call(SITES, key, f); edit((s) => { s.dirty[key] = 1; }); sync(3000); };
     SITES.remove = (id) => { remove.call(SITES, id); edit((s) => { if (!s.gone.includes(id)) s.gone.push(id); for (const f in s.dirty) if (f.startsWith(`${id}/`)) delete s.dirty[f]; }); sync(500); };
     if (!inside) {
-      const soon = (k) => { if (!quiet && MINE.test(k)) sync(k.startsWith("visits-") ? 30000 : 2500); };
+      const soon = (k) => { if (!quiet && MINE.test(k)) sync(k.startsWith("visits-") ? 30000 : 1200); };
       const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { set.call(this, k, v); if (this === L) soon(String(k)); };
       addEventListener("storage", (e) => { if (e.key) soon(e.key); }); // the same website in another window
       document.addEventListener("visibilitychange", () => { if (document.hidden) { if (read() && ACCOUNT.uid() && waiting()) sync(); } else sync(); });

@@ -21,6 +21,9 @@ function dim(photo, cls) {
   else link(photo.key).then(async (u) => { if (!u) return; const i = new Image(); i.src = u; await i.decode(); const wide = Math.max(1, Math.round((high * i.naturalWidth) / i.naturalHeight)), s = make("canvas", { width: wide + 2 * air, height: high + 2 * air }), x = s.getContext("2d"); x.imageSmoothingQuality = "high"; if (b) x.filter = `blur(${b}px)`; x.drawImage(i, air, air, wide, high); dimmed.set(k, s); put(s); }).catch(() => {});
   return c;
 }
+// The same photo at the size where it is drawn: what draws it many times (a white edge, a shape) reads the big one only once
+const unseen_ = (e) => typeof MINI !== "undefined" && MINI.on && Boolean(e.closest("#art")); // on a phone, the computer version is there but nobody sees it
+const atSize = (img, w, h) => { const W = Math.max(1, Math.round(w)), H = Math.max(1, Math.round(h)); if (img.naturalWidth <= W * 1.2) return img; const c = make("canvas", { width: W, height: H }), x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, W, H); return c; };
 // A photo, or an empty square with its name. photo: { key, white } (white: its white background disappears)
 function pic(photo, label, cls = "") {
   if (!photo?.key) return make("div", { className: `hole ${cls}` }, label ? make("span", {}, label, make("small", { textContent: "1080 × 1080" })) : "");

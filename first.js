@@ -19,4 +19,11 @@
       if (location.search.startsWith("?panel=")) document.documentElement.classList.add("solo");
     }
   } catch {}
+  // Online, the files of Web4ge stay on the device (sw.js): the pages open at once, even with a slow internet. A new version arrives by itself, for the next opening
+  if (/^https?:$/.test(location.protocol) && self === top && navigator.serviceWorker) {
+    const had = navigator.serviceWorker.controller, page = document.currentScript.dataset.page;
+    addEventListener("load", () => setTimeout(() => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {}), 1200));
+    if (had && page === "dashboard") navigator.serviceWorker.addEventListener("controllerchange", () => { // the new version is ready, and nothing was started yet
+      if (performance.now() > 15000 || document.querySelector("dialog[open],[popover]:popover-open,.panel_") || document.activeElement?.matches("input,textarea")) return; try { sessionStorage.setItem("quick", "1"); } catch {} location.reload(); });
+  }
 })();

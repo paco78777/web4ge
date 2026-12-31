@@ -13,7 +13,7 @@
 .mini_on .hold{margin-top:0;margin-inline:0;overflow-x:clip}.mini_on .desk{padding:0;overflow-x:hidden}
 .mini_on .zoom :is(#less,#more,#fit){display:none}.mini_on .hover_{display:none!important}
 .mini_{position:absolute;top:0;left:0;width:390px;transform-origin:0 0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.mini_ .it,.mini_ .it *{touch-action:pan-y}.mini_ .held_,.mini_ .held_ *{touch-action:none!important}.mini_ [contenteditable=true],.mini_ [contenteditable=plaintext-only]{user-select:text;-webkit-user-select:text;touch-action:auto!important}
+.mini_ .it,.mini_ .it *{touch-action:pan-y}.mini_ .held_,.mini_ .held_ *{touch-action:none!important}.mini_ .tall_,.mini_ .tall_ *{touch-action:pan-y!important}.mini_ [contenteditable=true],.mini_ [contenteditable=plaintext-only]{user-select:text;-webkit-user-select:text;touch-action:auto!important}
 .mfly_{filter:drop-shadow(0 8px 14px rgb(16 35 31/.28))}.mline_{position:absolute;top:0;bottom:0;width:1px;background:#E8602C}
 .grip.mgrip_{left:100%;top:100%;width:18px;height:18px;margin:-9px;border-radius:50%;cursor:nwse-resize}
 .mempty_{position:absolute;inset:120px 20px auto;display:grid;justify-items:center;gap:16px;text-align:center;font:500 17px/1.4 Arial,sans-serif;color:#5b6764}.mempty_ button{pointer-events:auto;min-height:44px;padding:0 20px;background:#15181a;color:#fff;font-size:15px}

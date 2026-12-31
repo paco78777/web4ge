@@ -19,7 +19,7 @@ Object.assign(ENGLISH_, { "Save_": "Save" });
     size() { if (!MINI.on || !mini) return; z = desk.clientWidth / PHONE; mini.style.transform = `scale(${z})`; hold.style.width = `${desk.clientWidth}px`; hold.style.height = `${high * z}px`; },
     sync() { // phone or computer version
       const on = wanted(); document.body.classList.toggle("mini_on", on); buttons(); if (on === MINI.on) { if (on && page_ !== page().id) MINI.draw(); return; }
-      MINI.on = on; if (on) { MINI.draw(); desk.scrollLeft = 0; } else { mini?.remove(); mini = null; floats.replaceChildren(); clearTimeout(timer); timer = 0; setZoom(); }
+      MINI.on = on; if (on) { MINI.draw(); desk.scrollLeft = 0; } else { mini?.remove(); mini = null; floats.replaceChildren(); clearTimeout(timer); timer = 0; if (!editing && !writing) drawPage(); setZoom(); }
     },
     draw() {
       clearTimeout(timer); timer = 0; if (!MINI.on) return; if (editing || writing || fly || drag) { timer = setTimeout(MINI.draw, 250); return; }
@@ -30,9 +30,9 @@ Object.assign(ENGLISH_, { "Save_": "Save" });
       if (page_ !== q.id) desk.scrollTop = 0; page_ = q.id; MINI.size(); const top = desk.scrollTop; el.style.visibility = ""; old?.remove(); desk.scrollTop = top; drawFloat(); last = performance.now(); drawOver(); const id = chosen[0]; if (id && old && !old.querySelector(`.it[data-id="${CSS.escape(id)}"]`)) aboveBox($("pop"));
     },
     over() { // the frames, around what is seen
-      const a = box_(), list = parts(); [mini, floats].forEach((x) => x?.querySelectorAll(".held_").forEach((e) => e.classList.remove("held_")));
+      const a = box_(), list = parts(); [mini, floats].forEach((x) => x?.querySelectorAll(".held_").forEach((e) => e.classList.remove("held_", "tall_")));
       over.replaceChildren(...list.map((p) => {
-        const n = MINI.node(p.id); if (!n) return ""; n.classList.add("held_"); if (isFloat(p)) return ""; const r = n.getBoundingClientRect(), f = make("div", { className: `frame${p.lock ? " locked" : ""}${editing === p.id ? " writing" : ""}` });
+        const n = MINI.node(p.id); if (!n) return ""; n.classList.add("held_"); if (tall(n)) n.classList.add("tall_"); if (isFloat(p)) return ""; const r = n.getBoundingClientRect(), f = make("div", { className: `frame${p.lock ? " locked" : ""}${editing === p.id ? " writing" : ""}` });
         f.style.cssText = `left:${r.left - a.left}px;top:${r.top - a.top}px;width:${r.width}px;height:${r.height}px`;
         if (list.length === 1 && !p.lock && !inner) { const b = make("i", { className: "grip mgrip_" }); b.addEventListener("pointerdown", (e) => bigger(e, p, n)); f.append(b); }
         return f;
@@ -81,7 +81,7 @@ Object.assign(ENGLISH_, { "Save_": "Save" });
       if (LIVE[p.k]) { touch(p, e); if (same?.tx && inner?.tx === same.tx) { const w = innerNode(); if (w) writeOn(p, w); } } else if (mine && p.k === "text") write_(p, e); };
     for (const [k, f] of [["pointermove", go], ["pointerup", end], ["pointercancel", stop]]) addEventListener(k, f); if (e.pointerType === "mouse") e.preventDefault(); return true;
   }
-  const tall = (n) => n.getBoundingClientRect().height > desk.clientHeight * 0.8;
+  const tall = (n) => n.getBoundingClientRect().height > desk.clientHeight * 0.4; // a big thing (a form, a grid) lets the page scroll under the finger: it is pulled after a long press
   function groundTap() { $("pop").dataset.key = ""; pageAt = [0, 0]; drawPop(); }
   desk.addEventListener("touchmove", (e) => { if (fly && e.cancelable) e.preventDefault(); }, { passive: false });
   desk.addEventListener("contextmenu", (e) => { if (MINI.on) e.preventDefault(); });
