@@ -9,8 +9,8 @@
 <script src="first.js"></script>
 <title data-t>Editor | WebForge</title>
 <link rel="icon" href="media/favicon.svg">
-<link rel="preload" href="editor.pack.js?v=8a719ce0cc" as="script">
-<link rel="stylesheet" href="editor.pack.css?v=8da304cb0b">
+<link rel="preload" href="editor.pack.js?v=a8cf8d8819" as="script">
+<link rel="stylesheet" href="editor.pack.css?v=2db484ba0e">
 <script src="lang.js"></script>
 </head>
 <body>
@@ -20,6 +20,7 @@
   <button class="icon" id="fold" type="button"></button>
   <input id="siteName" maxlength="30" autocomplete="off" spellcheck="false">
   <button class="folder_" id="folder" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M4 20h16"/></svg><span data-t>Download_</span></button>
+  <button class="folder_ code_" id="toCode" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 7L3.500 12l5 5M15.500 7l5 5-5 5"/></svg><span></span></button>
   <span class="way_" id="way" role="group"><button type="button" data-way="down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg><span data-t>Down_</span></button><button type="button" data-way="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg><span data-t>Side_</span></button></span>
   <nav class="pages" id="pages"></nav>
   <p class="state" id="state" role="status"></p>
@@ -32,9 +33,9 @@
 <main class="desk" id="desk"><div class="hold" id="hold"><div class="art" id="art"></div><div class="over" id="over"></div><div class="hover_" id="hover" hidden><span></span></div><div class="quick" id="pop" hidden></div></div></main>
 <div class="show" id="show" hidden></div>
 <div class="account">
-  <div class="options" id="meList" hidden><button type="button" data-do="publish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 9.500l5-5 5 5M4 20h16"/></svg><span data-t>Publish</span></button><button type="button" data-do="download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M4 20h16"/></svg><span data-t>Download_</span></button><button type="button" data-panel="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5"/></svg><span data-t>Settings</span></button><button type="button" data-panel="profiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg><span data-t>Profile</span></button><div class="tongue"><button type="button" id="tongue" aria-expanded="false" aria-controls="tongues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span data-t>Language</span><small id="tongueNow"></small><svg class="chev_" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="tongues" id="tongues"><div><button type="button" data-lang="fr" lang="fr">Français</button><button type="button" data-lang="ar" lang="ar">العربية</button><button type="button" data-lang="en" lang="en">English</button></div></div></div><button type="button" id="logOut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg><span data-t>Log out</span></button></div>
+  <div class="options" id="meList" hidden><button type="button" data-do="publish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 9.500l5-5 5 5M4 20h16"/></svg><span data-t>Publish</span></button><button type="button" data-do="code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 7L3.500 12l5 5M15.500 7l5 5-5 5"/></svg><span></span></button><button type="button" data-do="download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M4 20h16"/></svg><span data-t>Download_</span></button><button type="button" data-panel="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5"/></svg><span data-t>Settings</span></button><button type="button" data-panel="profiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg><span data-t>Profile</span></button><div class="tongue"><button type="button" id="tongue" aria-expanded="false" aria-controls="tongues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span data-t>Language</span><small id="tongueNow"></small><svg class="chev_" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="tongues" id="tongues"><div><button type="button" data-lang="fr" lang="fr">Français</button><button type="button" data-lang="ar" lang="ar">العربية</button><button type="button" data-lang="en" lang="en">English</button></div></div></div><a class="homego_" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z"/></svg><span data-t>First page</span></a><button type="button" id="logOut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg><span data-t>Log out</span></button></div>
   <button class="me" id="me" type="button" aria-expanded="false" aria-controls="meList"><span class="facebox" id="whoFace"></span><span class="who_"><bdi id="who"></bdi><small id="whoMore"></small></span><svg class="tip_" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
 </div>
 <input type="file" id="file" hidden>
-<script src="editor.pack.js?v=8a719ce0cc"></script>
+<script src="editor.pack.js?v=a8cf8d8819"></script>
 </body></html>

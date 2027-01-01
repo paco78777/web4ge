@@ -17,7 +17,7 @@ self.addEventListener("fetch", (e) => {
   const file = pathOf(url);
   if (CORE[file]) return e.respondWith(caches.open(V).then((c) => c.match(`${file}?v=${CORE[file]}`)).then((had) => had || fetch(r)));
   // The photos, the fonts and the templates: kept when they were seen once. The videos, the downloads and the background remover go straight to the internet
-  if (/^(pack|cutout|code|supabase)\//.test(file) || file === "sw.js" || /^shop(\.|$)/.test(file) || !/\.(webp|png|jpe?g|svg|woff2|js|css|html)$/.test(file)) return;
+  if (/^(pack|cutout|code|supabase)\//.test(file) || file === "sw.js" || /^(shop|site|codesite|run)(\.|$)/.test(file) || !/\.(webp|png|jpe?g|svg|woff2|js|css|html)$/.test(file)) return;
   const key = url.origin + url.pathname;
   e.respondWith(caches.open(REST).then(async (c) => { const had = await c.match(key); if (had) return had; const got = await fetch(r); if (got.status === 200 && got.type === "basic" && !got.redirected) e.waitUntil(c.put(key, got.clone()).catch(() => {})); return got; }));
 });

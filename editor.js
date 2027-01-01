@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id), WIDE = 1440;
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b), round = (v) => Math.round(v * 10) / 10;
 const DRAW = { layers: DRAW_MORE.layers, draw: "M4 20l1-4L16.500 4.500a2.100 2.100 0 0 1 3 3L8 19zM14 7l3 3M11 20h9", burger: "M4 7h16M4 12h16M4 17h16", plates: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", dish: "M5 4h14v16H5zM8 8h8M8 12h8M8 16h4", band: "M3 8h18v8H3zM7 12h10M14.500 9.800L17 12l-2.500 2.200", scene: "M12 4l2.200 5.300L20 10l-4.300 3.800L17 19.500 12 16.400 7 19.500l1.300-5.700L4 10l5.800-.7z", tool: "M4 8h9M17 8h3M4 16h3M11 16h9M15 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4z", table: "M4 5h16v14H4zM4 10h16M4 14.500h16M9.500 5v14M14.700 5v14",
-  motion: "M4 8h7M4 12h4M4 16h7M20 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0z", text: "M5 6V4h14v2M12 4v16M9 20h6", icon: "M12 4l2.400 5 5.600.700-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z", image: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9.500h.01", video: "M4 6h11v12H4zM15 10l5-3v10l-5-3", slot: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 9v6M9 12h6", box: "M5 5h14v14H5z", button: "M3 8h18v8H3zM8 12h8",
+  code_: "M8.500 7L3.500 12l5 5M15.500 7l5 5-5 5", motion: "M4 8h7M4 12h4M4 16h7M20 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0z", text: "M5 6V4h14v2M12 4v16M9 20h6", icon: "M12 4l2.400 5 5.600.700-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z", image: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9.500h.01", video: "M4 6h11v12H4zM15 10l5-3v10l-5-3", slot: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 9v6M9 12h6", box: "M5 5h14v14H5z", button: "M3 8h18v8H3zM8 12h8",
   wall: "M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8h.01", link: "M10 14a4 4 0 0 0 5.700 0l3.500-3.500a4 4 0 0 0-5.700-5.700L12 6.300M14 10a4 4 0 0 0-5.700 0l-3.500 3.500a4 4 0 0 0 5.700 5.700L12 17.700", eraser: "M8 20h12M5 15.500l8.500-9a2 2 0 0 1 2.900 0l3.200 3.200a2 2 0 0 1 0 2.900L13 19.500H9zM9.500 10.800l6.200 6.100", move: "M12 3v18M3 12h18M9.500 5.500L12 3l2.500 2.500M9.500 18.500L12 21l2.500-2.500M5.500 9.500L3 12l2.500 2.500M18.500 9.500L21 12l-2.500 2.500", restart: "M4 4.500V10h5.500M4.600 10a8 8 0 1 1-.6 4.500", drop: "M12 3.500s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z", none_: "M5 5h14v14H5zM5 19L19 5", zone1: "M4 4h16v16H4zM4 9.500h16M7 6.800h5", zone2: "M4 4h16v16H4zM4 8h16M4 16h16M8 12h8", zone3: "M4 4h16v16H4zM4 14.500h16M7 17.300h5", wave: "M3 9c3-4 6-4 9 0s6 4 9 0M3 16c3-4 6-4 9 0s6 4 9 0", side_: "M4 5h16v14H4zM9.500 5v14", shut: "M6 6l12 12M18 6L6 18", brush: "M4 20c0-3 1-5 4-5a2.500 2.500 0 0 1 0 5zM10 14L19 4l1.500 1.500L11.500 16", wand: "M5 19L15 9M17 3v4M15 5h4M20 11v3M18.500 12.500h3M9 4v3M7.500 5.500h3", album: "M3 7h13v13H3zM7 7V4h14v13h-5M6 17l3-4 3 3 2-2 2 2", walk: "M9 4h6v16H9zM3 7h3v10H3M21 7h-3v10h3", rope: "M2 5h20M7 5v3M4 8h6v9H4zM17 5v3M15 8h4v9h-4z", grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", gallery: "M3 5h13v14H3zM19 7v10M22 9v6", buy: "M5 4h14v16H5zM8 9h8M8 13h8M9 17h6", bag: "M5 9h14v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM9 11V7a3 3 0 0 1 6 0v4", thanks: "M4 13l5 5L20 6", forge: "M4 6l4 12 4-9 4 9 4-12", down: "M6 9l6 6 6-6", up: "M6 15l6-6 6 6", undo: "M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2", redo: "M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2", less: "M6 12h12", more: "M6 12h12M12 6v12", back: "M15 5l-7 7 7 7", copy: "M8 8h12v12H8zM16 8V4H4v12h4", bin: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13", front: "M12 20V5M6 11l6-6 6 6", behind: "M12 4v15M6 13l6 6 6-6", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3", eye: "M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM12 12h.01",
   left: "M4 6h16M4 12h10M4 18h13", center: "M4 6h16M7 12h10M5.500 18h13", right: "M4 6h16M10 12h10M7 18h13",
   pleft: "M4 4v16M8 8h12v8H8z", pcenter: "M12 3v18M5 8h14v8H5z", pright: "M20 4v16M4 8h12v8H4z", ptop: "M4 4h16M8 8h8v12H8z", pmiddle: "M3 12h18M8 5h8v14H8z", pbottom: "M4 20h16M8 4h8v12H8z",
@@ -310,7 +310,7 @@ async function link(key) {
   if (key?.startsWith("templates/food/m")) { // the plates are in one file, loaded when it is needed
     await (packs.plates ??= new Promise((done) => { const s = make("script", { src: "templates/food/plates.js" }); s.onload = s.onerror = done; document.head.append(s); })); return typeof PLATES === "undefined" ? "" : (known_[key] = PLATES[key.slice(15)] || "");
   }
-  if (key?.startsWith("templates/")) return (known_[key] = key); // a photo of a template
+  if (key?.startsWith("templates/") || /^(https?:|data:image)/.test(key || "")) return (known_[key] = key); // a photo of a template, or of another website (written in the code)
   if (!links.has(key)) links.set(key, SITES.getFile(key).then(async (f) => (f ? (known_[key] = URL.createObjectURL(await SITES.shown(key, f, (b) => { known_[key] = URL.createObjectURL(b); links.set(key, Promise.resolve(known_[key])); }))) : "")).catch(() => "")); // the copy for this screen
   return links.get(key);
 }
@@ -652,7 +652,7 @@ function say(text) { $("state").textContent = text; $("state").classList.add("lo
 const roundOf = (p) => (p.arch ? `${Math.round(p.w)}px ${Math.round(p.w)}px 0 0` : `${p.rad || 0}px`); // an arch, or round corners
 const isNew = (p) => p.skin?.startsWith("z-");
 // Shadows, glass, cut shapes, letters filled with a gradient: what a design made by the AI or a template can have
-const lookOn = (e, css) => { for (const k in css) { e.style[k] = css[k]; if (k === "backdropFilter") e.style.webkitBackdropFilter = css[k]; if (k === "backgroundClip") e.style.webkitBackgroundClip = css[k]; if (/^border(Top|Right|Bottom|Left)$/.test(k)) e.style.boxSizing = "border-box"; } };
+const lookOn = (e, css) => { for (const k in css) { e.style[k] = /url\(/.test(css[k]) ? OWN.urls(css[k]) : css[k]; if (k === "backdropFilter") e.style.webkitBackdropFilter = css[k]; if (k === "backgroundClip") e.style.webkitBackgroundClip = css[k]; if (/^border(Top|Right|Bottom|Left)$/.test(k)) e.style.boxSizing = "border-box"; } };
 // What was stretched by its sides: p.st = [across, down]. It is drawn at its own size, then pulled
 function stretch(e, p) {
   const [a, b] = p.st || [1, 1], c = p.k === "icon" ? e.querySelector(":scope>svg") : e.firstElementChild; if (!c) return;
@@ -662,7 +662,7 @@ function stretch(e, p) {
 const setStretch = (p, a, b) => { if (Math.abs(a - 1) < 0.004 && Math.abs(b - 1) < 0.004) delete p.st; else p.st = [Math.round(a * 1e4) / 1e4, Math.round(b * 1e4) / 1e4]; };
 const wordsSize = (e, p) => (p.st ? [e.firstChild.offsetWidth * p.st[0], e.firstChild.offsetHeight * p.st[1]] : [e.offsetWidth, e.offsetHeight]);
 function unstretch(p) { const [a, b] = p.st, w = p.w / a, h = p.h / b; p.x = round(p.x + (p.w - w) / 2); p.y = round(p.y + (p.h - h) / 2); p.w = round(w); p.h = round(h); delete p.st; redraw(p); keep(); $("pop").dataset.key = ""; refresh(); }
-function dressText(d, p, name = "words") { d.style.cssText = textCss(p); if (p.st) { Object.assign(d.style, { position: "absolute", left: 0, top: 0, width: p.auto ? "max-content" : `${p.w / p.st[0]}px`, boxSizing: "border-box", transform: `scale(${p.st})${p.fan ? ` perspective(1.3em) rotateX(${p.fan}deg)` : ""}`, transformOrigin: "0 0" }); } if (p.css) lookOn(d, p.css); d.className = isNew(p) ? `${name} bt ${p.skin}${p.bw === undefined ? "" : " edged_"}${p.cn ? " corned_" : ""}` : name; }
+function dressText(d, p, name = "words") { d.style.cssText = textCss(p); if (p.st) { Object.assign(d.style, { position: "absolute", left: 0, top: 0, width: p.auto ? "max-content" : `${p.w / p.st[0]}px`, boxSizing: "border-box", transform: `scale(${p.st})${p.fan ? ` perspective(1.3em) rotateX(${p.fan}deg)` : ""}`, transformOrigin: "0 0" }); } if (p.css) lookOn(d, p.css); d.className = isNew(p) ? `${name} bt ${p.skin}${p.bw === undefined ? "" : " edged_"}${p.cn ? " corned_" : ""}` : name; OWN.bare(d, p); OWN.names(d, p); }
 const textCss = (p) => `font-family:${family(p.font).replace(/"/g, "'")};font-size:${p.size}px;color:${p.color};font-weight:${p.weight};text-align:${p.align};letter-spacing:${p.ls}em;line-height:${p.lh};text-transform:${p.up ? "uppercase" : "none"};font-style:${p.it ? "italic" : "normal"};text-decoration:${p.ul ? "underline" : "none"};background:${isNew(p) ? fillOf(p) : p.bg || "none"};--c:${p.color};--b:${p.bg || p.color};--h:${/^#[0-9a-f]{6}$/i.test(p.bg || p.color) && parseInt((p.bg || p.color).slice(3, 5), 16) > 165 ? "#15181a" : "#fff"};padding:${p.pad}px ${p.pad * 1.8}px;border-radius:${p.rad}px;${p.fan ? `transform:perspective(1.3em) rotateX(${p.fan}deg);transform-origin:50% 100%;` : ""}${p.line ? `box-shadow:inset 0 0 0 1.5px ${p.line};` : ""}white-space:${p.auto ? "pre" : "pre-wrap"};${SKINS[p.skin]?.(p.color, p.bg || "#15181a") || ""}${edgeCss(p)};${cornCss(p.cn)}`;
 // On the website itself, the biggest text of a page is its main title (h1), and the other big ones are the titles of its parts (h2): Google reads them
 const heads_ = new Map(); function headOf(p) { const g = site.pages.find((x) => x.items.some((y) => y.id === p.id)); if (!g) return ""; if (!heads_.has(g.id)) { const plain_ = (x) => (x.html || "").replace(/<[^>]*>/g, "").trim(), l = g.items.filter((x) => x.k === "text" && !x.hide && x.role !== "Button" && x.size >= 26 && plain_(x).length > 1), top = l.filter((x) => plain_(x).split(/\s+/).length > 1 && plain_(x).length > 7).sort((a, b) => b.size - a.size || a.y - b.y)[0], m = new Map(); if (top) l.forEach((x) => { if (x === top) m.set(x.id, "h1"); else if (x.size >= Math.min(40, top.size * 0.45)) m.set(x.id, "h2"); }); heads_.set(g.id, m); } return heads_.get(g.id).get(p.id) || ""; }
@@ -670,7 +670,7 @@ const place = (e, p) => { e.style.left = `${p.x}px`; e.style.top = `${p.y}px`; e
 // iconSvg: see tables.js
 // ---------- Links: what a click opens ----------
 const ownClick = (k, e) => { const x = k.target?.closest?.("button,a,input,select,textarea,label,summary,[role=button],[data-product],[contenteditable=true]"); return Boolean(x && x !== e && e.contains(x)); }; // a button inside a thing that has a link does its own work
-const goTo = (go) => { if (!go || go === "web") return; if (go === "back") goBack(); else if (go === "bag") openBag(shopStyle()); else if (go === "side") openSideNow(); else if (go === "top") toTop(); else if (go[0] === "#") openShow(Math.max(site.pages.findIndex((x) => `#${x.id}` === go), 0), true); else if (/^(tel|mailto):/i.test(go)) location.href = go; else open(/^https?:\/\//i.test(go) ? go : `https://${go.replace(/^[a-z]+:/i, "")}`, "_blank", "noopener"); };
+const goTo = (go) => { if (!go || go === "web") return; if (go === "back") goBack(); else if (go === "bag") openBag(shopStyle()); else if (go === "side") openSideNow(); else if (go === "top") toTop(); else if (go[0] === "@") OWN.jump(go.slice(1)); else if (go[0] === "#") openShow(Math.max(site.pages.findIndex((x) => `#${x.id}` === go), 0), true); else if (/^(tel|mailto):/i.test(go)) location.href = go; else open(/^https?:\/\//i.test(go) ? go : `https://${go.replace(/^[a-z]+:/i, "")}`, "_blank", "noopener"); };
 // A new page with the same header as this one, ready to be filled
 function pageFrom(name) {
   const g = inStudio() ? shopPages()[0] : page(), head = structuredClone(inZone("Header", g)); if (g.free) head.push(...structuredClone(inZone("Footer", g)).map((p) => ({ ...p, y: p.y - g.h + g.free.head + 900 + g.free.foot }))); head.forEach((p) => { p.id = newId(); });
@@ -729,7 +729,8 @@ function drawPart(p, live = false) {
   const e = make("div", { className: `it ${p.k === "icon" ? "icon_" : p.k}` }); // (.icon is a small button of the editor)
   e.dataset.id = p.id;
   place(e, p);
-  if (p.k === "text") { needFont(p.font); usedFonts(p).forEach(needFont); const d = make((live && only && headOf(p)) || "div", { className: "words", dir: "auto", innerHTML: p.html }); dressText(d, p); e.append(d); if (p.menu?.length) menuPart(e, p, live); }
+  if (p.k === "html") { const d = OWN.block(p, live); e.append(d); if (p.cid && d.firstElementChild && !d.querySelector(`[data-cid="${p.cid}"]`)) d.firstElementChild.dataset.cid = p.cid; if (p.tall) { e.style.height = `${p.h}px`; d.style.height = "100%"; } }
+  if (p.k === "text") { needFont(p.font); usedFonts(p).forEach(needFont); const d = make(p.tag || (OWN.coded() ? OWN.tagOf(p) : (live && only && headOf(p)) || "div"), { className: "words", dir: "auto", innerHTML: p.html }); if (d.type) d.type = "button"; dressText(d, p); e.append(d); if (p.menu?.length) menuPart(e, p, live); }
   if (p.k === "icon") { e.style.color = p.color; e.innerHTML = iconSvg(p.n, p.thick); if (p.st) stretch(e, p); iconTile(e, p); }
   if (p.k === "draw") e.innerHTML = inkSvg(p);
   if (p.mute) e.classList.add("mute_"); if (p.hide) e.style.display = "none"; if (p.zero && !live) e.classList.add("zero_");
@@ -739,10 +740,12 @@ function drawPart(p, live = false) {
   if (p.k === "image" || p.k === "video") {
     const m = make(p.k === "image" ? "img" : "video", p.k === "image" ? { alt: "", draggable: false } : { muted: !live || !p.sound, loop: p.loop !== 0, autoplay: true, playsInline: true });
     const file_ = p.hd && p.hdOf === p.key ? p.hd : p.key; if (known_[file_]) m.src = known_[file_]; else link(file_).then((u) => { m.src = u; });
-    m.style.cssText = `object-fit:${p.fit || "cover"};object-position:${p.px ?? 50}% ${p.py ?? 50}%;border-radius:${roundOf(p)};background:${p.bg || "none"}`;
+    m.alt = p.alt || ""; OWN.names(m, p); m.style.cssText = `object-fit:${p.fit || "cover"};object-position:${p.px ?? 50}% ${p.py ?? 50}%;border-radius:${roundOf(p)};background:${p.bg || "none"}`;
     e.append(m); if (p.st) stretch(e, p); if (p.bw) edgeOn(e, p);
   }
   if (LIVE[p.k]) { [p.f1, p.f2, p.wf].forEach((f) => f && needFont(f)); e.classList.add("alive"); if (p.k === "dish") needFont(p.f3 || "DM Mono"); if (p.back) e.classList.add("wall"); e.living = LIVE[p.k](p, e, live); }
+  if (!["text", "image", "video", "html"].includes(p.k) && (p.cid || p.cls)) OWN.names(e, p);
+  if (p.own && ["image", "video"].includes(p.k)) { const m = e.firstElementChild.style; if (!p.rad) m.removeProperty("border-radius"); if (!p.bg) m.removeProperty("background"); if ((p.fit || "cover") === "cover") m.objectFit = ""; }
   if (p.an?.mix) e.style.mixBlendMode = p.an.mix;
   if (p.fond && p.k !== "icon") e.style.background = p.fond;
   if (p.off && LIVE[p.k]) offPlaces(p, e);
@@ -797,9 +800,9 @@ function signLine(g, end = g.h, phone = false) {
 function drawSign() { art.querySelector(":scope>.sign_")?.remove(); art.append(signLine(page())); setZoom(); }
 function drawPage() {
   editing = null;
-  art.style.background = page().bg;
+  art.style.background = page().bg; OWN.units(art, WIDE, 810); OWN.style(page());
   art.replaceChildren(...items().filter((p) => !only || AUTO.has(p.k)).map((p) => drawPart(p))); drawWall(); // the website alone: only what gives its height is drawn here, nobody sees it
-  measure(); drawSign(); MINI.soon();
+  measure(); drawSign(); MINI.soon(); window.CODE?.drawn();
 }
 const redrawAll = (kind) => { const top = desk.scrollTop; items().filter((p) => (kind ? kind(p) : LIVE[p.k])).forEach(redraw); desk.scrollTop = top; drawOver(); };
 function drawWall() { art.querySelector(":scope>.wall_")?.remove(); const w = wallLayer({ long: page().h > 2200, ...page().wall }); if (w && page().wall) art.append(w); }
@@ -810,11 +813,11 @@ function measure(list = items()) {
   for (const p of list) if (p.hide) continue; else if (p.k === "text") {
     const e = nodeOf(p.id); if (!e) continue;
     const [w, h] = wordsSize(e, p).map((v) => (p.st ? round(v) : v));
-    if (p.auto && Math.abs(w - p.w) > 1) { p.x = round(p.x + (p.w - w) * ({ center: 0.5, right: 1 }[p.align] || 0)); p.w = w; e.style.left = `${p.x}px`; }
+    if (p.auto && Math.abs(w - p.w) > 1) { if (!p.flow) p.x = round(p.x + (p.w - w) * ({ center: 0.5, right: 1 }[p.align] || 0)); p.w = w; e.style.left = `${p.x}px`; }
     p.h = h; if (p.st) place(e, p);
   } else if (AUTO.has(p.k)) {
     const e = nodeOf(p.id); if (p.k === "plates") e?.living?.tall?.(); const h = e?.offsetHeight; if (!h) continue;
-    const more = h - p.h; p.h = h;
+    if (p.tall) continue; const more = p.k === "html" ? 0 : h - p.h; p.h = h;
     if (more && !drag && !quiet) push(p, more);
   }
 }
@@ -835,6 +838,7 @@ document.fonts.addEventListener("loadingdone", settle);
 const sideWide = () => (innerWidth < 1000 ? 236 : 300); // the side bar is narrower on a tablet (editor.css)
 function setZoom(z) {
   if (z) { zoom = clamp(z, 0.1, 3); fitted = false; }
+  else if (fitted && document.body.classList.contains("coding_")) zoom = Math.max((desk.clientWidth - 24) / WIDE, 0.1); // next to the code (codemode.js)
   else if (fitted) zoom = Math.max(((isPhone() ? desk.clientWidth : document.documentElement.clientWidth - sideWide() - (document.body.classList.contains("chat_") ? 420 : 0) - (desk.offsetWidth - desk.clientWidth)) - (isPhone() ? 16 : 64)) / WIDE, 0.1); // the same size with the side bar or without it
   art.style.transform = `scale(${zoom})`;
   const long_ = page().h + signRoom(page()); art.style.height = `${long_}px`; art.querySelector(":scope>.sign_")?.replaceWith(signLine(page()));
@@ -1138,6 +1142,7 @@ function popupOf(list) {
   const q = inner?.product && productOf(inner.product);
   const paint = () => { const c = make("input", { type: "color", value: /^#[0-9a-f]{6}$/i.test(one.color) ? one.color : "#ffffff", ariaLabel: t("Colour") }); c.addEventListener("input", () => { one.color = c.value; redraw(one); keepSoon(); }); c.addEventListener("change", () => drawSide()); return make("label", { className: "lab_ zcol_" }, t("Colour"), c); };
   if (one?.zero) { row_.append(paint(), iconButton("copy", t("Duplicate"), duplicate), iconButton("bin", t("Delete"), remove)); out.push(boxBar(one)); return out; } // an empty section: its colour, that is all
+  if (one?.k === "html") { const b = make("button", { type: "button", className: "say_ codego_", innerHTML: svg("code_") }, t("Change the code")); b.addEventListener("click", () => CODE.enter(one)); row_.append(b); }
   if (one?.k === "box") { row_.append(paint()); out.push(boxBar(one)); }
   if (bgOpen && one?.k === "walk") { // the background of the model switch, in the popup
     row_.append(iconButton("back", t("Back"), () => { bgOpen = false; refresh(); }), make("b", { className: "bgname_", textContent: t("Background") }));
@@ -1761,7 +1766,7 @@ addEventListener("keydown", (e) => {
   const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (way && !e.target.closest("button")) run(() => { if (inner?.side) return smNudge(way[0] * (e.shiftKey ? 10 : 1), way[1] * (e.shiftKey ? 10 : 1)); if (inner?.piece) return nudgePiece(way[0] * (e.shiftKey ? 10 : 1), way[1] * (e.shiftKey ? 10 : 1)); if (inner?.bit) return BOOK.nudge(way[0] * (e.shiftKey ? 10 : 1), way[1] * (e.shiftKey ? 10 : 1)); parts().forEach((p) => { p.x += way[0] * (e.shiftKey ? 10 : 1); p.y += way[1] * (e.shiftKey ? 10 : 1); place(nodeOf(p.id), p); }); drawOver(); keepSoon(); });
 });
-desk.addEventListener("dblclick", (e) => { const p = parts()[0]; if (!p || chosen.length > 1 || editing || e.target.closest(".quick")) return; if (writing) return; if (LIVE[p.k]) { const { text } = findIn(e); if (text) return writeOn(p, text); const then = photoSpot(e); if (then) pick("image", then, true, p.k === "walk"); return; } if (p.k === "slot") fillSlot(p, p.kind === "t" ? "text" : "image"); });
+desk.addEventListener("dblclick", (e) => { const p = parts()[0]; if (!p || chosen.length > 1 || editing || e.target.closest(".quick")) return; if (p.k === "html") return CODE.enter(p); if (writing) return; if (LIVE[p.k]) { const { text } = findIn(e); if (text) return writeOn(p, text); const then = photoSpot(e); if (then) pick("image", then, true, p.k === "walk"); return; } if (p.k === "slot") fillSlot(p, p.kind === "t" ? "text" : "image"); });
 // The frame that shows what a click would take
 let hoverAt = 0, ropeX = -1e9, ropeAt = 0;
 desk.addEventListener("pointermove", (e) => {
@@ -1814,7 +1819,7 @@ let fontsOpen = null; // what the list of fonts is for: { now, set }
 const INSERT = ["Insert_", "more", ["Section", "zone2"], ["Image", "image"], ["Video", "video"], ["Slides", "album"], ["Icon", "icon"], ["Tools", "wave"], ["Button", "button"], ["Table", "table"]];
 const ROWS = [["Text", "text", ["Title", "text"], ["Subtitle", "text"], ["Paragraph", "text"], ["Moving text", "wave"]]];
 let openMain = null; // the big row that is unfolded
-const titleOf = (p) => (p.k === "album" && p.sl && p.look === "swipe" ? "Slides" : p.k === "tool" ? TOOLS[p.tl]?.[0] : p.k === "scene" ? SCENES[p.sc]?.[0] : p.k === "text" ? p.role || (p.bg ? "Button" : p.size >= 40 ? "Title" : p.size >= 22 ? "Subtitle" : "Paragraph") : p.k === "slot" ? "Placeholder" : p.k === "box" ? (p.zero ? "Empty_" : "Colour block") : p.k === "icon" ? "Icon" : p.k === "table" ? "Table" : p.k === "image" ? "Image" : p.k === "draw" ? "Drawing" : p.k === "video" ? "Video" : Object.keys(LIVING).find((n) => LIVING[n] === p.k));
+const titleOf = (p) => (p.k === "album" && p.sl && p.look === "swipe" ? "Slides" : p.k === "tool" ? TOOLS[p.tl]?.[0] : p.k === "scene" ? SCENES[p.sc]?.[0] : p.k === "text" ? p.role || (p.bg ? "Button" : p.size >= 40 ? "Title" : p.size >= 22 ? "Subtitle" : "Paragraph") : p.k === "html" ? "Block of code" : p.k === "slot" ? "Placeholder" : p.k === "box" ? (p.zero ? "Empty_" : "Colour block") : p.k === "icon" ? "Icon" : p.k === "table" ? "Table" : p.k === "image" ? "Image" : p.k === "draw" ? "Drawing" : p.k === "video" ? "Video" : Object.keys(LIVING).find((n) => LIVING[n] === p.k));
 const linksOn = (list) => openMain === "Links" && list.length === 1 && Boolean(list[0].net) && !inStudio() && !isPhone(); // the logos stay there, to put several of them
 function drawSide() {
   if (drag) return; MINI.sync();
@@ -2456,6 +2461,7 @@ function openShow(i, forward = false) {
   s.hidden = false; s.scrollTop = 0;
   const body_ = small ? stretchPhone(q, f, phonePage(q, f, build), innerHeight / z - SIGN) : dish_ ? dish_.y + high_ : q.h, high = body_ + (small || dish_ ? SIGN : signRoom(q)); f.append(signLine(q, body_, small || Boolean(dish_)));
   f.style.cssText = `width:${small ? PHONE : WIDE}px;height:${high}px;background:${q.bg};transform:scale(${z})`;
+  OWN.units(f, small ? PHONE : WIDE, innerHeight / z); OWN.style(site.pages[i]); requestAnimationFrame(() => f.isConnected && OWN.run(site.pages[i], f));
   const under_ = q.wall && wallLayer({ long: high > 2200, ...q.wall }); if (under_) f.append(under_);
   sheet.style.height = `${high * z}px`;
   if (!small) { const at_ = (p) => f.querySelector(`:scope>[data-id="${p.id}"]`); stackUp(q.items, at_); liftOver(q.items, at_); }
@@ -2509,7 +2515,7 @@ function sidePage(q0, s, leaves_ = null) {
   const list = q.items.filter((p) => p.k !== "slot" || emptyPlace(q, p)), body = list.filter((p) => !top_(p)).map(spot), head = list.filter(top_).map((p) => (p.w >= WIDE - 2 ? { ...p, x: 0, w: W0 } : { ...p, x: p.x + p.w / 2 > 800 ? p.x + W0 - WIDE : p.x + p.w / 2 > 480 ? p.x + (W0 - WIDE) / 2 : p.x }));
   const f = make("div", { className: "art" }, ...body.map(build)), bar = make("div", { className: "art sidehead_" }, ...head.map(build)), sheet = make("div", { className: "sheet" }, f), again = !s.hidden, back = only ? "" : withFace(word(t("Back to editing"), closeShow, "return"), "pencil");
   f.style.cssText = `width:${wide}px;height:${PH}px;background:${q.bg};transform:scale(${z})`; { const u = q.wall && wallLayer(q.wall); if (u) f.append(u); } sheet.style.cssText = `width:${wide * z}px;height:${innerHeight}px;overflow:hidden`; bar.style.cssText = `position:fixed;left:0;top:0;width:${W0}px;height:72px;z-index:5;background:none;transform:scale(${z})`;
-  const sign = signLine(q, PH - SIGN, true); Object.assign(sign.style, { left: `${wide - WIDE}px`, width: `${WIDE}px`, right: "auto", paddingInline: "48px", boxSizing: "border-box" }); f.append(sign);
+  OWN.units(f, W0, PH); OWN.style(q); requestAnimationFrame(() => f.isConnected && OWN.run(q, sheet)); const sign = signLine(q, PH - SIGN, true); Object.assign(sign.style, { left: `${wide - WIDE}px`, width: `${WIDE}px`, right: "auto", paddingInline: "48px", boxSizing: "border-box" }); f.append(sign);
   const line = make("input", { type: "range", className: "sideline_", min: 0, max: 1000, step: 1, value: 0, ariaLabel: t("Slide the page") }); line.addEventListener("input", () => { stop(); s.scrollLeft = (line.value / 1000) * (s.scrollWidth - s.clientWidth); });
   s.replaceChildren(sheet, bar, line, only ? "" : make("div", { className: "tools_" }, make("span", { className: "duo" }, ...["Computer", "Phone_"].map((k, n) => { const b = withFace(word(t(k), () => onPhone(Boolean(n))), n ? "phone" : "computer"); b.setAttribute("aria-pressed", String(!n)); return b; })), back));
   s.classList.add("sideways_"); s.hidden = false; s.scrollTop = 0; s.scrollLeft = 0; const at_ = (p) => f.querySelector(`:scope>[data-id="${p.id}"]`); stackUp(body, at_); liftOver(body, at_); { const still_ = { ...q, mo: q.mo?.disc ? { disc: q.mo.disc } : undefined }; MOTION.start({ ...still_, items: body }, f, s, z, false); MOTION.start({ ...still_, mo: undefined, items: head }, bar, s, z, false); } // the animations of a page that goes to the side
@@ -2543,8 +2549,8 @@ function onPhone(yes) {
   s.querySelector(".tools_")?.prepend(pair);
   s.append(make("div", { className: "mobile" }, make("iframe", { src: `editor.html?view#${id}/${shown}`, title: site.name })));
 }
-function closeShow() { if (only) return; $("show").hidden = true; $("show").replaceChildren(); remember(); $("play").focus({ preventScroll: true }); }
-$("play").addEventListener("click", () => { openShow(site.now); if (prefs().view === "phone" && !isPhone()) onPhone(true); });
+function closeShow() { if (only) return; OWN.style(page()); $("show").hidden = true; $("show").replaceChildren(); remember(); $("play").focus({ preventScroll: true }); }
+$("play").addEventListener("click", () => { if (OWN.hasJs()) return CODE.live(); openShow(site.now); if (prefs().view === "phone" && !isPhone()) onPhone(true); });
 let slow, wideWas = innerWidth; addEventListener("resize", () => { if ($("show").hidden || (innerWidth === wideWas && !$("show").classList.contains("sideways_"))) return; wideWas = innerWidth; clearTimeout(slow); slow = setTimeout(() => { const top = $("show").scrollTop, left = $("show").scrollLeft; openShow(shown); $("show").scrollTop = top; $("show").scrollLeft = left; }, 200); });
 
 // The fonts of the website come first, so that no text changes its size in front of the person
@@ -2585,6 +2591,7 @@ if (before) openMain = before.main;
 function comeBack() {
   if (only && !example) phoneMover();
   if (only) {
+    if (!example && !OWN.free && OWN.hasJs()) { const s = $("show"); s.hidden = false; s.replaceChildren(OWN.frame(OWN.pack(), startPage && site.pages[Number(startPage)]?.id)); return; } // it has scripts: in a closed frame
     openShow(startPage ? Number(startPage) : Math.max(site.pages.findIndex((q) => q.role === "home"), 0));
     if (example && parent !== window) demoDrawn();
     return;

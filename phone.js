@@ -64,16 +64,17 @@ function phonePage(q, art_, build) {
     else if (k === "scene") { p.w = w; p.h = { wheel: 700, book: 400, rail: 640, room: 700, ring: 560, reel: 760, stairs: 560, counter: 620, n_toss: 640, n_layers: 700, n_lean: 560, n_field: 640, n_verbs: 740, n_signs: 660, n_pack: 800, n_steps: 620, n_bento: 760, n_fill: 340, n_pets: 560, n_bowl: 830, n_museum: 620, n_torch: 600, n_room: 600, n_zoom: 1700, n_sacks: 560, n_view: 640, n_tapes: 610, n_strip: 1900, n_soil: 560, n_shelf: 640, n_riot: 610, n_rise: 2100, n_tilt: 470, n_heat: 560, n_press: 610, n_halves: 2200, n_rack: 470, n_load: 772, n_lens: 640, n_wick: 640, n_plinth: 600, n_screen: 640, n_wash: 720, n_hang: 640, n_real: 620, n_files: 640, n_word: 560, n_oswin: 720, n_need: 690, n_grid: 660, n_waist: 730, n_buckle: 700, n_sol: 620, n_hours: 760, n_twice: 800, n_snip: 680, n_cloth: 850, n_span: 760, n_drift: 700, n_rip: 800, n_peel: 730, n_fall: 760, n_slice: 780, n_crate: 740, n_pinup: 720, n_unroll: 640, n_pile: 620, n_film: 790, n_bits: 400, n_mist: 660, n_level: 720, n_tumble: 680, n_blot: 690, n_engrave: 930, n_notes: 900, n_veil: 520, n_sheet: 620, n_master: 640, n_brew: 850, n_map: 2900, n_lines: 720, n_mpage: 4300, n_opening: 640, n_reels: 620, n_orbit: 1800, n_facts: 1900, n_decks: 14 + Math.ceil(Math.min(40, productsOf(p).length) / 2) * 201 }[p.sc] || 600; }
     else if (k === "plates") { p.w = w; p.ps = 292; p.step = 286; }
     else if (k === "dish") p.w = w;
+    else if (k === "html") { p.w = from.w > 700 ? PHONE : w; if (p.w === PHONE) x = 0; delete p.tall; }
     else if (p.logo) { const f = Math.min(1, 180 / p.w); p.w *= f; p.h *= f; }
     else if (k === "gallery") { p.h = p.look === "tiles" ? w * Math.min(p.h / p.w, 1.2) : w * 1.08; p.w = w; }
     else if (k === "buy" || k === "thanks") p.w = w;
     else if (p.w > 150 || p.w > w) { p.h = Math.min((p.h * w) / p.w, w * 1.5); p.w = w; }
-    if (k !== "walk") p.w = Math.min(p.w, w);
+    if (k !== "walk" && !(k === "html" && p.w === PHONE)) p.w = Math.min(p.w, w);
     const e = put(a);
     if (k === "plates") e.living?.tall?.();
     if (k === "thanks") { e.style.height = "auto"; e.style.minHeight = "640px"; }
     if (AUTO.has(k) || k === "thanks" || k === "dish") p.h = e.offsetHeight;
-    move(a, lay(a, how, x, w, p.w), y);
+    move(a, k === "html" && p.w === PHONE ? 0 : lay(a, how, x, w, p.w), y);
     // What lies on it keeps its place on it
     let under = y + p.h; const asIs = a.kids.map((c) => structuredClone(c.p));
     for (const c of a.kids) {

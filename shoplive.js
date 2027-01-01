@@ -4,7 +4,7 @@ Object.assign(WORDS, {
   "Sending your order…": ["Envoi de votre commande…", "جارٍ إرسال طلبك…"], "Your order was not sent.": ["Votre commande n’est pas partie.", "لم يُرسل طلبك."], "Check your internet and try again.": ["Vérifiez votre connexion et réessayez.", "تحقق من الإنترنت وحاول مرة أخرى."],
   "This shop is closed for now.": ["Cette boutique est fermée pour le moment.", "هذا المتجر مغلق حاليًا."], "Too many orders at once. Wait a few minutes.": ["Trop de commandes à la fois. Attendez quelques minutes.", "طلبات كثيرة دفعة واحدة. انتظر بضع دقائق."], "This product is no longer in the shop. Refresh the page.": ["Ce produit n’est plus dans la boutique. Actualisez la page.", "هذا المنتج لم يعد في المتجر. حدّث الصفحة."], "Try again": ["Réessayer", "حاول مرة أخرى"], "Not now": ["Pas maintenant", "ليس الآن"],
 });
-{
+if (WF_OUT.shop) { // (not in the closed frame of the editor)
   const { url, key, name } = WF_OUT.shop, send = (fn, body, last) => fetch(`${url}/rest/v1/rpc/${fn}`, { method: "POST", keepalive: Boolean(last), headers: { apikey: key, "Content-Type": "application/json" }, body: JSON.stringify(body) }), newId = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).slice(0, 20);
   // The thank-you page only comes once the order has really arrived
   const was = thankYou; let sending = false;

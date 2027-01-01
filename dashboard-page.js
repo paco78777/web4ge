@@ -20,10 +20,9 @@ const DASHBOARD = `
   <section class="step choices" data-step="ways" hidden>
     <button type="button" class="back" data-go="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="say" data-t>Back</span></button>
     <h1 tabindex="-1" data-t>How do you want to build your website?</h1>
-    <div class="three">
+    <div class="three pair2_">
       <button class="choice" data-way="drag"><img src="media/ways/custom.webp?7" width="1080" height="720" alt=""><b data-t>Custom</b><span data-t>Build it your way, block by block.</span></button>
       <button class="choice" data-way="template"><img src="media/ways/templates.webp?5" width="1080" height="720" alt=""><b data-t>Choose a template</b><span data-t>Start from a finished design.</span></button>
-      <button class="choice" data-way="code"><img src="media/ways/code.webp?9" width="1080" height="720" alt=""><b data-t>Use code</b><span data-t>Write it yourself.</span></button>
     </div>
   </section>
 
@@ -137,7 +136,7 @@ const DASHBOARD = `
 </div></dialog>
 <footer>
   <div class="account">
-    <div class="options" id="options" hidden><button type="button" data-panel="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5"/></svg><span data-t>Settings</span></button><button type="button" data-panel="profiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg><span data-t>Profile</span></button><div class="tongue"><button type="button" id="tongue" aria-expanded="false" aria-controls="tongues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span data-t>Language</span><small id="tongueNow"></small><svg class="chev_" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="tongues" id="tongues"><div><button type="button" data-lang="fr" lang="fr">Français</button><button type="button" data-lang="ar" lang="ar">العربية</button><button type="button" data-lang="en" lang="en">English</button></div></div></div><button type="button" class="out_" id="logOut" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg><span data-t>Log out</span></button></div>
+    <div class="options" id="options" hidden><button type="button" data-panel="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5"/></svg><span data-t>Settings</span></button><button type="button" data-panel="profiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg><span data-t>Profile</span></button><div class="tongue"><button type="button" id="tongue" aria-expanded="false" aria-controls="tongues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span data-t>Language</span><small id="tongueNow"></small><svg class="chev_" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="tongues" id="tongues"><div><button type="button" data-lang="fr" lang="fr">Français</button><button type="button" data-lang="ar" lang="ar">العربية</button><button type="button" data-lang="en" lang="en">English</button></div></div></div><a class="homego_" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z"/></svg><span data-t>First page</span></a><button type="button" class="out_" id="logOut" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg><span data-t>Log out</span></button></div>
     <button class="me" id="me" aria-expanded="false" aria-controls="options"><span class="facebox" id="meFace"></span><span class="who_"><bdi id="meName"></bdi><small id="meMore"></small></span><svg class="tip_" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
   </div>
 </footer>

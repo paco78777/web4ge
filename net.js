@@ -7,7 +7,7 @@ Object.assign(WORDS, {
 });
 const NET = (() => {
   const on = typeof CLOUD !== "undefined" && CLOUD.on, HOME = /^https?:$/.test(location.protocol) ? new URL("shop", location.href).href : "https://paco78777.github.io/web4ge/shop";
-  const address = (name) => `${/github\.io\//.test(HOME) ? HOME : `${HOME}.html`}?${name}`, get = (id) => { try { return JSON.parse(localStorage.getItem(`net-${id}`)); } catch { return null; } }, set = (id, more) => { const v = { ...get(id), ...more }; localStorage.setItem(`net-${id}`, JSON.stringify(v)); return v; };
+  const address = (name, code) => { const home = code ? HOME.replace(/shop$/, "site") : HOME; return `${/github\.io\//.test(home) ? home : `${home}.html`}?${name}`; }, get = (id) => { try { return JSON.parse(localStorage.getItem(`net-${id}`)); } catch { return null; } }, set = (id, more) => { const v = { ...get(id), ...more }; localStorage.setItem(`net-${id}`, JSON.stringify(v)); return v; };
   const json = async (path, o) => (await CLOUD.call(path, o)).json(), q = encodeURIComponent, tell = (key) => dispatchEvent(new StorageEvent("storage", { key })); // the dashboard draws itself again (webboard.js)
   const word = (x, n) => String(x ?? "").slice(0, n), num = (x) => (Number.isFinite(Number(x)) ? Number(x) : 0);
 
@@ -46,7 +46,7 @@ const NET = (() => {
   }
 
   // ---- Putting a website online ----
-  const ENDS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg", "image/avif": "avif", "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov", "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/wav": "wav", "audio/ogg": "ogg" };
+  const ENDS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg", "image/avif": "avif", "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov", "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/wav": "wav", "audio/ogg": "ogg", "image/x-icon": "ico", "font/woff": "woff", "font/woff2": "woff2", "font/ttf": "ttf", "font/otf": "otf", "application/pdf": "pdf" };
   const hex = async (b) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
   const nameFrom = (s) => String(s || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, "-").slice(0, 34).replace(/^-+|-+$/g, "");
   const good = (n) => /^[a-z0-9](-?[a-z0-9]){2,39}$/.test(n) && n.length <= 40;
@@ -59,15 +59,15 @@ const NET = (() => {
       paths.add(path); files[key] = root + path; step?.(++done, keys.size);
     };
     const turn = async () => { while (line.length) await one(line.shift()); }; await Promise.all([turn(), turn(), turn()]);
-    const { goods, ...rest } = out, first = nameFrom(out.site.name), base = good(first) ? first : `shop-${id.slice(-5)}`; let name = was.name || base;
-    for (let i = 2; ; i++) try { await CLOUD.call("/rest/v1/shops?on_conflict=owner,site", { method: "POST", head: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: { owner: uid, site: id, name, value: JSON.stringify({ ...rest, files }), goods, live: true } }); break; } catch (e) { if (e.status !== 409 || i > 9) throw e; name = i < 6 ? `${base}-${i}` : `${base}-${Math.random().toString(36).slice(2, 6)}`; } // the name is taken: another one
-    const old = [...there].filter((p) => !paths.has(p)); set(id, { name, live: true, sum, when: Date.now(), files: [...paths] });
+    if (typeof out === "function") out = out(files); const { goods, ...rest } = out, title = out.code ? out.name : out.site.name, first = nameFrom(title), base = good(first) ? first : `shop-${id.slice(-5)}`; let name = was.name || base;
+    for (let i = 2; ; i++) try { await CLOUD.call("/rest/v1/shops?on_conflict=owner,site", { method: "POST", head: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: { owner: uid, site: id, name, value: JSON.stringify(out.code ? rest : { ...rest, files }), goods, live: true } }); break; } catch (e) { if (e.status !== 409 || i > 9) throw e; name = i < 6 ? `${base}-${i}` : `${base}-${Math.random().toString(36).slice(2, 6)}`; } // the name is taken: another one
+    const old = [...there].filter((p) => !paths.has(p)); set(id, { name, live: true, sum, when: Date.now(), files: [...paths], ...(out.code ? { code: 1 } : {}) });
     if (old.length) CLOUD.call("/storage/v1/object/shops", { method: "DELETE", body: { prefixes: old } }).catch(() => {}); return { address: address(name), lost };
   }
   async function rename(id, name) { await CLOUD.call(`/rest/v1/shops?site=eq.${q(id)}`, { method: "PATCH", body: { name } }); return set(id, { name }); }
   async function show(id, live) { await CLOUD.call(`/rest/v1/shops?site=eq.${q(id)}`, { method: "PATCH", body: { live } }); return set(id, { live }); }
   // The dashboard of a website shows its link
-  const mark = (id) => { const a = document.getElementById("webLink"), n = get(id); if (!a) return; a.hidden = !(n?.name && n.live); if (a.hidden) return; a.href = address(n.name); a.textContent = a.href.replace(/^https?:\/\//, ""); a.title = t("Your shop online"); };
+  const mark = (id) => { const a = document.getElementById("webLink"), n = get(id); if (!a) return; a.hidden = !(n?.name && n.live); if (a.hidden) return; a.href = address(n.name, n.code); a.textContent = a.href.replace(/^https?:\/\//, ""); a.title = t("Your shop online"); };
   if (on && self === top) { addEventListener("cloudstate", () => { if (CLOUD.state === "ok") take(); }); document.addEventListener("visibilitychange", () => take()); setInterval(take, 20000); }
   return { on, get, address, nameFrom, good, publish, rename, show, mark, take };
 })();

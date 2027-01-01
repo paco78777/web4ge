@@ -87,3 +87,4 @@
 .cd :is(.monaco-mouse-cursor-text,.view-lines,.view-line,input,textarea,#log,.pout){cursor:var(--beam)!important}
 
 @media (min-width:600px) and (max-width:899px){.starting #start .tiles_.two{grid-template-columns:1fr 1fr}}
+@media (max-width:380px){#top{gap:6px;padding:0 8px}#top .wb.main span{display:none}}

@@ -1,5 +1,5 @@
 "use strict";
-// ---------- "Publish", after "Preview": one click puts the website online and gives its link (net.js) ----------
+// ---------- "Publish": one click puts the website online and gives its link (net.js). publisher() is for the editor, here, and for the code editor (codepublish.js) ----------
 for (const [k, v] of Object.entries({
   "Publish": ["Publier", "نشر"], "PB_tip": ["Mettre le site en ligne", "نشر الموقع على الإنترنت"], "Publishing…": ["Mise en ligne…", "جارٍ النشر…"], "Photos: {n} of {all}": ["Photos : {n} sur {all}", "الصور: {n} من {all}"], "Your shop is online": ["Votre boutique est en ligne", "متجرك على الإنترنت"], "Your shop is offline": ["Votre boutique est hors ligne", "متجرك غير منشور"],
   "Share this link with your customers. Their orders come to your dashboard.": ["Partagez ce lien avec vos clients. Leurs commandes arrivent dans votre tableau de bord.", "شارك هذا الرابط مع زبائنك. تصل طلباتهم إلى لوحة التحكم."], "Nobody can open the link now. Your website stays here.": ["Personne ne peut ouvrir le lien. Votre site reste ici.", "لا أحد يستطيع فتح الرابط الآن. موقعك يبقى هنا."],
@@ -7,19 +7,13 @@ for (const [k, v] of Object.entries({
   "Name in the link": ["Nom dans le lien", "الاسم في الرابط"], "The old link stops working.": ["L’ancien lien ne marchera plus.", "يتوقف الرابط القديم عن العمل."], "Take it offline": ["Mettre hors ligne", "إيقاف النشر"], "Put it back online": ["Remettre en ligne", "إعادة النشر"], "3 letters at least: small letters, numbers and hyphens.": ["3 caractères au moins : minuscules, chiffres et tirets.", "3 أحرف على الأقل: حروف لاتينية صغيرة وأرقام وشرطات."], "This name is already taken.": ["Ce nom est déjà pris.", "هذا الاسم مستعمل."],
   "Sign in to publish": ["Connectez-vous pour publier", "سجّل الدخول للنشر"], "Your shop and its orders are kept in your account.": ["Votre boutique et ses commandes sont gardées dans votre compte.", "متجرك وطلباته محفوظة في حسابك."], "It was not published": ["La mise en ligne n’a pas marché", "لم يتم النشر"],
   "PB_offline": ["Pas d’internet. Vérifiez votre connexion et réessayez.", "لا يوجد إنترنت. تحقق من الاتصال وحاول مرة أخرى."], "PB_setup": ["La publication n’est pas encore activée sur WebForge.", "النشر غير مفعّل بعد في WebForge."], "PB_big": ["Un fichier dépasse 50 Mo. Choisissez-en un plus léger.", "أحد الملفات يتجاوز 50 ميغابايت. اختر ملفًا أخف."], "PB_space": ["Votre compte est plein. Mettez une autre boutique hors ligne ou enlevez des photos.", "حسابك ممتلئ. أزل بعض الصور."], "PB_out": ["Reconnectez-vous, puis publiez.", "سجّل الدخول من جديد ثم انشر."], "PB_bad": ["Réessayez dans un moment.", "حاول مرة أخرى بعد قليل."], "Try again": ["Réessayer", "حاول مرة أخرى"],
+  "Your website is online": ["Votre site est en ligne", "موقعك على الإنترنت"], "Your website is offline": ["Votre site est hors ligne", "موقعك غير منشور"], "Share this link: everybody can open it.": ["Partagez ce lien : tout le monde peut l’ouvrir.", "شارك هذا الرابط: يستطيع الجميع فتحه."], "Your website is kept in your account.": ["Votre site est gardé dans votre compte.", "موقعك محفوظ في حسابك."],
   "Some photos could not be read: {n}.": ["Photos illisibles : {n}.", "صور تعذّرت قراءتها: {n}."],
 })) WORDS[k] ??= v;
 Object.assign(ENGLISH_, { PB_tip: "Put the website online", Copied_: "Copied", Open_: "Open", Share_: "Share", Update_: "Update", PB_offline: "No internet. Check your connection and try again.", PB_setup: "Publishing is not switched on in WebForge yet.", PB_big: "A file is over 50 MB. Choose a lighter one.", PB_space: "Your account is full. Remove some photos.", PB_out: "Sign in again, then publish.", PB_bad: "Try again in a moment." });
-if (!only) {
-  const button = $("publish"), says = button.querySelector("span"); let box = null, busy = false; button.title = button.ariaLabel = t("PB_tip");
-  // What goes online: the website without what only the editor needs
-  function ready() {
-    if (editing) stopEdit(); keep(); write(); const mine = JSON.parse(JSON.stringify(site)); delete mine.customs; mine.now = 0; mine.pages = mine.pages.filter((g) => g.role !== "studio"); const seo = structuredClone(SEO.get(site.id)), pic_ = seo.site?.img; if (pic_) delete seo.site.img;
-    const keys = new Set(), walk = (o, k) => { if (typeof o === "string") { if ((o.startsWith(`${site.id}/`) || o.startsWith("customs/")) && k !== "raw" && k !== "had" && k !== "hdOf") keys.add(o); } else if (o && typeof o === "object") for (const [n, v] of Object.entries(o)) walk(v, n); }; walk(mine);
-    const slugs = SEO.slugs([...(mine.pages.some((g) => g.role === "product") ? (mine.products || []).filter((q) => q?.name) : []), ...SEO.pagesOf(mine)], seo), goods = { ship: SHIP, free: FREE, items: Object.fromEntries((mine.products || []).map((q) => [q.id, { name: String(q.name || "").slice(0, 120), price: Number(priceOf(q)) || 0 }])) };
-    const text = JSON.stringify([mine, seo, lang]); let a = 0x811c9dc5, b = 0x1b873593; for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2654435761); }
-    return { out: { site: mine, seo, lang, slugs, goods }, keys, sum: (a >>> 0).toString(36) + (b >>> 0).toString(36) + text.length.toString(36) };
-  }
+// o: { ready() gives what goes online, signIn(), say(text), code: a website made with code }
+function publisher(button, o) {
+  const make = (tag, x = {}, ...kids) => { const e = Object.assign(document.createElement(tag), x); e.append(...kids.filter((k) => k)); return e; }, ready = o.ready, ON = o.code ? "Your website is online" : "Your shop is online", OFF = o.code ? "Your website is offline" : "Your shop is offline"; let box = null, busy = false; button.title = button.ariaLabel = t("PB_tip");
   const btn = (word, run, cls = "") => { const b = make("button", { type: "button", className: cls, textContent: t(word) }); b.addEventListener("click", () => run(b)); return b; };
   function open(...what) {
     if (!box) { box = make("dialog", { className: "pub_" }); document.body.append(box); box.addEventListener("click", (e) => { if (e.target === box) box.close(); }); box.addEventListener("close", () => { box.remove(); box = null; }); }
@@ -29,24 +23,36 @@ if (!only) {
   async function publish() {
     if (busy) return; busy = true; button.classList.add("busy_"); const now = make("p", { className: "pubnow_", role: "status" }), bar = make("i", { className: "pubbar_" }, make("i", {})); open(title("Publishing…"), bar, now);
     try {
-      const { out, keys, sum } = ready(), r = await NET.publish(site.id, out, keys, sum, (n, all) => { now.textContent = t("Photos: {n} of {all}", { n, all }); bar.firstChild.style.width = `${(n / (all + 1)) * 100}%`; });
-      busy = false; button.classList.remove("busy_"); if (box) panel(r.lost ? t("Some photos could not be read: {n}.", { n: r.lost }) : ""); else say(t("Your shop is online"));
-    } catch (e) { busy = false; button.classList.remove("busy_"); if (!e.kind) console.error(e); const kind = ["offline", "setup", "big", "space", "out"].includes(e.kind) ? e.kind : "bad"; open(title("It was not published"), text(`PB_${kind}`), make("div", { className: "pubgo_" }, kind === "out" ? btn("Sign in", () => $("logOut").click(), "main_") : btn("Try again", publish, "main_"))); }
+      const { out, keys, sum } = await ready(), r = await NET.publish(site.id, out, keys, sum, (n, all) => { now.textContent = t("Photos: {n} of {all}", { n, all }); bar.firstChild.style.width = `${(n / (all + 1)) * 100}%`; });
+      busy = false; button.classList.remove("busy_"); if (box) panel(r.lost ? t("Some photos could not be read: {n}.", { n: r.lost }) : ""); else o.say(t(ON));
+    } catch (e) { busy = false; button.classList.remove("busy_"); if (e.fix) return open(title("It was not published"), text(e.fix), ...(e.more || []).map((w) => make("p", { className: "pubbad_", textContent: w }))); if (!e.kind) console.error(e); const kind = ["offline", "setup", "big", "space", "out"].includes(e.kind) ? e.kind : "bad"; open(title("It was not published"), text(`PB_${kind}`), make("div", { className: "pubgo_" }, kind === "out" ? btn("Sign in", o.signIn, "main_") : btn("Try again", publish, "main_"))); }
   }
-  function panel(note = "") {
-    const n = NET.get(site.id), url = NET.address(n.name), same = ready().sum === n.sum;
+  async function panel(note = "") {
+    const n = NET.get(site.id), url = NET.address(n.name, n.code), same = await ready().then((r) => r.sum === n.sum, () => false);
     const link = make("a", { className: "publink_", href: url, target: "_blank", rel: "noopener", textContent: url.replace(/^https?:\/\//, ""), dir: "ltr" });
     const copy = btn("Copy the link", async (b) => { try { await navigator.clipboard.writeText(url); } catch { const a = make("textarea", { value: url }); box.append(a); a.select(); document.execCommand("copy"); a.remove(); } b.textContent = t("Copied_"); setTimeout(() => { b.textContent = t("Copy the link"); }, 1800); }, "main_"), see = btn("Open_", () => window.open(url, "_blank", "noopener")), share = navigator.share ? btn("Share_", () => navigator.share({ title: site.name, url }).catch(() => {})) : null;
     const name = make("input", { value: n.name, maxLength: 40, spellcheck: false, autocapitalize: "none", autocomplete: "off", dir: "ltr" }), bad = make("small", { className: "pubbad_", role: "alert" }), ok = make("button", { type: "submit", textContent: t("Save"), hidden: true }), hint = make("small", { textContent: t("The old link stops working."), hidden: true });
     const form = make("form", { className: "pubname_" }, make("label", {}, make("span", { textContent: t("Name in the link") }), name), ok, hint, bad); name.addEventListener("input", () => { const v = name.value.toLowerCase().replace(/[\s_]+/g, "-"); if (v !== name.value) name.value = v; bad.textContent = ""; ok.hidden = hint.hidden = v === n.name; });
     form.addEventListener("submit", async (e) => { e.preventDefault(); if (ok.hidden || ok.disabled) return; if (!NET.good(name.value)) { bad.textContent = t("3 letters at least: small letters, numbers and hyphens."); return; } ok.disabled = true; try { await NET.rename(site.id, name.value); panel(); } catch (x) { ok.disabled = false; bad.textContent = t(x.status === 409 ? "This name is already taken." : x.kind === "offline" ? "PB_offline" : "PB_bad"); } });
     const turn = (live) => async (b) => { b.disabled = true; try { await NET.show(site.id, live); if (box) panel(); } catch (x) { b.disabled = false; bad.textContent = t(x.kind === "offline" ? "PB_offline" : "PB_bad"); } };
-    if (!n.live) return open(title("Your shop is offline"), text("Nobody can open the link now. Your website stays here."), make("div", { className: "pubgo_" }, btn("Put it back online", publish, "main_")), bad);
-    open(title("Your shop is online"), text("Share this link with your customers. Their orders come to your dashboard."), link, make("div", { className: "pubgo_" }, copy, see, share), note && make("p", { className: "pubbad_", textContent: note }),
+    if (!n.live) return open(title(OFF), text("Nobody can open the link now. Your website stays here."), make("div", { className: "pubgo_" }, btn("Put it back online", publish, "main_")), bad);
+    open(title(ON), text(o.code ? "Share this link: everybody can open it." : "Share this link with your customers. Their orders come to your dashboard."), link, make("div", { className: "pubgo_" }, copy, see, share), note && make("p", { className: "pubbad_", textContent: note }),
       make("div", { className: "publine_" }, text(same ? "Everything is online." : "Your last changes are not online yet."), same ? null : btn("Update_", publish, "main_")), form, make("div", { className: "publine_" }, btn("Take it offline", turn(false), "pubquiet_"))); copy.focus({ preventScroll: true });
   }
-  const start = () => { if (busy) return box?.showModal?.(); if (!NET.on || !ACCOUNT.uid()) return open(title("Sign in to publish"), text("Your shop and its orders are kept in your account."), make("div", { className: "pubgo_" }, btn("Sign in", () => $("logOut").click(), "main_"))); if (NET.get(site.id)?.name) panel(); else publish(); };
-  button.addEventListener("click", start);
+  const start = () => { if (busy) return box?.showModal?.(); if (!NET.on || !ACCOUNT.uid()) return open(title("Sign in to publish"), text(o.code ? "Your website is kept in your account." : "Your shop and its orders are kept in your account."), make("div", { className: "pubgo_" }, btn("Sign in", o.signIn, "main_"))); if (NET.get(site.id)?.name) panel(); else publish(); };
+  button.addEventListener("click", start); return start;
+}
+const markOf = (text) => { let a = 0x811c9dc5, b = 0x1b873593; for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2654435761); } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + text.length.toString(36); };
+if (typeof only !== "undefined" && !only) { // the editor
+  // What goes online: the website without what only the editor needs
+  async function ready() {
+    if (editing) stopEdit(); keep(); write(); const mine = JSON.parse(JSON.stringify(site)); delete mine.customs; mine.now = 0; mine.pages = mine.pages.filter((g) => g.role !== "studio"); mine.pages.forEach((g) => { delete g.code; }); const seo = structuredClone(SEO.get(site.id)), pic_ = seo.site?.img; if (pic_) delete seo.site.img;
+    const keys = new Set(), walk = (o, k) => { if (typeof o === "string") { if ((o.startsWith(`${site.id}/`) || o.startsWith("customs/")) && k !== "raw" && k !== "had" && k !== "hdOf") keys.add(o); } else if (o && typeof o === "object") for (const [n, v] of Object.entries(o)) walk(v, n); }; walk(mine);
+    const slugs = SEO.slugs([...(mine.pages.some((g) => g.role === "product") ? (mine.products || []).filter((q) => q?.name) : []), ...SEO.pagesOf(mine)], seo), goods = { ship: SHIP, free: FREE, items: Object.fromEntries((mine.products || []).map((q) => [q.id, { name: String(q.name || "").slice(0, 120), price: Number(priceOf(q)) || 0 }])) };
+    const text = JSON.stringify([mine, seo, lang]); 
+    return { out: { site: mine, seo, lang, slugs, goods }, keys, sum: markOf(text) };
+  }
+  const start = publisher($("publish"), { ready, say, signIn: () => $("logOut").click() });
   // On a phone the bar is small: "Publish" and "Download" are also in the menu of the profile
-  $("meList").querySelectorAll("[data-do]").forEach((b) => b.addEventListener("click", () => { $("me").click(); if (b.dataset.do === "publish") start(); else $("folder").click(); }));
+  $("meList").querySelectorAll("[data-do]").forEach((b) => b.addEventListener("click", () => { $("me").click(); if (b.dataset.do === "publish") start(); else if (b.dataset.do === "code") CODE.toggle(); else $("folder").click(); }));
 }

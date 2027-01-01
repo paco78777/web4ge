@@ -2,7 +2,7 @@
 # To run again after each change of editor.html, or of one of its .js / .css files. Needs node with esbuild (first argument: its command).
 import re,os,sys,json,gzip,base64,subprocess,glob
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); ES=sys.argv[1] if len(sys.argv)>1 else 'npx esbuild'
-ONLY_HERE=('first.js','sitefolder.js','account-keys.js','account.js','cloud.js','net.js','publish.js') # the editor of WebForge, never a downloaded website
+ONLY_HERE=('first.js','sitefolder.js','account-keys.js','account.js','cloud.js','net.js','publish.js','codelook.js','codemode.js') # the editor of WebForge, never a downloaded website
 h=open('pack/pages/editor.html').read(); JS=[f for f in re.findall(r'<script src="([\w/.-]+\.js)"',h) if f not in ONLY_HERE]; CSS=re.findall(r'<link rel="stylesheet" href="([\w-]+\.css)"',h)
 def swap(s,a,b):
     assert s.count(a)==1,(s.count(a),a); return s.replace(a,b)
@@ -22,7 +22,7 @@ for f in JS:
 for f in CSS:
     t=open(f).read(); lit|=set(re.findall(REF,t)); t=re.sub(r'url\((["\']?)((?:templates|media|fonts)/)',r'url(\1../\2',t); out['css/'+f]=small(t,'css')
 # the page
-head,body=h.split('</head>'); body=re.sub(r'<script src="(?:sitefolder|account-keys|account|cloud|net|publish)\.js"></script>\n?','',body); body=re.sub(r'<script src="([\w-]+\.js)"',r'<script src="js/\1"',body)
+head,body=h.split('</head>'); body=re.sub(r'<script src="(?:sitefolder|account-keys|account|cloud|net|publish|codelook|codemode)\.js"></script>\n?','',body); body=re.sub(r'<script src="([\w-]+\.js)"',r'<script src="js/\1"',body)
 links='\n'.join(f'<link rel="stylesheet" href="css/{f}">' for f in CSS)
 out['index.html']=f'<!doctype html>\n<html lang="§LANG§">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>§NAME§</title>\n{links}\n<script src="js/website.js"></script>\n<script src="js/lang.js"></script>\n</head>'+body
 # the engine of the published shops (shop.html), in one file
